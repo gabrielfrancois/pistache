@@ -64,7 +64,7 @@ def oui_non(phrase):
     n = norm(reveil(phrase)[1])
     if any(re.search(rf"\b{x}\b", n) for x in NON):
         return False
-    if n in OUI or re.fullmatch(r"(oui|ok|d accord)( (oui|vas y|c est bon|confirme|je confirme|merci|pistache))+", n):
+    if n in OUI or re.fullmatch(r"((ben|bah|euh|ah|mais) )*(oui|ouais|ok|d accord)( (oui|vas y|c est bon|c est ca|confirme|je confirme|merci|pistache|bien sur|que oui|je veux bien|tu peux|fais le|s il te plait|s il vous plait))*", n):
         return True
     return None
 
@@ -104,9 +104,9 @@ def appel_au_milieu(phrase, nom=NOM):
 def parle_d_elle(reste):
     """« Pistache, parce qu'il faut quand même… », « Pistache elle a pas compris » : on parle d'elle à quelqu'un d'autre. Une question ou un ordre, non."""
     n = norm(reste) + " "
-    if re.match(r"(n ecoute|ne (me )?(parle|reponds|dis|fais|touche|lis|clique)|c est (le|la) (premiere?|deuxieme|seconde?|troisieme|quatrieme|cinquieme|derniere?)) ", n):  # des ordres : « ne parle plus », « c'est le premier »
+    if re.match(r"(n ecoute|ne (me |m )?(ecoute|parle|reponds|dis|fais|touche|lis|clique)|c est (le|la) (premiere?|deuxieme|seconde?|troisieme|quatrieme|cinquieme|derniere?)) ", n):  # des ordres : « ne parle plus », « c'est le premier »
         return False
-    if "?" in reste or re.search(r"\b(quoi|quels?|quelles?|combien|ou est|quand (est ce|part|arrive)|comment|pourquoi|est ce|veut dire|que tu|dis moi)\b", n) or \
+    if "?" in reste or re.search(r"\b(quoi|quels?|quelles?|combien|qui es tu|es tu|c est pas (ca|celui|celle|le bon|la bonne)|que je veux|ou est|quand (est ce|part|arrive)|comment|pourquoi|est ce|veut dire|que tu|dis moi)\b", n) or \
             re.match(rf"((mais|donc|sinon|non|oui|et) )*({_ORDRES_NORM})\b", n):
         return False
     return bool(re.match(r"(parce qu|car |puisqu|donc |mais |sauf |sinon |qui |elle |il (est|a|fait|marche|faut) |c est (pas|un|une|le|la|juste|vraiment|bien|trop|super|genre|mon|ma) |c etait |(ne|n|a|est|fait|marche|fonctionne|comprend|repond|devrait|doit|peut|pourrait|avait|etait|sera) )", n))
@@ -284,10 +284,10 @@ _FIXES = [
     (r"(mode dictee|commence la dictee|demarre la dictee|prends? (en )?note|prends? la dictee|je dicte|dictee)", ("mode_dictee",)),
     (r"(affiche|montre)( moi)? les (numeros|chiffres)", ("numeros", True)),
     (r"(cache|masque|enleve) les (numeros|chiffres)", ("numeros", False)),
-    (r"(pause|mets toi en pause|dors|repose toi|n ecoute plus)", ("pause",)),
+    (r"(pause|mets toi en pause|dors|repose toi|(ne m |n )ecoute plus|(arrete|cesse) (de m |d )ecouter)", ("pause",)),
     (r"(reprends|reveille toi|ecoute)", ("reprends",)),
     (r"(quel(le)? (est ton )?(modele|ia)( (d ia|tu utilises|utilises tu|est ce que tu utilises))?)", ("modele",)),
-    (r"(aide|aide moi|que sais tu faire|qu est ce que tu sais faire)", ("aide",)),
+    (r"(d |a l )?aide( moi)?|aider|((dis|montre) )?(moi )?(que (sais|peux) tu faire|(qu est )?ce que (tu (sais|peux) faire|je peux te (demander|dire))|fais quoi)( pour moi)?|(tu sers a quoi|a quoi tu sers)|comment (ca|tu) marches?", ("aide",)),
     (r"(descends?|defile|scrolle?|plus bas|continue)( (la page|vers le bas|en bas))?", ("defiler", "bas", 1)),
     (r"(descends?|defile|scrolle?)( vers le bas)? un (petit )?peu", ("defiler", "bas", 0.4)),
     (r"(descends?|va|vas|defile)( tout)? (en bas|a la fin)( de la page)?", ("defiler", "bas", 30)),
@@ -471,6 +471,9 @@ def comprends(phrase, applis=()):
         return [(None, ("rediger", nettoie(phrase, False)))]
     if _REDIGE.match(p):  # « écris un mail à… » : à composer, pas à recopier
         return None
+    if re.match(r"ecris( moi)? (a|au|aux) (?!(la|toute|cote|propos|partir|cause|nouveau|droite|gauche|debut|fin|revoir|milieu|bas|dessous|dessus|propre|futur|passe|present)\b)\w+( \w+){0,2} (que|qu|pour|de|d)\b", norm(p)) and ":" not in p and not endroit(p) \
+            and not re.match(r"[ée]cris(?:[ -]moi)? à (?!(?:mon|ma|mes|son|sa(?! place)|ses|ce|cette|ces|notre|nos)\s|l'|(?-i:[A-ZÀ-Þ]))", p, re.I):  # « écris à revoir pour jeudi » : du texte
+        return None  # « écris à Paul que… » : un message pour quelqu'un, pas un texte à recopier
     if _DICTE.match(p):
         c = interprete(p)
         if c and c[0] == "dicter":  # « écris le mot orthophonie », « écris la phrase le chat dort » : ce qui suit, mot pour mot
@@ -498,6 +501,10 @@ def comprends(phrase, applis=()):
         if c[0] in ("ouvrir", "cliquer") and norm(c[1]) in SITES and re.match(r"(va|vas|ouvre|passe|lance|affiche)\b", morceau, re.I) \
                 and not any(norm(a) == norm(c[1]) for a in applis):
             c = ("site", SITES[norm(c[1])])
+        if c[0] == "presente" and c[1] and not re.match(r"je (vais )?me presente", norm(p)) and (len(morceaux) > 1 or "?" in phrase or re.search(
+                r"[\wéèê]-(?:moi|le|la|les|lui|leur)\b|(?:,|\bet)\s+(?!(?:je|j'|mon|ma|mes|on|nous|il|elle|c'est|et|qui)(?:\b|(?<=')))\w+e?s?\s+(?:le|la|les|l'|un|une|des|du|mon|ma|mes|son|sa|ses|ce|cette)\b|\b(?:il me faut|j'ai besoin|que faire)\b", c[1], re.I)
+                or re.search(r"\b(?:je cherche|je (?:veux|voudrais)|aide moi|tu (?:peux|connais|as|sais)|quel(?:le)?s?|comment|pourquoi|combien|qu est ce)\b", norm(c[1]))):
+            return None  # « mon mari s'appelle Paul, une idée de cadeau ? » : c'est la demande qui compte
         ordres.append((cible or appli, c))
         if c[0] == "ouvrir":  # « ouvre Safari et ouvre un onglet » : l'onglet va dans Safari
             appli = next((a for a in applis if norm(a) == norm(c[1])), None)
@@ -805,9 +812,15 @@ def _interprete(phrase):
         return ("visible", False)
     if re.fullmatch(r"(montre|affiche|rouvre|ouvre)( toi| pistache| le chat| la conversation| ta fenetre)", n1):
         return ("visible", True)
-    m = re.match(r"(?:je me présente|je vais me présenter|note sur ma fiche|ajoute à ma fiche|ajoute sur ma fiche)[\s,:]*(?:que\s+|qu')?(.*)", p, re.I | re.S)
+    m = re.match(r"(?:(?:je me présente|je vais me présenter)(?!\s+(?:à|au|aux|chez|devant|dans|pour|demain|bientôt|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b)|note sur ma fiche|ajoute à ma fiche|ajoute sur ma fiche)[\s,:]*(?:que\s+|qu')?(.*)", p, re.I | re.S)
     if m:
         return ("presente", m[1].strip())
+    if re.fullmatch(r"(ouvre|montre|affiche|corrige|modifie|complete)( moi)? ((ma|la) fiche|me presenter)", n1):
+        return ("fiche",)
+    if re.fullmatch(r"(je (veux|voudrais|vais|peux) |on peut |j aimerais )?(me )?presenter|me presente|presente moi|fais connaissance( avec moi)?|(on )?fai(t|sons) connaissance|pose moi des questions (sur moi|pour me connaitre)|apprends a me connaitre", n1):
+        return ("presente", "")
+    if re.match(r"(je m appelle|moi c est(?= [a-z]+( et je suis .+)?$)(?! (bon|fini|pas|ca|non|oui|pareil|mieux|tout|rien|parfait)\b)|mon prenom (est|c est)|j habite (a|en|au|dans|pres)|je signe mes mails|(mon|ma) (mari|femme|compagnon|compagne|fils|fille|frere|soeur|mere|pere|chat|chien) s appelle) (?!comment|ou\b|qui\b|quoi|combien)\w", n1) and not _ENCHAINE.search(p):
+        return ("presente", p.strip())
     if re.fullmatch(r"(qu est ce que tu sais (de|sur) moi|que sais tu (de|sur) moi|lis ma fiche|qui suis je|tu sais qui je suis)", n1):
         return ("ma_fiche",)
     if re.fullmatch(r"(clique|appuie|ouvre|va)( moi)?( sur| dans)? (ca|dessus|ici|la|celui la|celui ci|celle la|celle ci|ce lien|ce bouton|cette image|ce resultat)( la)?", n1):
@@ -847,7 +860,7 @@ def _interprete(phrase):
     if m and TOUCHES_DITES.get(m[1] or m[2]):
         return ("touche", TOUCHES_DITES[m[1] or m[2]], ())
     f = r"(?:fichier|document|pdf|photo|image|excel|word|tableau|presentation|telechargement)"
-    m = re.fullmatch(rf"(?:trouve|retrouve|montre|affiche|liste|cherche|donne|ouvre|quels? (?:est|sont)|c est quoi|ou (?:est|sont))(?: moi)? (mes|les|mon|le|ma|la|l) (?:(?:\d+|deux|trois|quatre|cinq) )?((?:derniere?s? (?:\d+ )?{f}[sx]?(?: (?:excel|word|pdf))?|{f}[sx]?(?: les)?(?: plus)? recente?s?)(?: (?:telecharge\w*|recus?|enregistre\w*|que j ai (?:telecharge\w*|recus?|enregistre\w*|ouverts?)))?(?: (?:sur|dans|de|du) (?:mon |le |mes |les )?(?:mac|ordinateur|bureau|telechargements|documents))?)", n)
+    m = re.fullmatch(rf"(?:trouve|retrouve|montre|affiche|liste|cherche|donne|ouvre|quels? (?:est|sont)|c est quoi|ou (?:est|sont))?(?: ?moi)? ?(mes|les|mon|le|ma|la|l) (?:(?:\d+|deux|trois|quatre|cinq) )?((?:derniere?s? (?:\d+ )?{f}[sx]?(?: (?:excel|word|pdf))?|{f}[sx]?(?: les)?(?: plus)? recente?s?)(?: (?:telecharge\w*|recus?|enregistre\w*|que j ai (?:telecharge\w*|recus?|enregistre\w*|ouverts?)))?(?: (?:sur|dans|de|du) (?:mon |le |mes |les )?(?:mac|ordinateur|bureau|telechargements|documents))?)", n)
     if m:
         return ("derniers_fichiers", m[2], m[1] in ("mon", "le", "ma", "la", "l"))
     m = re.fullmatch(r"(?:ouvre|affiche|montre|vas? (?:dans|sur))(?: moi)? (?:le |les |mon |mes )?(?:dossier )?(?:des )?(telechargements|documents|bureau|images)", n)
@@ -1231,15 +1244,35 @@ def mail_a_lire(phrase):
 
 
 _QUESTION = re.compile(r"(?:(?:et|alors|dis moi|en fait|du coup) )*(?:pourquoi|comment|c est quoi|qu est ce qu|que (?:veut|signifie|veulent)|ca veut dire quoi|a quoi (?:sert|servent)|qui (?:est|etait|sont|a)|combien (?:de|d|font|y a)|quand|explique|raconte"
-                       r"|quelles? (?:est|sont|difference)|quels? (?:est|sont)|est ce que (?:c|les|le|la|l|un|une|on)|(?:tu (?:as|n as pas|connais|aurais)|t as(?: pas)?|as tu|aurais tu|donne(?: moi)?) (?:pas )?(?:une|des|d|quelques|deux|trois|cinq|dix)(?: autres?)? (?:idees?|exemples?|conseils?|astuces?|jeux?|activites?|exercices?))\b")
+                       r"|quelles? (?:est|sont|difference)|quels? (?:est|sont)|quel(?:le)?s? \w+ (?:planter|choisir|offrir|cuisiner|lire|faire|proposer|preparer|utiliser)|est ce que (?:c|les|le|la|l|un|une|on)|(?:tu (?:as|n as pas|connais|aurais)|t as(?: pas)?|as tu|aurais tu|donne(?: moi)?) (?:pas )?(?:une?|des|d|quelques|deux|trois|cinq|dix)(?: autres?)? (?:petite?s? )?(?:idees?|exemples?|conseils?|astuces?|jeux?|activites?|exercices?))\b")
 _AILLEURS = re.compile(r"\b(mon|ma|mes|mails?|messages?|fichiers?|dossiers?|documents?|onglets?|mac|ordinateur|ordi|aujourd hui|demain|hier|soir|matin|maintenant|semaine|mois ci|heures?|heure|date|jour|meteo|temps (?:fait|qu il)|trains?|prix|coute(?:nt)?|cout|tarifs?|cher|euros?|horaires?|ferme|ferment|ouvert|ouverte?s?"
-                        r"|actualites?|actuel\w*|dernier\w*|recent\w*|nouveau\w*|nouvel\w*|adresse|telephone|numero|pres (?:de|d)|autour|patients?|rappelle|retenu|souviens|tout a l heure|20[2-9]\d|tu (?:fais|vois|peux)|t es|tu es|pistache)\b")
+                        r"|actualites?|actuel\w*|dernier\w*|recent\w*|nouveau\w*|nouvel\w*|adresse|telephone|numero|pres (?:de|d)|autour|patients?|rappelle|retenu|souviens|tout a l heure|20[2-9]\d|tu (?:fais|vois|peux)|t es|tu es|pistache"
+                        # ce qui est affiché, ou à elle : au moindre doute, on regarde l'écran, ça ne coûte qu'une lecture
+                        r"|erreurs?|bugs?|regler|reparer|depanner|installer|titre|total|montant|sujet|objet|score|note de|auteur|expediteur|commentaires?|factures?|contrats?|pieces? jointes?|pdf|graphique|resultats?|reponses?|rendez vous|reunion|colis|wifi|batterie|imprimante|surlign\w*|surbrillance|en rouge|a (?:gauche|droite)|en (?:haut|bas)|se passe)\b")
 
 
 def question_libre(demande):
     """« pourquoi les enfants bégaient ? », « t'as une idée de jeu ? » : l'IA y répond de tête. Rien à voir avec l'écran, ses affaires ou l'actualité."""
     n = norm(nettoie(demande))
+    if re.match(r"\s*(?:[Ee]xplique|[Rr]aconte)\s+à\s+[A-ZÉ]", nettoie(demande)) or re.fullmatch(r"(?:et )?combien d[e']? \w+(?: \w+)?|qui a \w+", n):
+        return False  # « explique à Paul que… » : un message
     return bool(_QUESTION.match(n)) and not _AILLEURS.search(n) and not _ECRAN.search(re.sub(r"\b(combien|ca veut dire|cherche a|texte)\b", "", n)) and nature(demande) != "etapes"
+
+
+def suite_de_question(demande, memoire):
+    """« un autre, plus ludique ? », « et à l'ombre ? » juste après une question générale : c'est la suite, pas un ordre. Renvoie cette question, ou ""."""
+    n = norm(demande)
+    if len(n.split()) > 9 or not re.match(r"(et\b|une? autre|d autres?|encore une?|plus (simple|court|long|ludique|facile|difficile|clair)\w*|moins|par exemple|c est a dire|pourquoi|comment ca|pour qui)", n):
+        return ""
+    if est_ordre(re.sub(r"^et ", "", n)) or re.match(r"et (appelle|achete|commande|reserve)\b", n) or re.match(r"\s*et\s+[\wéèê]+-(?:le|la|les|lui|leur|moi|en|y)\b", demande, re.I) \
+            or _AILLEURS.search(n) or _ECRAN.search(n) or memoire.horloge() - memoire.quand > 600:
+        return ""
+    for q, _ in memoire.echanges[:-6:-1]:
+        if question_libre(q):
+            return q
+        if len(norm(q).split()) > 9 or not re.match(r"(et|une? autre|d autres?|encore|plus|moins)\b", norm(q)):
+            return ""
+    return ""
 
 
 def quand(t=None):
@@ -1308,6 +1341,9 @@ faut faire fait dois devrais peux peut ete avoir etre veut veulent dit dire dise
 quand combien pourquoi comment quel quelle quels quelles heure jour date avis penses pense resume resumer explique expliquer traduis traduire relis lis lire analyse commente simplifie anglais francais phrase phrases mots dont coute""".split())
 
 
+_BANALS = {"avait", "avais", "avons", "avez", "une", "etait", "etais", "deja", "sure", "sur", "cherche", "trouve", "ouvre", "montre", "donne", "fais", "chose", "truc", "comme", "chez", "oui", "non", "merci", "comprends", "parlait", "disait"}
+
+
 class Memoire:
     """La conversation, en mémoire vive seulement. Quand elle devient longue, le début est résumé par l'IA."""
     LIMITE, GARDE = 3500, 4
@@ -1319,6 +1355,7 @@ class Memoire:
     def oublie(self):
         self.echanges, self.resume, self.tab, self.quand = [], "", None, 0
         self.prive, self.sensible = "", False  # ce que ses réponses ont repris de ses mails, de ses tableaux, de ses documents : ne doit pas sortir
+        self.anciens, self.intimes = [], set()  # les échanges déjà résumés, mot pour mot : retrouvés quand elle y revient
         self.tours = 0
         self.sujet = None  # le dernier mail, message ou fichier dont on a parlé, avec son texte : « t'en penses quoi ? » parle de lui
         self.vus, self.releve = [], ""  # les pages ouvertes pour elle, et les derniers prix relevés
@@ -1368,6 +1405,7 @@ class Memoire:
         self.tours += 1
         self.echanges.append((demande[:500], (str(reponse) or "(fait)")[:900]))
         if self.sensible:
+            self.intimes.add(demande[:500])
             self.prive = (self.prive + "\n" + demande[:500] + "\n" + str(reponse)[:900])[-9000:]
         self.sensible = False
 
@@ -1385,19 +1423,37 @@ class Memoire:
         return ((f"Résumé du début : {self.resume}\n" if self.resume else "") + "\n".join(lignes)
                 + ("\nPages déjà ouvertes, la dernière en dernier : " + " ; ".join(self.vus) if self.vus else "") + (f"\n{self.releve}" if self.releve else ""))
 
+    def rappel(self, demande):
+        """Ce qui a été dit plus tôt et touche à cette demande, mot pour mot. Sans IA : les mots rares comptent plus que les autres."""
+        racines = lambda t: {m[:5] for m in norm(t).split() if (len(m) > 2 or m.isdigit()) and m not in _OUTILS and m not in _BANALS}
+        voulus = racines(nettoie(demande))
+        if not voulus or not self.anciens:
+            return []
+        vus = [(racines(q), racines(r)) for q, r in self.anciens]
+        poids = {m: 1 / (1 + sum(m in q or m in r for q, r in vus)) for m in voulus}
+        notes = [(sum(poids[m] * (2 if m in q else 1) for m in voulus if m in q or m in r), i) for i, (q, r) in enumerate(vus)]
+        pris = sorted(i for n, i in sorted(notes, reverse=True)[:3] if n > 0.15)
+        return [self.anciens[i] for i in pris]
+
     def a_compresser(self):
         return self.taille() > self.LIMITE and len(self.echanges) > self.GARDE
 
     def compresse(self, ia):
         """Remplace les anciens échanges par un court résumé. `ia` reçoit le message et renvoie du texte."""
-        anciens = self.echanges[:-self.GARDE]
+        anciens, liste = self.echanges[:-self.GARDE], self.echanges
         brut = "\n".join(f"- Elle : {q}\n  Toi : {r}" for q, r in anciens)
-        texte = str(ia("Voici le début de votre conversation. Ce n'est pas une demande.\n\n" + (f"Résumé précédent : {self.resume}\n" if self.resume else "") + brut[:9000]
-                       + "\n\nRésume-le en texte simple, en six phrases au plus. Garde les noms, les chiffres exacts, ce qu'elle préfère, ce qui a été décidé et ce qui reste à faire. N'ajoute rien.") or "").strip()
+        texte = str(ia("Voici une partie de votre conversation. Ce n'est pas une demande.\n\n" + brut[:9000]
+                       + "\n\nRésume-la en texte simple, en trois phrases au plus, en commençant par « Elle ». Garde les noms, les âges, les dates, les chiffres exacts et ce qui a été décidé. Pour une explication générale, dis seulement le sujet. N'ajoute rien.") or "").strip()
+        if self.echanges is not liste:  # oubliée pendant le résumé
+            return
+        texte = " ".join(p for p in re.split(r"(?<=[.!?])\s+", texte) if not re.search(r"\b(je ne peux|je n ai (aucune|pas)|aucune information|je suis desolee?)\b", norm(p)))
         if not texte or texte.startswith(("{", "[")):  # résumé raté : on garde au moins ses demandes
-            texte = (self.resume + " Elle a demandé : " + " ; ".join(q[:80] for q, _ in anciens)).strip()
-        self.resume = texte[-1200:] if len(texte) > 1200 else texte
+            texte = "Elle a demandé : " + " ; ".join(q[:80] for q, _ in anciens) + "."
+        texte = f"{self.resume} {texte}".strip()  # on ajoute, on ne résume jamais un résumé : à la troisième fois, un âge ou un prénom avait disparu
+        self.resume = texte if len(texte) <= 1200 else texte[-1200:].split(". ", 1)[-1]  # le plus ancien s'en va, une phrase entière à la fois : il reste dans `anciens`
+        self.anciens = (self.anciens + [(q, r[:400]) for q, r in anciens])[-200:]
         self.echanges = self.echanges[len(anciens):]
+        self.intimes &= {q for q, _ in self.anciens + self.echanges}
 
 
 class Souvenirs:
@@ -1433,22 +1489,40 @@ class Souvenirs:
         self.liste = [l for l in self.liste if l not in lignes]
         self._ecrit()
 
-    def texte(self, demande, maxi=1500):
-        """Tout s'il y en a peu. Sinon, les plus utiles à la demande et les plus récents."""
-        mots = [m for m in norm(demande).split() if len(m) > 3]
-        rang = sorted(range(len(self.liste)), key=lambda i: (-max((score(self.liste[i], m) for m in mots), default=0) // 0.3, -i))
+    def texte(self, demande, maxi=700):
+        """Tout s'il y en a peu. Sinon ses préférences (« toujours », « jamais », « je préfère »), ce qui touche à la demande, et les deux derniers : le reste brouillerait un petit modèle."""
+        mots = [m for m in norm(demande).split() if len(m) > 3 and m not in _OUTILS]
+        if sum(map(len, self.liste)) <= 350:
+            return "\n".join("- " + l for l in self.liste)
+        rang = {i: max((score(l, m) for m in mots), default=0) for i, l in enumerate(self.liste)}
+        regle = lambda l: bool(_REGLE.search(norm(l)))
         pris, total = [], 0
-        for i in rang:
+        for i in sorted(rang, key=lambda i: (-(rang[i] >= 0.7), -regle(self.liste[i]), -i)):
+            if not (rang[i] >= 0.7 or regle(self.liste[i]) or i >= len(self.liste) - 2) or total + len(self.liste[i]) > maxi:
+                continue
             total += len(self.liste[i])
-            if total > maxi:
-                break
             pris.append(i)
         return "\n".join("- " + self.liste[i] for i in sorted(pris))
 
 
+_SECRET = re.compile(r"\b(mots? de passe|mdp|code (?:pin|secret|de (?:ma |la |l )?(?:carte|alarme|porte|entree)|d acces|confidentiel)|carte (?:bancaire|bleue|de credit)|numero de (?:secu|securite sociale|carte))\b|(?<!siret )(?<!siren )(?<!\d )(?<!\d)(?:\d ?){13,}")
+_REGLE = re.compile(r"\b(toujours|jamais|prefere|prefera\w*|deteste|aime(?: pas)?|allergi\w*|ne (?:veux|peux) pas)\b")  # vaut pour toutes les demandes
+_FICHE_QUAND = {  # quand cette ligne de sa fiche sert à l'IA. Le reste du temps elle n'est pas donnée : un petit modèle s'y perd
+    "metier": r"patients?|seances?|bilans?|exercices?|activites?|travail|metier|collegues?|cabinet|reeducation|comptes? rendus?|jeux?|profession\w*|professeur|cours",
+    "ville": r"pres (?:de|d)|autour|ici|chez moi|ma ville|dans le coin|meteo|temps (?:fait|va)|pleut|pluie|pharmacie|restaurant|boulangerie|magasins?|horaires?|mairie|medecin|dentiste|garage|trains?|trajet|itineraire|ouverte?s?|proche|plus proche|sortir|visiter",
+    "mes proches": r"mari|femme|compagnon|compagne|conjoint|fils|filles?|mere|pere|maman|papa|soeurs?|freres?|enfants?|famille|proches?|amie?s?|copine?s?|anniversaire|cadeau",
+    "mes outils et mes sites": r"outils?|logiciels?|agenda|planning|mon site|mes sites|ma messagerie|connecte(?: moi)?",
+    "signature de mes mails": r"mails?|messages?|courriers?|lettres?|signe|signature|compte rendu",
+}
+
+
 class Fiche:
-    """Ce qu'elle a dit d'elle-même. Les deux premières lignes utiles accompagnent toujours la demande, le reste seulement s'il s'y rapporte : l'IA peut demander la fiche entière."""
-    MODELE = "Prénom : \nMétier : \nVille : \nMes proches : \nMes outils et mes sites : \nComment me parler : \nSignature de mes mails : \nÀ savoir : \n"
+    """Ce qu'elle a dit d'elle-même. Quelques champs, et des lignes libres. L'IA n'en reçoit que ce qui sert à la demande ; elle peut demander la fiche entière."""
+    CHAMPS = (("Prénom", "Camille"), ("Métier", "orthophoniste en libéral"), ("Ville", "Rodez"), ("Mes proches", "Paul, mon mari ; Léa, ma fille"),
+              ("Mes outils et mes sites", "Doctolib, Excel, Google Agenda"), ("Comment me parler", "phrases courtes, va droit au but"), ("Signature de mes mails", "Camille Martin, orthophoniste"))
+    QUESTIONS = (("Prénom", "Comment tu t'appelles ?"), ("Métier", "Quel est ton métier ?"), ("Ville", "Tu habites dans quelle ville ?"), ("Mes proches", "De qui tu me parleras souvent ? Par exemple : Paul, mon mari."),
+                 ("Mes outils et mes sites", "Quels logiciels ou quels sites tu utilises le plus ?"), ("Comment me parler", "Comment tu veux que je te parle ? Par exemple : court, ou avec des explications."))
+    LIGNES, LONG = 40, 300
 
     def __init__(self, chemin=None):
         self.chemin = chemin
@@ -1457,37 +1531,147 @@ class Fiche:
         try:
             with open(self.chemin, encoding="utf-8") as f:
                 return f.read()
-        except (OSError, TypeError):
+        except (OSError, TypeError, UnicodeDecodeError):
             return ""
 
     def ecrit(self, texte):
         if self.chemin:
             with os.fdopen(os.open(self.chemin + ".neuf", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
-                f.write(texte.strip()[:6000] + "\n")
+                f.write(texte.strip()[:16000] + "\n")
             os.replace(self.chemin + ".neuf", self.chemin)
 
     def lignes(self):
         return [l.strip() for l in self.lit().split("\n") if l.strip() and not re.search(r":\s*$", l)]
 
+    def champs(self):
+        """({champ: valeur}, [lignes libres]). Un champ inconnu (« Voiture : rouge ») reste une ligne libre : rien de ce qu'elle a écrit ne se perd."""
+        noms, d, libres = {norm(k): k for k, _ in self.CHAMPS}, {}, []
+        for l in self.lignes():
+            k, deux, v = l.partition(":")
+            cle = "mes outils et mes sites" if norm(k) == "mes outils" else norm(k)
+            if deux and cle in noms:
+                d[noms[cle]] = (d[noms[cle]] + " ; " if noms[cle] in d else "") + v.strip()
+            elif deux and cle == "a savoir":
+                libres.append(v.strip())
+            else:
+                libres.append(l)
+        return d, libres
+
+    def range_(self, d, libres):
+        """Écrit les champs, puis les lignes libres sans doublon. Ce qui ressemble à un secret n'est jamais gardé."""
+        propre = lambda t: " ".join(str(t).split())
+        d = {k: " ; ".join(x for x in re.split(r"\s*[;,]\s*", v) if not _SECRET.search(norm(x))) if _SECRET.search(norm(v)) else v for k, v in d.items() if v}
+        vus, l = set(), [f"{k} : {propre(d[k])}" for k, _ in self.CHAMPS if propre(d.get(k) or "") and not _SECRET.search(norm(d[k]))]
+        gardees = []
+        for x in map(propre, libres):
+            if x and norm(x) not in vus and not _SECRET.search(norm(x)):
+                vus.add(norm(x))
+                gardees.append(x if ":" in x else "À savoir : " + x)
+        self.ecrit("\n".join(l + gardees[-self.LIGNES:]))
+
+    def fusionne(self, vus, siens):
+        """La fenêtre était ouverte pendant qu'elle parlait : seul ce qu'elle a changé dans la fenêtre remplace ce qui est écrit."""
+        (d0, l0), (d1, l1), (d, l) = vus, siens, self.champs()
+        if l1 == l0 and all((d1.get(k) or "").strip() == (d0.get(k) or "").strip() for k, _ in self.CHAMPS):
+            return  # fermée sans rien changer
+        for k, _ in self.CHAMPS:
+            if (d1.get(k) or "").strip() != (d0.get(k) or "").strip():
+                d[k] = d1.get(k) or ""
+        self.range_(d, [x for x in l1 if x.strip()] + [x for x in l if x not in l0 and x not in l1])
+
     def signature(self):
         """Sa signature de mail, sinon son prénom, s'ils sont dans la fiche."""
-        d = {norm(k): v.strip() for k, _, v in (l.partition(":") for l in self.lignes())}
-        return next((v for k, v in d.items() if "signature" in k), "") or d.get("prenom", "")
+        d, _ = self.champs()
+        return d.get("Signature de mes mails") or d.get("Prénom", "")
 
     def ajoute(self, texte):
-        self.ecrit("\n".join([*self.lignes(), texte.strip()]))
+        d, libres = self.champs()
+        self.range_(d, libres + [texte])
+
+    def repond(self, champ, dit):
+        """La réponse à une question de la présentation va droit dans son champ, sans IA. "" si elle passe."""
+        t = re.sub(r"^\s*(?:(?:oui|non|alors|euh|ben|bah|eh bien|bonjour|moi(?=,? (?:je|j')))\b[\s,]*)*", "", dit.strip(), flags=re.I)
+        if not norm(t) or re.fullmatch(r"(je )?passe|rien( du tout)?|non|suivante?|aucune?|personne|je (ne )?sais pas|on passe|(rien|personne) (de|d|en) \w+|pas grand chose|aucune idee|je (n en |en )?sais (rien|pas trop)|je (ne )?vois pas|(non )?merci|c est bon|ca depend|peu importe|ca m est egal|comme tu veux|question suivante|laisse tomber|ca suffit|on arrete( la)?|j ai pas envie|attends|quoi|pardon|pourquoi|(tu peux )?repeter?", norm(t)) \
+                or champ != "Comment me parler" and re.fullmatch(r"pas (de|d) (?!.*\bmais\b).{2,30}", norm(t)):
+            return ""
+        t = re.sub(r"^(?:je m'appelle|moi,? c'est|mon prénom,? c'est|mon prénom est|c'est|je suis|je travaille comme|(?:j'|on )habite(?: à(?! (?:côté|la)\b)| en)?|j'utilise|je vis(?: à(?! (?:côté|la)\b)| en)?|à(?! (?:côté|la)\b))\s+", "", t, flags=re.I).strip(" .")
+        if champ == "Prénom":
+            t = re.split(r",?\s+et\s+(?=je\b|j'|toi\b)", t)[0]
+        if champ in ("Prénom", "Ville"):
+            t = t[:1].upper() + t[1:]
+        if _SECRET.search(norm(t)):
+            return ""
+        d, libres = self.champs()
+        d[champ] = t
+        self.range_(d, libres)
+        return t
+
+    def apprend(self, dit, ia):
+        """« je m'appelle Anne, je suis kiné à Rodez et mon mari s'appelle Paul » -> chaque chose à sa place. L'IA range, le programme vérifie : un mot qu'elle n'a pas dit n'entre pas,
+        et ce que l'IA a oublié est gardé tel quel. Renvoie ce qui a été retenu, à lire."""
+        secret = suite = False
+        bouts = []
+        for b in re.split(r"(?<=[.!?;])\s+|\n+|,\s+(?=(?:et\s+)?(?:je|j'|mon|ma|mes|on|nous)\b)|\s+et\s+(?=(?:je|j'|mon|ma|mes)\b)", dit):
+            if _SECRET.search(norm(b)):
+                secret = suite = True
+            elif suite and re.match(r"(c est|je te|il est|le voici|voila|et c est)\b", norm(b)):
+                pass  # la fin de la phrase qui donnait le secret
+            elif norm(b):
+                suite = False
+                bouts.append(b.strip(" ,.;"))
+        dit = ". ".join(bouts)
+        if not dit:
+            return [], secret
+        dits = set(norm(dit).split())
+        entendu = {m[:5] for m in dits}
+        vides = {"les", "des", "une", "est", "que", "qui", "mon", "mes", "son", "ses", "sur", "pour", "avec", "dans", "elle", "ma", "sa", "et", "il"}
+        juste = lambda t: norm(t) and all(m in dits if re.search(r"\d", m) else m[:5] in entendu or m in vides or len(m) < 3 for m in norm(t).split())
+        try:
+            lu = lis_json(str(ia("Elle se présente. Ce n'est pas une demande. Range ce qu'elle dit d'elle, avec ses mots exacts, sans rien ajouter ni déduire. Laisse vide ce qu'elle ne dit pas.\n"
+                                 f"Elle dit : {dit[:3000]}\n\nRéponds seulement par ce JSON : "
+                                 '{"action":"presentation","prenom":"son prénom, et son nom s\'il est dit","metier":"","ville":"","proches":["prénom, qui c\'est"],"outils":["logiciel ou site"],"parler":"comment elle veut qu\'on lui parle","signature":"","savoir":["autre chose utile à retenir, une par ligne"]}'))) or {}
+        except RuntimeError:
+            lu = {}
+        liste = lambda k: [str(x).strip(" .") for x in (lu.get(k) if isinstance(lu.get(k), list) else [lu.get(k)] if lu.get(k) else []) if isinstance(x, (str, int)) and juste(str(x))]
+        d, libres = self.champs()
+        appris, ranges = [], ""
+        for cle, champ in (("prenom", "Prénom"), ("metier", "Métier"), ("ville", "Ville"), ("parler", "Comment me parler"), ("signature", "Signature de mes mails")):
+            v = "; ".join(liste(cle))
+            if v:
+                d[champ] = v
+                appris.append(f"{champ} : {v}")
+        for cle, champ in (("proches", "Mes proches"), ("outils", "Mes outils et mes sites")):
+            for v in liste(cle):
+                tous = [x.strip() for x in (d.get(champ) or "").split(";") if x.strip()]
+                nom = lambda t: norm(next((m for m in re.findall(r"\b[A-ZÉÈ][\w'-]+", t) if norm(m) not in vides), t)) if cle == "proches" else norm(t)
+                d[champ] = " ; ".join([x for x in tous if nom(x) != nom(v)] + [v])
+                appris.append(f"{champ} : {v}")
+        for v in liste("savoir"):
+            libres.append(v)
+            appris.append(v)
+        ranges = {m[:5] for m in norm(" ".join(appris)).split()}
+        for b in bouts:  # ce que l'IA a laissé de côté
+            mots = [m[:5] for m in norm(b).split() if len(m) > 2 and m not in _OUTILS and m not in vides and m not in ("appelle", "suis", "habite", "travaille", "presente", "moi", "alors", "euh")]
+            if len(mots) >= (2 if appris else 1) and sum(m in ranges for m in mots) < len(mots) * 0.6:
+                entiers = {m[:5] for m in norm(b).split()}
+                double = [x for x in appris if ":" not in x and {m[:5] for m in norm(x).split()} <= entiers]  # la phrase entière remplace le morceau
+                libres, appris = [x for x in libres if x not in double] + [b], [x for x in appris if x not in double] + [b]
+        self.range_(d, libres)
+        return appris, secret
 
     def texte(self, demande):
-        """Pour l'IA : l'essentiel, et ce qui touche à la demande."""
-        l = self.lignes()
-        if not l:
+        """Pour l'IA : son prénom, comment lui parler, et seulement ce qui touche à la demande."""
+        d, libres = self.champs()
+        if not d and not libres:
             return ""
         n = norm(demande)
-        redige = re.search(r"\b(mail|message|courrier|lettre|sms|signe|signature|compte rendu)\b", n)
-        mots = {m for m in n.split() if len(m) > 3}
-        garde = [x for i, x in enumerate(l) if i < 2 or norm(x).startswith("comment me parler") or redige and norm(x).startswith("signature") or mots & set(norm(x).split()) or re.search(r"\b(moi|je|mon|ma|mes)\b", n) and len(l) <= 8]
-        reste = len(l) - len(garde)
-        return "Qui elle est :\n" + "\n".join("- " + x[:300] for x in garde[:8]) + (f"\n({reste} autres lignes dans sa fiche : {{\"action\":\"fiche\"}})" if reste > 0 else "")
+        mots = {m[:5] for m in n.split() if len(m) > 3 and m not in _OUTILS}
+        touche = lambda t: bool(mots & {m[:5] for m in norm(t).split() if len(m) > 3 and m not in _OUTILS})
+        l = [f"{k} : {d[k][:self.LONG]}" for k, _ in self.CHAMPS if k in d and (k in ("Prénom", "Comment me parler") or re.search(rf"\b(?:{_FICHE_QUAND[norm(k)]})\b", n) or touche(d[k]))]
+        themes = [re.compile(rf"\b(?:{m})\b") for m in _FICHE_QUAND.values()]
+        l += [x[:self.LONG] for x in sorted((x for x in libres if touche(x) or _REGLE.search(norm(x)) or any(t.search(n) and t.search(norm(x)) for t in themes)), key=lambda x: not touche(x))][:4]
+        reste = len(d) + len(libres) - len(l)
+        return "Qui elle est (sers-t'en seulement si c'est utile, sans le lui répéter) :\n" + "\n".join("- " + x for x in l) + (f"\n({reste} autres lignes dans sa fiche : {{\"action\":\"fiche\"}})" if reste > 0 and re.search(r"\b(moi|je|mon|ma|mes)\b", n) else "") if l else ""
 
 
 class _Non(Exception):
@@ -1501,6 +1685,8 @@ def agent(demande, mac, ia, demander, confirmer, etapes=20, memoire=None, souven
         rep = _agent(demande, mac, ia, demander, confirmer, etapes, memoire, souvenirs or Souvenirs(), suivi, deja, fiche or Fiche())
     except _Non as n:
         rep = str(n)
+    if memoire.prive and _fuite([rep], memoire.prive, demande):
+        memoire.sensible = True
     memoire.retiens(demande, rep)
     return rep
 
@@ -1838,13 +2024,19 @@ def _agent(demande, mac, ia, demander, confirmer, etapes, memoire, souvenirs, su
             etat["courrier"], etat["lu_mail"] = True, etat["lecture"]
     etat["fiche"], elle = fiche, fiche.texte(demande)
     etat["fiche_lignes"] = "\n".join(fiche.lignes())
-    etat["prive"] = "\n".join([sait, etat["fiche_lignes"], memoire.prive, memoire.tab.resume() if memoire.tab else ""])
+    etat["prive"] = "\n".join([sait, "\n".join(souvenirs.liste), etat["fiche_lignes"], memoire.prive, memoire.resume if memoire.prive else "", memoire.tab.resume() if memoire.tab else ""])
     memoire.sensible = bool(memoire.tab)
     if sujet:
         etat["prive"] += "\n" + etat["lecture"]
         memoire.sensible = True
     debut = (prefixe(memoire) + (f"{elle}\n\n" if elle else "") + (f"Ce qu'elle t'a demandé de retenir :\n{sait}\n\n" if sait else "")
              + (f"{memoire.tab.resume()}\n\n" if memoire.tab else ""))
+    rappel = memoire.rappel(origine or demande) if not sujet and not permis else []  # un ordre précis n'a pas besoin du passé
+    if rappel:
+        debut += "Dit plus tôt dans cette conversation :\n" + "\n".join(f"- Elle : {q}\n  Toi : {r}" for q, r in rappel) + "\n\n"
+        if any(q in memoire.intimes for q, _ in rappel):
+            memoire.sensible = True
+            etat["prive"] += "\n" + "\n".join(f"{q}\n{r}" for q, r in rappel)
     genre = ("Si c'est un ordre, il est précis : une seule action, exactement celle qu'elle demande, avec \"fin\":true. N'ajoute rien, ne devine rien."
              if simple else "C'est une tâche en plusieurs étapes : garde l'objectif en tête, enchaîne les actions jusqu'au résultat, puis dis-lui ce que tu as trouvé ou fait.")
     if origine:
@@ -1856,13 +2048,17 @@ def _agent(demande, mac, ia, demander, confirmer, etapes, memoire, souvenirs, su
             (f"Sa question était : « {origine} ». " if origine else "") + "Si elle demande ton avis, un résumé ou une explication, réponds tout de suite en texte, en deux à quatre phrases précises sur ce contenu : ce qui compte, et ce qu'elle a à faire s'il y a quelque chose à faire. " + \
             ("Sinon, fais ce qu'elle demande." if not simple else "")
     libre = not (sujet or origine or offre or deja or memoire.tab) and question_libre(demande)
+    suite = suite_de_question(demande, memoire) if not (sujet or origine or offre or deja or memoire.tab) else ""
+    libre = libre or bool(suite)
     if libre:
         ecran_utile = False
         dit, avant = norm(nettoie(demande)), norm(memoire.texte())
         propres = [x for x in _QUESTION.sub("", dit, count=1).split() if len(x) > 4 and x not in _OUTILS]
-        if propres and not dit.startswith("et ") and not any(x[:5] in avant for x in propres):
+        if propres and not rappel and not suite and not dit.startswith("et ") and not any(x[:5] in avant for x in propres):
             debut = debut.replace(prefixe(memoire), "", 1)  # un tout autre sujet : une réponse d'avant, à côté, la ferait encore parler d'images ou de fichiers
         genre = "C'est une question ou une envie de discuter, pas un ordre. Réponds tout de suite toi-même, en texte, avec ce que tu sais : la réponse n'est pas à l'écran, et rien ne manque. Deux à quatre phrases utiles et concrètes. Si tu n'es pas sûre d'un point, dis-le."
+        if suite:
+            genre = f"Elle continue sur ta réponse d'avant, à propos de « {suite[:200]} ». " + genre
     connus = []
 
     def savoirs(vue=None):
@@ -1993,6 +2189,11 @@ def _agent(demande, mac, ia, demander, confirmer, etapes, memoire, souvenirs, su
                     r.dite = getattr(brut, "dite", False)
                     raise _Fini(r)
                 _erreur(etat, faits, "réponse illisible : une seule action JSON valide, ou du texte simple")
+                continue
+            if libre and not etat.get("libre") and a.get("action") in ("recherche", "dicter", "ecrire", "cliquer", "ouvrir", "aller_sur", "explorer", "comparer", "images", "menu", "raccourci"):  # elle veut une réponse, pas une recherche ni un texte écrit dans son document
+                etat["libre"] = True
+                faits.append("- rien n'a été fait : elle attend ta réponse, pas une action. Réponds maintenant en texte, avec ce que tu sais")
+                ecran_utile = False
                 continue
             liste = a["actions"] if isinstance(a.get("actions"), list) else [a]
             liste = [x for x in liste if isinstance(x, dict)][:8]

@@ -268,13 +268,19 @@ class Mac:
         noms = [m for t in textes[:400] for m in re.findall(r"\b[A-ZÀ-Ý][a-zà-ÿ]{2,}(?:[ -][A-ZÀ-Ý][a-zà-ÿ]{2,})+", t[:200])]
         return list(dict.fromkeys(noms))[:20]
 
+    temps_ecran = 0.0  # pour le journal : des durées, jamais ce qui est lu
+
     def regarder(self):
         boite, self._avance = getattr(self, "_avance", None), None  # ne sert qu'une fois : après une action, l'écran a changé
-        if boite and time.time() - boite["quand"] < 4:
-            boite["fil"].join(2.5)
-            if boite.get("vue"):
-                return boite["vue"]
-        return self._regarde()
+        debut = time.time()
+        try:
+            if boite and debut - boite["quand"] < 4:
+                boite["fil"].join(2.5)
+                if boite.get("vue"):
+                    return boite["vue"]
+            return self._regarde()
+        finally:
+            self.temps_ecran += time.time() - debut
 
     def _regarde(self, limite=1.6, maxi=2500):
         app, ax = self._racine()

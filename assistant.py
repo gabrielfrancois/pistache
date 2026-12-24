@@ -43,7 +43,7 @@ from tableau import Souci
 from verrou import EnvoiRefuse
 
 DONNEES = os.environ.get("PISTACHE_DONNEES") or os.path.expanduser("~/Library/Application Support/Pistache")
-VERSION = "4.0"
+VERSION = "4.1"
 CONF = {"nom": "Pistache", "voix": False, "fichiers": False, "silence": 0.6, "corrections": {}, "version": 6}
 REPONSE = 10  # secondes laissées pour parler après « Pistache » tout seul
 
@@ -136,6 +136,8 @@ class Oreille:
             except queue.Empty:
                 with self.verrou:
                     self.coupe_.vide()
+                if self.actif and not self.sourde:
+                    self.muet += 62  # aucun micro : au bout de dix secondes, elle le dit
                 if self.actif and not self.sourde:  # deux secondes sans une seule trame : le micro est mort, même s'il se dit ouvert
                     self._reouvre()
                 continue
@@ -340,10 +342,10 @@ class Pistache:
         self.souvenirs = coeur.Souvenirs(os.path.join(DONNEES, "souvenirs.txt"))
         self.fiche = coeur.Fiche(os.path.join(DONNEES, "fiche.txt"))
         mac.courrier.signature = self.fiche.signature
-        ecran.lit_fiche, ecran.ecrit_fiche = lambda: self.fiche.lit().strip() or coeur.Fiche.MODELE, self.fiche.ecrit
+        ecran.lit_fiche, ecran.ecrit_fiche = self.fiche.champs, self.fiche.fusionne
         ecran.lit_souvenirs = lambda: "\n".join(self.souvenirs.liste)
         ecran.ecrit_souvenirs = self._range_souvenirs
-        ecran.lit_conversation = lambda: "\n\n".join(f"Toi : {q}\nPistache : {r}" for q, r in self.memoire.echanges)
+        ecran.lit_conversation = lambda: "\n\n".join(f"Toi : {q}\nPistache : {r}" for q, r in self.memoire.anciens + self.memoire.echanges)
         ecran.oublie_conversation = self.memoire.oublie
         mac.oeil = lambda yeux, question, maxi=220: str(self.ia(vue.CONSIGNES, vue.message(yeux.image, question), self.veille, maxi=maxi)).strip()
         self.voix, self.tapees = Voix(), queue.Queue()
@@ -523,11 +525,19 @@ class Pistache:
     def _appelee(self, bruit):
         """« Pistache » vient d'être dit : l'écran répond tout de suite. S'il y a une vidéo ou de la musique, le son se coupe le temps d'écouter."""
         self.ecran.etat("ecoute")
+        if self.ia and time.time() - getattr(self.ia, "derniere", time.time()) > 90:  # après une longue pause, macOS a pu compresser le modèle : il se réveille pendant qu'elle parle
+            threading.Thread(target=self._reveille_ia, daemon=True).start()
         if bruit and not self.coupe_son:
             self.coupe_son = True
             self.fil_son = threading.Thread(target=self.mac.silence, args=(True,), daemon=True)
             self.fil_son.start()
             threading.Timer(20, self._remet_son).start()
+
+    def _reveille_ia(self):
+        try:
+            self.ia(coeur.CONSIGNES, coeur.prefixe(self.memoire) or "Elle dit :", lambda: None, maxi=1)
+        except Exception:
+            pass  # la vraie demande dira ce qui ne va pas
 
     def _remet_son(self):
         if self.coupe_son:
@@ -572,12 +582,14 @@ class Pistache:
             self.en_attente = f"{CONF['nom']}, {reste}"
             raise Interrompu
 
-    def demander(self, question):
+    def demander(self, question, ordre=True):
+        """`ordre` : une réponse qui ressemble à un ordre en est un. Faux quand on lui demande comment elle veut qu'on lui parle (« va droit au but »)."""
         self.dire(question, "question")
         rep = self.ecoute(15, libre=True)
         if coeur.est_stop(rep):
             raise Interrompu
-        self._autre_demande(rep)
+        if ordre:
+            self._autre_demande(rep)
         if rep:
             self.ecran.message(rep, False)
         return coeur.reveil(rep, CONF["nom"])[1]
@@ -786,8 +798,8 @@ class Pistache:
                 return "Tout est effacé."
             return "On repart de zéro."
         if quoi == "aide":
-            return ("Parle-moi normalement. Par exemple : ouvre un nouvel onglet dans Safari. Mets 72 dans Poids. Mode dictée. "
-                    "Remplace dysphasie par dyslexie. Ou pose-moi une question. Dis stop pour m'arrêter.")
+            return ("Commence par « Pistache », puis parle normalement. Par exemple :\n· lis mon dernier mail\n· réponds que c'est d'accord\n· trouve le fichier bilan mars\n"
+                    "· va sur le site de la mairie\n· descends doucement\n· mode dictée\nOu pose-moi une question. Dis « stop » pour m'arrêter, « annule » pour défaire.")
         if quoi == "modele":
             try:
                 with open(os.path.join(DONNEES, "modeles", "ia.txt")) as f:
@@ -802,11 +814,16 @@ class Pistache:
             self.ecran.ouvre_reglages()
             return ""
         if quoi == "presente":
+            self.memoire.sensible = True
             if not a[0]:
-                self.ecran.ouvre_fiche()
-                return "Voilà ta fiche. Remplis ce que tu veux, ou dis-moi : je me présente, je m'appelle…"
-            self.fiche.ajoute(a[0])
-            return "C'est noté dans ta fiche, sur ce Mac seulement."
+                return self.fait_connaissance()
+            self.ecran.etat("reflechit")
+            appris, secret = self.fiche.apprend(a[0], lambda message: self.ia(coeur.CONSIGNES, message, self.veille, maxi=400))
+            rep = "C'est retenu, sur ce Mac seulement :\n" + "\n".join("· " + x for x in appris) + "\nPour corriger, redis-le-moi, ou ouvre « Me présenter »." if appris else "" if secret else "Je n'ai rien trouvé à retenir. Dis par exemple : je m'appelle Camille et j'habite à Rodez."
+            return (rep + ("\n" if rep else "") + "Je n'ai pas gardé le code ou le mot de passe : ça ne va jamais dans la fiche.") if secret else rep
+        if quoi == "fiche":
+            self.ecran.ouvre_fiche()
+            return ""
         if quoi == "ma_fiche":
             l = [*self.fiche.lignes(), *self.souvenirs.liste]
             return ". ".join(x.rstrip(".") for x in l) + "." if l else "Pas encore grand-chose. Dis : je me présente, puis parle-moi de toi, ou clique sur « Me présenter »."
@@ -1226,6 +1243,24 @@ class Pistache:
         m, s = divmod(secondes, 60)
         return "C'est parti pour " + " ".join(x for x in (f"{m} minute{'s' if m > 1 else ''}" if m else "", f"{s} secondes" if s else "") if x) + "."
 
+    def fait_connaissance(self):
+        """Six questions courtes, à la voix. Chaque réponse va droit dans son champ. « Je passe » saute, « stop » arrête, et ce qui est déjà dit reste gardé."""
+        sues, retenu, muettes = self.fiche.champs()[0], [], 0
+        questions = [(k, q) for k, q in coeur.Fiche.QUESTIONS if k not in sues] or list(coeur.Fiche.QUESTIONS)
+        for i, (champ, question) in enumerate(questions):
+            dit = self.demander(("On fait connaissance. Tu peux dire « je passe » ou « stop » à tout moment.\n" if i == 0 else "") + question, ordre=champ != "Comment me parler")
+            if re.fullmatch(r"(ca suffit|on arrete( la)?|laisse tomber|j ai pas envie|plus tard|une autre fois)", norm(dit)):
+                break
+            muettes = 0 if dit else muettes + 1
+            if muettes == 2:
+                break
+            v = self.fiche.repond(champ, dit) if dit else ""
+            if v:
+                retenu.append(v)
+        if not retenu:
+            return "D'accord, une autre fois. Tu peux aussi l'écrire : bouton « Me présenter » dans les réglages."
+        return "Merci, c'est retenu sur ce Mac : " + ", ".join(retenu) + ". Tu peux tout corriger dans « Me présenter »."
+
     trouves = (0, [])  # les fichiers qu'elle vient d'afficher
     dernier_nom = ""  # le fichier cherché en dernier : « cherche dans mon Finder »
 
@@ -1344,7 +1379,23 @@ class Pistache:
             threading.Thread(target=self.mac.carte.tient_a_jour, daemon=True).start()
 
     def traiter(self, phrase):
+        """Une demande, du début à la fin. Le journal n'en garde que des durées."""
+        debut, compte = time.time(), getattr(self.ia, "compte", None)
+        if compte is not None:
+            compte.update(appels=0, temps=0.0, premier=0.0, lus=0, cache=0)
+        self.mac.temps_ecran = 0.0
+        try:
+            self._une_demande(phrase)
+        finally:
+            c = compte or {}
+            if c.get("appels"):
+                note(f"demande : {time.time() - debut:.1f} s, écran {self.mac.temps_ecran:.1f}, IA {c['appels']} fois {c['temps']:.1f}, premier mot {c['premier']:.2f}, lus {c['lus']} dont {c['cache']} déjà en mémoire")
+            else:
+                note(f"demande : {time.time() - debut:.1f} s, écran {self.mac.temps_ecran:.1f}, sans IA")
+
+    def _une_demande(self, phrase):
         self.mac.nouvelle_demande()
+        self.memoire.rafraichit()  # le lendemain, « recommence » ne rejoue pas la veille
         self.memoire.sensible = False
         self.voix.forcee = bool(re.search(r"(?<!pas a )(?<!pas )voix haute", norm(phrase)))  # muette par défaut, sauf si elle le demande pour cette fois
         try:
@@ -1397,6 +1448,8 @@ class Pistache:
                 dits.append(rep)
         if ordres:
             rep = " ".join(dits)
+            if any(c[0] == "presente" for _, c in ordres) and coeur._SECRET.search(norm(phrase)):
+                phrase = "je me présente"  # le secret ne reste ni dans la conversation, ni dans ce que lit l'IA
             if any(c[0] in ("oublier_conversation", "oublier") for _, c in ordres):
                 return self.dire(rep)
             self.memoire.rafraichit()
@@ -1432,6 +1485,7 @@ class Pistache:
                     return self.dire(str(err))
         rep = coeur.agent(phrase, self.mac, self.reflechit, self.demander, self.confirmer, memoire=self.memoire, souvenirs=self.souvenirs, suivi=self.ecran.progres, deja=deja, fiche=self.fiche)
         if getattr(rep, "dite", False):
+            self.ecran.message(str(rep), True)  # version définitive : le message suivant ne la remplacera pas
             self.attend_la_fin()
             self.ecran.etat("veille")
         else:
@@ -1439,14 +1493,14 @@ class Pistache:
 
     def dicter_en_continu(self, phrase):
         n = norm(coeur.reveil(phrase, CONF["nom"])[1])
-        if re.fullmatch(r"(fin de (la )?dictee|termine la dictee|arrete la dictee|stop dictee|stop)", n):
+        if re.fullmatch(r"((fin|termine|arrete|stop)( de)?( la)? dictee|stop|arrete( toi| d ecrire| de noter)?)( (s il te plait|merci))?", n) or coeur.est_stop(phrase):
             self.dictee = False
             return self.dire("C'est noté.")
         cmd = coeur.interprete(coeur.nettoie(phrase))
         if cmd and cmd[0] in ("supprime_texte", "remplace") or cmd == ("commande", "annuler"):
             rep = self.executer(cmd, phrase)
             return self.dire(rep if rep != "C'est corrigé." else "", "dictee")
-        coupe = re.search(r"[\s,.]*\bfin de (la )?dictée\b.*$", phrase, re.I)
+        coupe = re.search(r"(?:(?:^|[.,;!?…])\s*fin de (?:la )?dictée|[\s,.]*(?<!en )(?<!la )(?<!chaque )\bfin de dictée)(?:[\s,.]+(?:merci|voilà|pistache|s'il te pla[iî]t))*[\s.!?…]*$", phrase, re.I)  # « fatigué à la fin de la dictée » est du texte
         if coupe:
             phrase, self.dictee = phrase[:coupe.start()], False
         r = self.mac.dicter(coeur.mise_en_forme(phrase)) if phrase.strip() else "Noté."
@@ -1550,6 +1604,8 @@ class Pistache:
         self._remet_son()
         tapee = isinstance(phrase, Tape)
         if not phrase:
+            if self.dictee:
+                return  # ses phrases passent avant : un calcul en cours les avalerait
             if self.memoire.a_compresser():
                 self.compresse()
                 self.a_chauffer = True
@@ -1557,7 +1613,7 @@ class Pistache:
                 self.a_chauffer = False
                 self.chauffe()
             return
-        if self.dictee and not tapee:
+        if self.dictee and (not tapee or re.fullmatch(r"(fin|termine|arrete|stop)( de)?( la)? dictee", norm(phrase))):
             return self.dicter_en_continu(phrase)
         appelee, reste = coeur.reveil(phrase, CONF["nom"])
         if self.pause:
@@ -1598,6 +1654,9 @@ class Pistache:
         if not tapee and coeur.parle_d_elle(reste):
             return self.ecran.etat("veille")  # « Pistache, parce qu'il faut… » : on parle d'elle, pas à elle
         if coeur.est_stop(phrase):
+            if self.dictee:  # « stop » écrit, ou le bouton d'arrêt, pendant une dictée
+                self.dictee = False
+                return self.dire("C'est noté.")
             return self.ecran.etat("veille")
         if not norm(reste):
             self.ecran.etat("ecoute")  # un petit son, pas de « Oui ? » : elle peut continuer sa phrase sans attendre, rien n'est perdu

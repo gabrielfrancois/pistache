@@ -5,10 +5,10 @@ import subprocess
 import threading
 
 import objc
-from AppKit import (NSAlert, NSApplication, NSBackingStoreBuffered, NSButton, NSColor, NSFont, NSFontAttributeName, NSForegroundColorAttributeName,
-                    NSBox, NSImage, NSImageSymbolConfiguration, NSMakeRange, NSMakeRect, NSMenu, NSMenuItem, NSPanel, NSScreen, NSScrollView, NSSecureTextField, NSStatusBar, NSTextField, NSTextView,
+from AppKit import (NSAlert, NSApplication, NSBackingStoreBuffered, NSButton, NSColor, NSFont,
+                    NSBox, NSImage, NSImageSymbolConfiguration, NSImageView, NSMakeRect, NSMenu, NSMenuItem, NSPanel, NSScreen, NSScrollView, NSSecureTextField, NSStatusBar, NSTextField, NSTextView,
                     NSVariableStatusItemLength, NSView, NSVisualEffectView, NSWindow, NSWorkspace)
-from Foundation import NSURL, NSAttributedString, NSBundle, NSFileManager, NSObject
+from Foundation import NSURL, NSBundle, NSFileManager, NSObject
 from PyObjCTools import AppHelper
 
 from mac import hauteur_principale
@@ -21,8 +21,20 @@ ETATS = {  # texte affiché, symbole de la barre des menus, couleur du point
     "coupe": ("Micro coupé", "mic.slash.fill", "rouge"), "autorisation": ("Il me manque une autorisation", "exclamationmark.triangle.fill", "orange"),
     "erreur": ("Je n'ai pas pu démarrer", "exclamationmark.triangle.fill", "rouge"),
 }
+SUITE = "…\n\nLa suite est dans la conversation : dis « affiche-toi »."
 COULEURS = {"gris": "systemGrayColor", "vert": "systemGreenColor", "bleu": "systemBlueColor", "orange": "systemOrangeColor", "rouge": "systemRedColor"}
 DISCRETS = {"veille", "coupe", "pause", "demarrage"}  # pas de bandeau par-dessus son travail
+
+
+TRAVAILLE = {"reflechit", "agit", "parle", "dictee", "question"}  # le bouton rond devient « arrêter »
+IDEES = ("Lis mon dernier mail", "Trouve mes derniers PDF", "Qu'est-ce que tu sais faire ?", "Faisons connaissance")
+
+
+class Pile(NSView):
+    """Les bulles se rangent de haut en bas."""
+
+    def isFlipped(self):
+        return True
 
 
 class Delegue(NSObject):
@@ -40,6 +52,9 @@ class Delegue(NSObject):
         return True
 
     def windowShouldClose_(self, fenetre):
+        if fenetre == getattr(self.ui, "fiche", None):
+            self.ui.garde_fiche()  # ce qu'elle a écrit n'est jamais perdu
+            return False
         self.ui.masque()  # la croix masque la conversation. Pistache reste dans la barre des menus, et « Quitter » ferme tout
         return False
 
@@ -65,6 +80,24 @@ class Delegue(NSObject):
         if texte:
             self.ui.a_texte(texte)
 
+    def bouton_(self, x):
+        """Le bouton rond : envoie ce qui est écrit, ou arrête ce qui est en cours."""
+        if str(self.ui.saisie.stringValue()).strip():
+            self.envoyer_(self.ui.saisie)
+        elif self.ui.etat_ in TRAVAILLE:
+            self.ui.a_texte("stop")
+
+    def idee_(self, b):
+        self.ui.a_texte(str(b.title()))
+
+    def windowDidResize_(self, n):
+        self.ui.range_bulles()
+
+    def questions_(self, x):
+        self.ui.garde_fiche()  # ce qu'elle vient d'écrire n'est pas perdu
+        self.ui.montre()
+        self.ui.a_texte("Faisons connaissance")
+
     def devant_(self, n):
         a = n.userInfo()["NSWorkspaceApplicationKey"]
         if a.processIdentifier() != os.getpid():
@@ -84,9 +117,6 @@ class Delegue(NSObject):
 
     def garderReglages_(self, x):
         self.ui.garde_reglages()
-
-    def relireReglages_(self, x):
-        self.ui.relit_reglages()
 
     def oublier_(self, x):
         self.ui.oublie_conversation()
@@ -116,7 +146,7 @@ class Interface:
         self.a_micro = self.a_texte = self.a_desinstaller = lambda *_: None
         self.a_la_fin = lambda: None
         self.avant = None  # l'application utilisée avant d'ouvrir la conversation
-        self.lit_fiche, self.ecrit_fiche = lambda: "", lambda t: None
+        self.lit_fiche, self.ecrit_fiche = lambda: ({}, []), lambda vus, siens: None
         self.lit_souvenirs, self.ecrit_souvenirs, self.lit_conversation, self.oublie_conversation = lambda: "", lambda t: None, lambda: "", lambda: None
         self.micro_actif, self.fini, self.pastilles, self.messages, self.etat_ = True, False, [], [], "demarrage"
         self.a_lire, self.numero = False, 0
@@ -193,7 +223,7 @@ class Interface:
             if getattr(self, "cases", {}).get(nom) is not None:
                 self.cases[nom].setState_(1 if oui else 0)
 
-    def _bouton(self, cadre, titre, action, bords):
+    def _bouton(self, cadre, titre, action, bords, symbole=None):
         b = NSButton.alloc().initWithFrame_(cadre)
         b.setTitle_(titre)
         b.setBezelStyle_(1)
@@ -205,6 +235,11 @@ class Interface:
             b.setBezelStyle_(16)  # bouton de verre, à partir de macOS 26
         except objc.error:
             pass
+        b.setFont_(NSFont.systemFontOfSize_(13.5))
+        b.setControlSize_(3)  # grand : se vise d'une seule main
+        if symbole:
+            b.setImage_(self._symbole(symbole, 13))
+            b.setImagePosition_(7)
         return b
 
     def _champ(self, cadre, taille, couleur=None, graisse=0.0):
@@ -216,6 +251,11 @@ class Interface:
         t.setTextColor_(couleur or NSColor.labelColor())
         t.setFont_(NSFont.systemFontOfSize_weight_(taille, graisse))
         return t
+
+    @staticmethod
+    def _symbole(nom, taille, dit=None):
+        i = NSImage.imageWithSystemSymbolName_accessibilityDescription_(nom, dit)
+        return i and i.imageWithSymbolConfiguration_(NSImageSymbolConfiguration.configurationWithPointSize_weight_(taille, 0.2))
 
     @staticmethod
     def _verre(cadre, rayon, teinte=0.12):
@@ -250,47 +290,98 @@ class Interface:
         v = f.contentView()
         v.addSubview_(self._verre(NSMakeRect(0, 0, l, h + 40), 26))
         # masques : 2 largeur variable, 16 hauteur variable, 1 marge gauche variable, 8 marge basse variable, 32 marge haute variable
-        self.point = self._champ(NSMakeRect(18, h - 49, 24, 28), 20)
-        self.point.setStringValue_("●")
+        self.point = NSImageView.alloc().initWithFrame_(NSMakeRect(18, h - 52, 28, 28))
         self.point.setAutoresizingMask_(8)
-        self.titre = self._champ(NSMakeRect(44, h - 48, l - 64, 26), 18, graisse=0.3)
+        self.titre = self._champ(NSMakeRect(54, h - 51, l - 74, 26), 18, graisse=0.3)
         self.titre.setAutoresizingMask_(2 | 8)
-        defile = NSScrollView.alloc().initWithFrame_(NSMakeRect(18, 100, l - 36, h - 166))
+        defile = NSScrollView.alloc().initWithFrame_(NSMakeRect(14, 120, l - 28, h - 184))
         defile.setAutoresizingMask_(2 | 16)
         defile.setHasVerticalScroller_(True)
         defile.setAutohidesScrollers_(True)
         defile.setDrawsBackground_(False)
-        self.fil = NSTextView.alloc().initWithFrame_(NSMakeRect(0, 0, l - 36, h - 166))
-        self.fil.setEditable_(False)
-        self.fil.setDrawsBackground_(False)
-        self.fil.setAutoresizingMask_(2)
-        self.fil.setVerticallyResizable_(True)
-        self.fil.setMaxSize_((1e7, 1e7))
-        self.fil.textContainer().setWidthTracksTextView_(True)
+        self.fil = Pile.alloc().initWithFrame_(NSMakeRect(0, 0, l - 28, h - 184))
         defile.setDocumentView_(self.fil)
-        pilule = self._verre(NSMakeRect(14, 54, l - 28, 36), 18, 0.25)  # le champ est une pastille de verre
+        self.defile, self.bulles, self.idees = defile, [], []
+        for t in IDEES:  # au tout début seulement : quoi lui dire
+            b = self._bouton(NSMakeRect(0, 0, 200, 34), t, "idee:", 0)
+            self.fil.addSubview_(b)
+            self.idees.append(b)
+        pilule = self._verre(NSMakeRect(14, 64, l - 28, 44), 22, 0.25)  # le champ est une pastille de verre
         pilule.setAutoresizingMask_(2 | 32)
-        self.saisie = NSTextField.alloc().initWithFrame_(NSMakeRect(28, 62, l - 56, 20))
+        self.saisie = NSTextField.alloc().initWithFrame_(NSMakeRect(30, 75, l - 98, 22))
         self.saisie.setBordered_(False)
         self.saisie.setBezeled_(False)
         self.saisie.setDrawsBackground_(False)
         self.saisie.setFocusRingType_(1)
-        self.saisie.setPlaceholderString_("Tu peux aussi écrire ici, puis Entrée")
-        self.saisie.setFont_(NSFont.systemFontOfSize_(14))
+        self.saisie.setPlaceholderString_("Dis « Pistache… », ou écris ici")
+        self.saisie.setFont_(NSFont.systemFontOfSize_(15))
+        self.saisie.cell().setScrollable_(True)
         self.saisie.setAutoresizingMask_(2 | 32)
         self.saisie.setTarget_(self.cible)
         self.saisie.setAction_("envoyer:")
         self.saisie.cell().setSendsActionOnEndEditing_(False)
-        self.bouton_micro = self._bouton(NSMakeRect(12, 14, 172, 32), "Couper le micro", "micro:", 32)
-        fiche = self._bouton(NSMakeRect(190, 14, 132, 32), "Réglages…", "reglages:", 32)
-        quitter = self._bouton(NSMakeRect(l - 132, 14, 120, 32), "Quitter", "quitter:", 1 | 32)
-        for x in (self.point, self.titre, defile, pilule, self.saisie, self.bouton_micro, fiche, quitter):
+        self.rond = NSButton.alloc().initWithFrame_(NSMakeRect(l - 56, 66, 40, 40))
+        self.rond.setBordered_(False)
+        self.rond.setContentTintColor_(NSColor.controlAccentColor())
+        self.rond.setTarget_(self.cible)
+        self.rond.setAction_("bouton:")
+        self.rond.setAutoresizingMask_(1 | 32)
+        self.bouton_micro = self._bouton(NSMakeRect(14, 16, 180, 36), "Couper le micro", "micro:", 4 | 32 | 2, "mic.fill")
+        reglages = self._bouton(NSMakeRect(202, 16, 126, 36), "Réglages", "reglages:", 1 | 4 | 32 | 2, "gearshape")
+        quitter = self._bouton(NSMakeRect(336, 16, l - 350, 36), "Quitter", "quitter:", 1 | 32 | 2, "power")
+        for x in (self.point, self.titre, defile, pilule, self.saisie, self.rond, self.bouton_micro, reglages, quitter):
             v.addSubview_(x)
+        self.fen = f
+        self.range_bulles()
         f.setInitialFirstResponder_(self.saisie)  # on ouvre la fenêtre, on tape : pas de clic
         f.makeFirstResponder_(self.saisie)
         f.center()
         f.setFrameAutosaveName_("Conversation")
-        self.fen = f
+        self.range_bulles()
+
+    # ------------------------------------------------------------ les bulles
+    def _bulle(self, texte, reponse):
+        fond = NSBox.alloc().initWithFrame_(NSMakeRect(0, 0, 10, 10))
+        fond.setBoxType_(4)
+        fond.setBorderWidth_(0)
+        fond.setCornerRadius_(15)
+        fond.setFillColor_(NSColor.labelColor().colorWithAlphaComponent_(0.07) if reponse else NSColor.controlAccentColor().colorWithAlphaComponent_(0.24))
+        t = self._champ(NSMakeRect(0, 0, 10, 10), 15)
+        t.setUsesSingleLineMode_(False)
+        t.cell().setWraps_(True)
+        t.cell().setLineBreakMode_(0)
+        t.setSelectable_(True)  # pour copier
+        t.setStringValue_(texte)
+        t.setAccessibilityLabel_("Pistache" if reponse else "Toi")
+        self.fil.addSubview_(fond)
+        self.fil.addSubview_(t)
+        return [fond, t, reponse, 0, 0]  # haut et hauteur, une fois rangée
+
+    def range_bulles(self, depuis=0, suit=True):
+        """Place les bulles à partir de `depuis`. Pendant qu'une réponse s'écrit, seule la dernière bouge."""
+        clip = self.defile.contentView().bounds()
+        l, vide = self.defile.contentSize().width, not any(not b[2] for b in self.bulles)
+        en_bas = clip.origin.y + clip.size.height >= self.fil.frame().size.height - 40
+        y = self.bulles[depuis][3] if depuis else 4
+        for b in self.bulles[depuis:]:
+            fond, t, reponse = b[:3]
+            taille = t.cell().cellSizeForBounds_(NSMakeRect(0, 0, l * 0.84 - 28, 1e6))
+            larg, haut = min(taille.width + 4, l * 0.84 - 24), taille.height + 1
+            x = 4 if reponse else l - larg - 34
+            b[3], b[4] = y, haut + 18
+            fond.setFrame_(NSMakeRect(x, y, larg + 26, haut + 18))
+            t.setFrame_(NSMakeRect(x + 13, y + 9, larg, haut))
+            y += haut + 18 + (8 if reponse else 5)
+        for i, b in enumerate(self.idees):
+            b.setHidden_(not vide)
+            if vide:
+                larg = (l - 12) / 2
+                b.setFrame_(NSMakeRect(2 + (i % 2) * (larg + 8), y + 10 + (i // 2) * 44, larg, 36))
+        if vide:
+            y += 100
+        self.fil.setFrameSize_((l, max(y, self.defile.contentSize().height)))
+        if suit or en_bas:  # elle relit plus haut : on ne la ramène pas de force
+            self.fil.scrollPoint_((0, self.fil.frame().size.height))
 
     def _panneau(self, cadre, couleur):
         p = NSPanel.alloc().initWithContentRect_styleMask_backing_defer_(cadre, 128, NSBackingStoreBuffered, False)  # 128 : ne prend jamais la main
@@ -325,7 +416,7 @@ class Interface:
         b.setTarget_(self.cible)
         b.setAction_("fermerCarte:")
         self.croix.contentView().addSubview_(b)
-        self.bandeau_etat = self._champ(NSMakeRect(22, 40, 650, 18), 12, NSColor.systemGreenColor(), 0.3)
+        self.bandeau_etat = self._champ(NSMakeRect(22, 40, 650, 18), 13, NSColor.systemGreenColor(), 0.3)
         self.bandeau_texte = self._champ(NSMakeRect(22, 10, 650, 24), 19, NSColor.labelColor(), 0.2)
         self.bandeau_texte.setUsesSingleLineMode_(False)
         self.bandeau_texte.cell().setWraps_(True)
@@ -335,16 +426,24 @@ class Interface:
         self._ajuste("")
 
     def _ajuste(self, texte):
-        """La carte grandit avec la réponse, jusqu'aux deux tiers de l'écran. Les très longs textes sont écrits plus petit."""
+        """La carte grandit avec la réponse, jusqu'aux deux tiers de l'écran. Un texte plus long encore renvoie à la conversation, qui l'a en entier."""
         e = NSScreen.mainScreen().visibleFrame()
         l, maxi = min(760, e.size.width - 80), e.size.height * 0.66
-        self.bandeau_texte.setStringValue_(texte)
-        for taille in (19, 17, 15, 13):
+
+        def hauteur(t):
+            self.bandeau_texte.setStringValue_(t)
+            return self.bandeau_texte.cell().cellSizeForBounds_(NSMakeRect(0, 0, l - 44, 100000)).height + 4 if t else 0
+        for taille in (19, 17, 15):
             self.bandeau_texte.setFont_(NSFont.systemFontOfSize_weight_(taille, 0.1))
-            h = self.bandeau_texte.cell().cellSizeForBounds_(NSMakeRect(0, 0, l - 44, 100000)).height + 4 if texte else 0
+            h = hauteur(texte)
             if h <= maxi - 48:
                 break
-        h = min(h, maxi - 48)
+        else:
+            bas, haut = 0, len(texte)
+            while haut - bas > 40:  # le plus long début qui tient
+                m = (bas + haut) // 2
+                bas, haut = (m, haut) if hauteur(texte[:m] + SUITE) <= maxi - 48 else (bas, m)
+            h = hauteur(texte[:bas].rsplit(" ", 1)[0] + SUITE)
         self.bandeau.setFrame_display_(NSMakeRect(e.origin.x + (e.size.width - l) / 2, e.origin.y + 16, l, h + (48 if texte else 34)), True)
         self.bandeau_texte.setFrame_(NSMakeRect(22, 12, l - 44, h))
         self.bandeau_etat.setFrame_(NSMakeRect(22, h + (22 if texte else 8), l - 88, 18))
@@ -366,9 +465,13 @@ class Interface:
             texte = "Je parle"
         c = getattr(NSColor, COULEURS[couleur])()
         self.titre.setStringValue_(texte)
-        self.point.setTextColor_(c)
+        self.point.setImage_(self._symbole(symbole, 19, texte))
+        self.point.setContentTintColor_(c)
+        arret = nom in TRAVAILLE
+        self.rond.setImage_(self._symbole("stop.circle.fill" if arret else "arrow.up.circle.fill", 30, "Arrêter" if arret else "Envoyer"))
+        self.rond.setToolTip_("Arrêter" if arret else "Envoyer")
         self.bandeau_etat.setStringValue_(texte + ("   ·   « cache la réponse » pour fermer" if self.a_lire and nom in DISCRETS | {"ecoute"} else ""))
-        self.bandeau_etat.setTextColor_(c)
+        self.bandeau_etat.setTextColor_(NSColor.labelColor())
         image = NSImage.imageWithSystemSymbolName_accessibilityDescription_(symbole, "Pistache : " + texte)
         if image is not None:
             self.barre.button().setImage_(image)
@@ -382,30 +485,34 @@ class Interface:
             self.croix.orderFrontRegardless() if self.a_lire else self.croix.orderOut_(None)
 
     def message(self, texte, elle_repond, en_cours=False):
-        AppHelper.callAfter(self._message, str(texte), bool(elle_repond), bool(en_cours))
+        AppHelper.callAfter(self._message, str(texte).strip(), bool(elle_repond), bool(en_cours))
 
     def _message(self, texte, reponse, en_cours):
         if reponse and self.messages and self.messages[-1][2]:  # la suite, ou la version définitive, de ce qui s'écrivait
             self.messages[-1] = (texte, reponse, en_cours)
+            self.bulles[-1][1].setStringValue_(texte)
+            self.range_bulles(len(self.bulles) - 1, suit=False)
         else:
             self.messages.append((texte, reponse, en_cours))
-        self.messages = self.messages[-40:]  # en mémoire vive seulement
-        self.a_lire = reponse and len(texte) > 80  # une vraie réponse reste affichée jusqu'à la demande suivante
+            self.bulles.append(self._bulle(texte, reponse))
+            trop = max(0, len(self.messages) - 60)  # en mémoire vive seulement
+            for b in self.bulles[:trop]:
+                b[0].removeFromSuperview()
+                b[1].removeFromSuperview()
+            self.messages, self.bulles = self.messages[trop:], self.bulles[trop:]
+            self.range_bulles()
+        self.a_lire = reponse and bool(texte)  # une vraie réponse reste affichée jusqu'à la demande suivante
         self.numero += 1
         self._ajuste(texte)
-        if self.a_lire:
-            AppHelper.callLater(240, self._oubli_reponse, self.numero)
-        fond = self.fil.textStorage()
-        fond.deleteCharactersInRange_(NSMakeRange(0, fond.length()))
-        for t, r, _ in self.messages:
-            fond.appendAttributedString_(NSAttributedString.alloc().initWithString_attributes_(
-                ("Pistache\n" if r else "Toi\n"), {NSFontAttributeName: NSFont.systemFontOfSize_weight_(11, 0.3), NSForegroundColorAttributeName: NSColor.secondaryLabelColor()}))
-            fond.appendAttributedString_(NSAttributedString.alloc().initWithString_attributes_(
-                t + "\n\n", {NSFontAttributeName: NSFont.systemFontOfSize_(15), NSForegroundColorAttributeName: NSColor.labelColor()}))
-        self.fil.scrollRangeToVisible_(NSMakeRange(fond.length(), 0))
+        if self.a_lire:  # aussi pendant l'écriture : une réponse arrêtée au milieu finit par s'effacer
+            AppHelper.callLater(240 if len(texte) > 80 or en_cours else 12, self._oubli_reponse, self.numero)
+        if getattr(self, "fen_reglages", None) is not None and self.fen_reglages.isVisible() and not en_cours:
+            self.texte_conversation.setString_(self.lit_conversation() or "Rien pour l'instant.")
 
     def _oubli_reponse(self, numero):
-        if numero == self.numero:
+        if numero == self.numero and self.etat_ == "question":  # elle réfléchit à sa réponse : la question reste sous ses yeux
+            AppHelper.callLater(12, self._oubli_reponse, numero)
+        elif numero == self.numero:
             self._reponse(False)
 
     def reponse(self, montre):
@@ -463,7 +570,11 @@ class Interface:
 
     def _efface(self):
         self.messages, self.a_lire = [], False
-        self.fil.setString_("")
+        for b in self.bulles:
+            b[0].removeFromSuperview()
+            b[1].removeFromSuperview()
+        self.bulles = []
+        self.range_bulles()
         self._ajuste("")
 
     def numeros(self, elements):
@@ -530,7 +641,7 @@ class Interface:
             v, self.cases = f.contentView(), {}
             for i, (nom, titre, action) in enumerate((("voix", "Me répondre à voix haute", "voix:"), ("connexion", "S'ouvrir au démarrage du Mac", "connexion:"),
                                                       ("fichiers", "Mettre des fichiers à la corbeille, en demandant avant", "fichiers:"))):
-                c = NSButton.alloc().initWithFrame_(NSMakeRect(20, h - 44 - 28 * i, l - 40, 22))
+                c = NSButton.alloc().initWithFrame_(NSMakeRect(20, h - 46 - 32 * i, l - 40, 26))
                 c.setButtonType_(3)  # case à cocher
                 c.setTitle_(titre)
                 c.setFont_(NSFont.systemFontOfSize_(14))
@@ -561,10 +672,10 @@ class Interface:
                 v.addSubview_(t)
                 v.addSubview_(d)
                 return x
-            self.texte_souvenirs = zone("Ce dont je me souviens (une chose par ligne, tu peux corriger)", 262, 160, True, 2 | 16)
-            self.texte_conversation = zone("Notre conversation (oubliée quand Pistache se ferme)", 62, 166, False, 2 | 32)
-            for x, larg, titre, action, bords in ((14, 112, "Me présenter…", "presenter:", 32), (128, 104, "Actualiser", "relireReglages:", 32), (234, 134, "Oublier l'échange", "oublier:", 32), (l - 128, 114, "Enregistrer", "garderReglages:", 1 | 32)):
-                v.addSubview_(self._bouton(NSMakeRect(x, 14, larg, 32), titre, action, bords))
+            self.texte_souvenirs = zone("Ce dont je me souviens (une chose par ligne, tu peux corriger)", 262, 152, True, 2 | 16)
+            self.texte_conversation = zone("Notre conversation (oubliée quand Pistache se ferme)", 66, 162, False, 2 | 32)
+            for x, larg, titre, action, bords, dessin in ((16, 150, "Me présenter", "presenter:", 32, "person.crop.circle"), (174, 160, "Oublier l'échange", "oublier:", 32, "eraser"), (l - 146, 130, "Enregistrer", "garderReglages:", 1 | 32, None)):
+                v.addSubview_(self._bouton(NSMakeRect(x, 14, larg, 36), titre, action, bords, dessin))
             f.center()
             self.fen_reglages = f
         self.relit_reglages()
@@ -595,47 +706,71 @@ class Interface:
 
     # ------------------------------------------------------------ se présenter
     def presente(self):
-        """Une petite fiche à remplir une fois. Elle reste sur ce Mac."""
+        """Une petite fiche à remplir une fois : un champ par chose utile. Elle reste sur ce Mac."""
+        from coeur import Fiche
         if getattr(self, "fiche", None) is None:
-            l, h = 480, 420
-            f = NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(NSMakeRect(0, 0, l, h), 1 | 2 | 8, NSBackingStoreBuffered, False)
+            l, h = 520, 640
+            f = NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(NSMakeRect(0, 0, l, h), 1 | 2, NSBackingStoreBuffered, False)
             f.setTitle_("Me présenter à Pistache")
+            f.setDelegate_(self.cible)
             f.setReleasedWhenClosed_(False)
-            f.setMinSize_((400, 320))
             v = f.contentView()
-            aide = self._champ(NSMakeRect(20, h - 66, l - 40, 50), 13, NSColor.secondaryLabelColor())
+            aide = self._champ(NSMakeRect(20, h - 64, l - 40, 48), 13, NSColor.secondaryLabelColor())
             aide.setUsesSingleLineMode_(False)
             aide.cell().setWraps_(True)
-            aide.setStringValue_("Pistache s'en sert pour mieux t'aider. Remplis ce que tu veux. Ça reste sur ce Mac. N'y mets pas de noms de patients ni de mots de passe.")
-            aide.setAutoresizingMask_(2 | 8)
-            d = NSScrollView.alloc().initWithFrame_(NSMakeRect(20, 60, l - 40, h - 136))
-            d.setAutoresizingMask_(2 | 16)
+            aide.setStringValue_("Remplis ce que tu veux, ou dis tout simplement « Pistache, je me présente… ». Ça reste sur ce Mac. Pas de noms de patients, pas de mots de passe.")
+            v.addSubview_(aide)
+            y, self.fiche_champs, avant = h - 86, {}, None
+            for nom, exemple in Fiche.CHAMPS:
+                t = self._champ(NSMakeRect(20, y - 16, l - 40, 18), 12.5, graisse=0.3)
+                t.setStringValue_(nom)
+                c = NSTextField.alloc().initWithFrame_(NSMakeRect(20, y - 46, l - 40, 28))
+                c.setFont_(NSFont.systemFontOfSize_(15))
+                c.setPlaceholderString_("Par exemple : " + exemple)
+                c.setBezelStyle_(1)
+                c.cell().setScrollable_(True)
+                c.setAccessibilityLabel_(nom)
+                v.addSubview_(t)
+                v.addSubview_(c)
+                if avant is not None:
+                    avant.setNextKeyView_(c)
+                self.fiche_champs[nom], avant = c, c
+                y -= 54
+            t = self._champ(NSMakeRect(20, y - 16, l - 40, 18), 12.5, graisse=0.3)
+            t.setStringValue_("À savoir d'autre (une chose par ligne)")
+            d = NSScrollView.alloc().initWithFrame_(NSMakeRect(20, 64, l - 40, y - 84))
             d.setHasVerticalScroller_(True)
             d.setBorderType_(1)
-            t = NSTextView.alloc().initWithFrame_(NSMakeRect(0, 0, l - 40, h - 136))
-            t.setFont_(NSFont.systemFontOfSize_(15))
-            t.setRichText_(False)
-            t.setAutoresizingMask_(2)
-            t.setVerticallyResizable_(True)
-            t.setMaxSize_((1e7, 1e7))
-            t.setTextContainerInset_((6, 8))
-            d.setDocumentView_(t)
-            b = self._bouton(NSMakeRect(l - 150, 14, 134, 32), "Enregistrer", "garderFiche:", 1 | 32)
+            x = NSTextView.alloc().initWithFrame_(NSMakeRect(0, 0, l - 40, y - 84))
+            x.setFont_(NSFont.systemFontOfSize_(15))
+            x.setRichText_(False)
+            x.setAutoresizingMask_(2)
+            x.setVerticallyResizable_(True)
+            x.setMaxSize_((1e7, 1e7))
+            x.setTextContainerInset_((4, 6))
+            x.setAccessibilityLabel_("À savoir d'autre")
+            d.setDocumentView_(x)
+            b = self._bouton(NSMakeRect(l - 150, 14, 134, 36), "Enregistrer", "garderFiche:", 1 | 32)
             b.setKeyEquivalent_("s")
             b.setKeyEquivalentModifierMask_(1 << 20)
-            for x in (aide, d, b):
-                v.addSubview_(x)
+            for k in (t, d, b, self._bouton(NSMakeRect(16, 14, 220, 36), "Pose-moi les questions", "questions:", 32, "bubble.left")):
+                v.addSubview_(k)
             f.center()
-            self.fiche, self.fiche_texte = f, t
-        self.fiche_texte.setString_(self.lit_fiche())
+            self.fiche, self.fiche_texte = f, x
+        self.fiche_vue = self.lit_fiche()
+        for nom, c in self.fiche_champs.items():
+            c.setStringValue_(self.fiche_vue[0].get(nom, ""))
+        self.fiche_texte.setString_("\n".join(self.fiche_vue[1]))
         self.fiche.makeKeyAndOrderFront_(None)
+        self.fiche.makeFirstResponder_(self.fiche_champs["Prénom"])
         self.app.activateIgnoringOtherApps_(True)
 
     def ouvre_fiche(self):
         AppHelper.callAfter(self.presente)
 
     def garde_fiche(self):
-        self.ecrit_fiche(str(self.fiche_texte.string()))
+        siens = {k: str(c.stringValue()) for k, c in self.fiche_champs.items()}, [l.strip() for l in str(self.fiche_texte.string()).split("\n") if l.strip()]
+        self.ecrit_fiche(self.fiche_vue, siens)
         self.fiche.orderOut_(None)
 
     def bascule_micro(self, actif):
@@ -647,6 +782,8 @@ class Interface:
 
         def affiche():
             self.bouton_micro.setTitle_("Couper le micro" if actif else "Rallumer le micro")
+            self.bouton_micro.setImage_(self._symbole("mic.fill" if actif else "mic.slash.fill", 13))
+            self.bouton_micro.setContentTintColor_(None if actif else NSColor.systemRedColor())
             self._coche_reglages()
             self.etat_ = "veille" if actif else "coupe"
             self._etat(self.etat_)

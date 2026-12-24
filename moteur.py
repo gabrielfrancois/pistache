@@ -22,6 +22,8 @@ def port_libre():
 
 
 class Moteur:
+    _relance = threading.Lock()
+
     def __init__(self, base, consignes, omlx=None, port=None):
         self.port, self.proc, self.base, self.consignes_lues = port or port_libre(), None, base, None
         self.dossier = os.path.join(base, "moteur")
@@ -30,6 +32,8 @@ class Moteur:
         self.omlx = omlx or next((p for p in (os.path.join(base, "omlx", "bin", "omlx"), "/opt/homebrew/bin/omlx", os.path.expanduser("~/.omlx/bin/omlx")) if os.path.exists(p)), "omlx")
         self._orphelins()
         self.stats = {"attente": 0, "debit": 0, "lus": 0, "cache": 0}
+        self.compte = {"appels": 0, "temps": 0.0, "premier": 0.0, "lus": 0, "cache": 0}  # pour une demande entière : des durées, rien d'autre
+        self.derniere = time.time()
         self._regle()
         self.modeles = self._modeles()
         self.isole = self._verrou_disponible()
@@ -212,9 +216,10 @@ class Moteur:
 
     def __call__(self, consignes, message, veille, maxi=600, flux=None):
         """Renvoie le texte produit. `veille` est appelée sans arrêt : si elle lève une exception, le calcul est coupé."""
-        if self.proc and self.proc.poll() is not None:  # le moteur est tombé : on le relance
-            self._lance()
-            self.modele = self._attend()
+        with self._relance:  # un seul fil le relance, l'autre attend qu'il soit prêt
+            if self.proc and self.proc.poll() is not None:
+                self._lance()
+                self.modele = self._attend()
         corps = {"model": self.modele, "stream": True, "stream_options": {"include_usage": True}, "max_tokens": maxi, "temperature": 0.3,
                  "chat_template_kwargs": {"enable_thinking": False},
                  "messages": [{"role": "system", "content": consignes}, *(message if isinstance(message, list) else [{"role": "user", "content": message}])]}
@@ -266,6 +271,10 @@ class Moteur:
                     if fait and "actions" not in fait and fait.get("action") not in ("ecrire", "cocher") or texte.rstrip().endswith("]}") and fait:
                         return texte  # après un champ écrit, d'autres peuvent suivre : on laisse finir
         finally:
+            self.derniere = time.time()
+            if maxi > 1:
+                k = self.compte
+                k.update(appels=k["appels"] + 1, temps=k["temps"] + time.time() - depart, premier=k["premier"] or (premier or time.time()) - depart, lus=k["lus"] + self.stats["lus"], cache=k["cache"] + self.stats["cache"])
             if premier:
                 self.stats.update(attente=premier - depart, debit=max(self.stats.pop("sortis", 0), morceaux) / max(time.time() - premier, 0.01))
             if conn.get("s"):

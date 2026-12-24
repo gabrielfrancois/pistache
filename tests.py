@@ -490,15 +490,20 @@ def test_fenetre_se_construit_et_quitte(monkeypatch):
     A=importe(monkeypatch); import interface as I
     ec=I.NSScreen.mainScreen().visibleFrame(); ec.size.width=1400; ec.size.height=900; ec.origin.x=ec.origin.y=0
     class Champ(MagicMock):
-        def cell(s): return MagicMock(cellSizeForBounds_=lambda r:types.SimpleNamespace(height=30))
+        def cell(s): return MagicMock(cellSizeForBounds_=lambda r:types.SimpleNamespace(width=90,height=30))
     I.NSTextField.alloc().initWithFrame_.side_effect=lambda r:Champ()
+    t=lambda l,h:types.SimpleNamespace(width=l,height=h); d=I.NSScrollView.alloc().initWithFrame_.return_value; d.contentSize.return_value=t(430,400); d.contentView().bounds.return_value=types.SimpleNamespace(origin=types.SimpleNamespace(y=0),size=t(430,400))
+    monkeypatch.setattr(I,"Pile",MagicMock()); I.Pile.alloc().initWithFrame_().frame.return_value=types.SimpleNamespace(size=t(430,400))
     I.AppHelper.callLater=lambda *a:None
     class D(MagicMock): pass
     monkeypatch.setattr(I,"Delegue",MagicMock()); I.NSStatusBar.systemStatusBar().x=1; sorties=[]; monkeypatch.setattr(I.os,"_exit",sorties.append)
     I.AppHelper.callAfter=lambda f,*a:f(*a); u=I.Interface(dict(A.CONF),lambda:None)
     for e in I.ETATS: u.etat(e)
     u.message("a",False); u.message("b",True,en_cours=True); u.message("bc",True,en_cours=True); assert [m[0] for m in u.messages]==["a","bc"]
-    u.message("x"*200,True); u.etat("veille"); assert u.a_lire; u.reponse(False); assert not u.a_lire; u.reponse(True); assert u.a_lire; u.message("suite",False); assert not u.a_lire; u.progres("Je lis"); u.efface(); assert not u.messages
+    u.message("x"*200,True); u.etat("veille"); assert u.a_lire; u.reponse(False); assert not u.a_lire; u.reponse(True); assert u.a_lire; u.message("suite",False); assert not u.a_lire; u.progres("Je lis"); u.efface(); assert not u.messages and not u.bulles
+    for i in range(130): u.message(f"m{i}",i%2)
+    assert len(u.bulles)==len(u.messages)==60 and u.messages[-1][0]=="m129"; u.efface()
+    u.lit_fiche=lambda:({"Prénom":"Anne"},["yoga"]); ec_=[]; u.ecrit_fiche=lambda v,s:ec_.append((v,s)); u.presente(); u.garde_fiche(); assert ec_ and set(ec_[0][1][0])=={k for k,_ in c.Fiche.CHAMPS}
     u.numeros([dict(id=1,pos=(3,4))]); vus=[]; u.a_micro=vus.append; u.bascule_micro(False); time.sleep(.1); assert vus==[False]
     u.a_la_fin=lambda:time.sleep(60); monkeypatch.setattr(I.threading.Thread,"join",lambda s,t=None:None); u.quitter(); time.sleep(.2); assert sorties==[0]   # part même si l'arrêt se bloque
 
@@ -1187,3 +1192,96 @@ def test_nouvelle_question_sans_les_echanges_d_avant():
         m=c.Memoire(); m.retiens("c'est quoi la dysphasie ?","Un trouble du langage oral."); vus=[]
         c.agent(q,FauxMac(ELS()),lambda k,f,*a,**kw:(vus.append(f[0]["content"]),"Voilà.")[1],lambda q:"",lambda q:False,memoire=m); return "trouble du langage" in vus[0]
     assert not recu("comment on soigne une entorse ?") and recu("et pourquoi ?") and recu("comment on soigne la dysphasie ?")
+def test_presentation_a_la_voix(tmp_path):
+    f=c.Fiche(str(tmp_path/"f")); J=lambda **k:lambda m:json.dumps({"action":"presentation",**k})
+    a,s=f.apprend("je m'appelle Anne et mon mari c'est Paul",J(prenom="Anne",ville="Paris",proches=["Paul, mari"])); d,_=f.champs(); assert d=={"Prénom":"Anne","Mes proches":"Paul, mari"} and not s   # « Paris » n'a pas été dit
+    f.apprend("mon mari Paul travaille à Rodez",J(proches=["Paul, mari, travaille à Rodez"])); assert f.champs()[0]["Mes proches"]=="Paul, mari, travaille à Rodez"
+    a,s=f.apprend("mon mot de passe c'est tournesol42 et je suis kiné",J(metier="kiné",savoir=["mot de passe tournesol42"])); assert s and "tournesol" not in f.lit() and f.champs()[0]["Métier"]=="kiné"
+    def panne(m): raise RuntimeError
+    a,s=f.apprend("je suis allergique aux noix",panne); assert a and "noix" in f.lit() and "noix" in f.texte("une idée de repas")
+    assert "Rodez" not in f.texte("ouvre Safari") and "Paul" in f.texte("un cadeau pour mon mari") and "Paul" not in f.texte("capitale de l'Australie")
+def test_fiche_fenetre_et_voix_en_meme_temps(tmp_path):
+    f=c.Fiche(str(tmp_path/"f")); f.ecrit("Prénom : Anne\nVille : Rodez\nÀ savoir : yoga\nÀ savoir : chat"); vus=f.champs()
+    f.repond("Métier","je suis kiné."); f.ajoute("piscine"); d,l=dict(vus[0]),list(vus[1]); d["Ville"]="Nantes"; l.remove("chat"); f.fusionne(vus,(d,l))
+    d,l=f.champs(); assert d=={"Prénom":"Anne","Ville":"Nantes","Métier":"kiné"} and l==["yoga","piscine"]
+    assert f.repond("Mes proches","je passe")=="" and f.repond("Prénom","euh, je m'appelle claire")=="Claire" and f.champs()[0]["Métier"]=="kiné"
+def test_faire_connaissance(monkeypatch,tmp_path):
+    A=importe(monkeypatch); monkeypatch.setattr(A,"DONNEES",str(tmp_path)); p=A.Pistache(MagicMock(),MagicMock()); reps=iter(["Anne","je passe","à Rodez","","","x"]); p.demander=lambda q,**k:next(reps)
+    r=p.fait_connaissance(); assert "Anne, Rodez" in r and p.fiche.champs()[0]=={"Prénom":"Anne","Ville":"Rodez"}
+    d=lambda x:(c.comprends(x,["Safari"]) or [(None,(None,))])[0][1]
+    assert d("Faisons connaissance")==("presente","") and d("je m'appelle Anne")==("presente","je m'appelle Anne") and d("j'habite à Rodez")[0]=="presente" and d("je m'appelle comment ?")[0]!="presente"
+def test_souvenirs_choisis(tmp_path):
+    s=c.Souvenirs(); s.liste=[f"la réunion numéro {i} parle du sujet {i} dans la salle du fond" for i in range(20)]+["je préfère Safari à Chrome"]+["mon coiffeur ferme le lundi","code du portail bleu","autre chose"]
+    t=s.texte("appelle mon coiffeur"); assert "coiffeur" in t and "préfère" in t and "numéro 3" not in t and len(t)<800
+def test_longue_conversation_rien_ne_se_perd():
+    m=c.Memoire(); m.sensible=True; m.retiens("elle aura huit ans samedi","Super pour Zoé.")
+    m.retiens("un gâteau au citron pour Zoé ?","Bonne idée.")
+    for i in range(300):
+        m.retiens(f"parle-moi du sujet numéro {i}","x "*120)
+        if m.a_compresser(): m.compresse(lambda x:f"Sujet {i} abordé. "*3)
+        assert len(m.texte())<9000 and len(m.resume)<=1200
+    assert len(m.anciens)<=200
+    m=c.Memoire(); m.sensible=True; m.retiens("elle aura huit ans samedi","Super pour Zoé."); m.retiens("un gâteau au citron pour Zoé ?","Bonne idée.")
+    for i in range(40):
+        m.retiens(f"explique le sujet {i}","blabla "*40)
+        if m.a_compresser(): m.compresse(lambda x:"On a parlé de tout.")
+    r=lambda d:[q for q,_ in m.rappel(d)]
+    assert "un gâteau au citron pour Zoé ?" in r("on avait dit quoi comme gâteau ?") and "elle aura huit ans samedi" in r("elle aura quel âge déjà ?") and not r("t'es sûre ?") and not r("capitale du Pérou ?")
+    assert m.intimes=={"elle aura huit ans samedi"}; m.oublie(); assert not m.anciens and not m.intimes
+    assert c.question_libre("donne-moi un exercice pour travailler le son ch") and c.question_libre("donne-moi un petit jeu pour les enfants") and not c.question_libre("donne-moi le dernier mail")
+def test_suite_d_une_question():
+    m=c.Memoire(); q="donne-moi un exercice pour travailler le son ch"; s=lambda d:c.suite_de_question(d,m)
+    assert not s("et à l'ombre ?"); m.retiens(q,"Voici."); assert s("un autre, plus ludique ?")==q; m.retiens("un autre, plus ludique ?","Voilà."); assert s("et pour un adulte ?")==q
+    for d in ("ouvre Safari","et mes mails ?","et ferme la fenêtre","descends"): assert not s(d),d
+    m.retiens("ouvre Safari",""); assert not s("et pour un adulte ?")
+    m.echanges=[(f"question {i}","r"*900) for i in range(8)]; m.compresse(lambda x:"Elle fête Zoé. Je ne peux pas résumer."); assert m.resume=="Elle fête Zoé."
+def test_dictee_longue_et_fins_de_dictee(monkeypatch):
+    L=[f"Phrase numéro {i} du compte rendu." for i in range(200)]; ia=lambda *a,**k:(_ for _ in ()).throw(AssertionError("IA appelée pendant la dictée"))
+    f,d,p=monte(monkeypatch,["Pistache, mode dictée."]+[x for l in L for x in (l,"")][:300]+["Léo était fatigué à la fin de la dictée, il a fait douze erreurs.","Prévoir une pause. Fin de dictée, merci.","On mange ?"],ELS(),ia)
+    dit=[x[1] for x in f if x[0]=="dicter"]; assert len(dit)==152 and "douze erreurs" in dit[-2] and dit[-1].startswith("Prévoir une pause") and not p.dictee
+    for fin in ("Arrête.","Arrête la dictée s'il te plaît.","Pistache, arrête.","Stop.","Termine la dictée"):
+        f,d,p=monte(monkeypatch,["Pistache, mode dictée.","Patient stable.",fin,"On mange ?"],ELS()); assert f==[("dicter","Patient stable.")] and not p.dictee,(fin,f)
+def test_rien_n_est_rejoue_le_lendemain(monkeypatch):
+    A=importe(monkeypatch); t=[1000.0]; p=A.Pistache(MagicMock(),MagicMock()); p.memoire=c.Memoire(horloge=lambda:t[0]); p.memoire.retiens("écris : bilan de Léo terminé","Noté."); vus=[]
+    p._traiter=lambda ph:vus.append((ph,c.reprise(ph,p.memoire))); p.traiter("recommence"); t[0]+=86400; p.traiter("recommence"); assert vus[0][1] and not vus[1][1]
+def test_question_libre_ou_pas():
+    for p in ("quel est le total ?","c'est quoi le titre","explique le graphique","qui a écrit ?","quand est le rendez-vous de Léo","explique à Paul que je serai en retard","quelle est la réponse de Julie","pourquoi le wifi ne marche pas","comment régler l'erreur zsh command not found ?"): assert not c.question_libre(p),p
+    for p in ("pourquoi les enfants bégaient ?","quel arbre planter dans un petit jardin ?","comment on fait un glaçage ?","qui a peint les Nymphéas ?","combien de temps se conserve un gâteau ?","explique-moi la marée","donne-moi un exercice pour le son ch"): assert c.question_libre(p),p
+    m=c.Memoire(); m.retiens("donne-moi un exercice pour travailler le son ch","Voici.")
+    for p in ("et mets-le dans Word","et écris-le","et retiens-le","et réponds à Paul","et appelle Paul","et imprime-le"): assert not c.suite_de_question(p,m),p
+def test_presentation_ne_mange_pas_la_demande():
+    d=lambda p:((c.comprends(p,["Safari"]) or [(None,(None,))])[0][1] or (None,))[0]
+    for p in ("mon mari s'appelle Paul, tu peux lui trouver un cadeau ?","j'habite à Rodez, quel temps fait-il ?","je me présente demain chez le médecin","je me présente à un concours demain, aide-moi à préparer","moi c'est bon"): assert d(p)!="presente",p
+    for p in ("moi c'est Claire et je suis kiné","je me présente, je suis kiné","j'habite à Rodez"): assert d(p)=="presente",p
+    assert d("écris à Paul que je serai en retard") is None and d("écris bonjour")=="dicter" and d("mes derniers PDF")=="derniers_fichiers" and d("comment ça marche")=="aide" and d("tu peux m'aider ?")=="aide" and d("ne m'écoute plus")=="pause"
+    assert not c.parle_d_elle("c'est pas ça") and c.parle_d_elle("c'est pas grave") and c.oui_non("Oui bien sûr.") and c.oui_non("oui mais change la date") is None and c.oui_non("oui euh non") is False
+def test_fiche_secrets_et_pertes(tmp_path):
+    f=c.Fiche(str(tmp_path/"f")); rien=lambda m:"{}"
+    for p in ("mon mot de passe est simple. C'est tournesol42","mon mdp c'est tournesol42","mon mot de passe, je te le donne, c'est tournesol42","le code de l'alarme c'est 4812"):
+        a,s=f.apprend(p,rien); assert s and not a and "tournesol" not in f.lit() and "4812" not in f.lit(),p
+    J=lambda **k:lambda m:json.dumps({"action":"presentation",**k})
+    f.apprend("j'utilise Google Agenda, Google Docs et Doctolib",J(outils=["Google Agenda","Google Docs","Doctolib"])); f.apprend("Mon mari Paul et mon fils Hugo",J(proches=["Mon mari Paul","Mon fils Hugo"])); d,_=f.champs()
+    assert all(x in d["Mes outils et mes sites"] for x in ("Agenda","Docs","Doctolib")) and "Paul" in d["Mes proches"] and "Hugo" in d["Mes proches"]
+    f.apprend("ma fille Zoé a 8 ans",J(proches=["Zoé, ma fille, 12 ans"])); assert "12 ans" not in f.lit()
+    f.repond("Métier","je suis kiné"); assert f.repond("Métier","mon code secret est 1234")=="" and f.champs()[0]["Métier"]=="kiné"
+    for x in ("Tu peux répéter ?","rien de spécial","comme tu veux","merci"): assert f.repond("Prénom",x)=="",x
+    assert f.repond("Prénom","moi c'est Claire et je suis kiné")=="Claire" and f.repond("Ville","ben j'habite à côté de Rodez")=="À côté de Rodez" and f.repond("Comment me parler","pas de phrases longues")
+def test_oubli_pendant_le_resume_et_repetition_privee():
+    m=c.Memoire()
+    for i in range(12): m.sensible=True; m.retiens(f"question {i}","Mme Morin "*30)
+    m.compresse(lambda x:(m.oublie(),"Elle parle de Morin.")[1]); assert not m.texte() and not m.anciens
+    m.sensible=True; m.retiens("lis le mail","Mme Morin écrit que Léandre présente une dysphasie sévère")
+    c.agent("redis-moi ça en bref",FauxMac(ELS()),lambda *a,**k:"Léandre Morin, dysphasie sévère.",None,None,memoire=m); assert "redis-moi ça en bref" in m.intimes
+def test_secret_dit_en_se_presentant(monkeypatch,tmp_path):
+    f,d,p=monte(monkeypatch,["Pistache, je me présente, mon mot de passe c'est tournesol42"],ELS()); assert "tournesol" not in str(p.memoire.echanges) and "tournesol" not in " ".join(d)
+def test_corrections_sans_regression(monkeypatch,tmp_path):
+    d=lambda p:((c.comprends(p,["Safari"]) or [(None,(None,))])[0][1] or (None,))[0]
+    for p in ("écris à revoir pour la semaine prochaine","écris à surveiller de près","écris à compter de lundi","écris au revoir de ma part"): assert d(p) in ("dicter","ecrire"),p
+    for p in ("écris à Paul que j'arrive","écris à mon mari que j'arrive","écris aux parents de Léa que c'est fini"): assert d(p) is None,p
+    for p in ("ma soeur s'appelle Anne, retrouve son dernier mail","j'habite à Rodez, il me faut une pharmacie","j'habite à Rodez, conseille-moi un restaurant","je m'appelle Camille, mets mon nom dans la case"): assert d(p) is None,p
+    for p in ("mon mari s'appelle Paul, il est médecin","je m'appelle Camille, j'habite à Rodez et mon mari s'appelle Paul","je me présente, j'ai besoin de phrases courtes"): assert d(p)=="presente",p
+    for fin in ("Fin de la dictée, merci Pistache.","Fin de la dictée. Voilà.","Fin de dictée voilà."):
+        f,_,p=monte(monkeypatch,["Pistache, mode dictée.","Patient stable.",fin,"On mange ?"],ELS()); assert f==[("dicter","Patient stable.")] and not p.dictee,(fin,f)
+    f,_,p=monte(monkeypatch,["Pistache, mode dictée.","Baisse d'attention à chaque fin de dictée."],ELS()); assert f[-1][1].endswith("fin de dictée.") and p.dictee
+    f=c.Fiche(str(tmp_path/"f")); f.ecrit("Signature de mes mails : Camille Martin, orthophoniste, SIRET 123 456 789 00012\nÀ savoir : envoyer le RIB en janvier"); t=f.lit(); v=f.champs(); f.fusionne(v,v); assert f.lit()==t
+    f.repond("Métier","kiné"); assert "00012" in f.lit() and not c._SECRET.search("siret 123 456 789 00012") and c._SECRET.search("ma carte 4970 1234 5678 9012")
