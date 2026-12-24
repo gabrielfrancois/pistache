@@ -1,4 +1,4 @@
-# Pistache 4.0, le guide complet
+# Pistache 4.1, le guide complet
 
 Assistante vocale locale pour Mac Apple Silicon (macOS 15 ou plus récent). On lui parle normalement : elle répond, clique, écrit, coche et pilote les applications.
 
@@ -91,14 +91,14 @@ Tu peux lui apprendre des façons de faire dans `~/Library/Application Support/P
 
 ## Mémoire
 
-- **Conversation :** elle s'en souvient tant qu'elle reste ouverte (quatre heures sans échange au plus). Quand c'est long, elle résume le début pendant un silence. Rien n'est écrit sur le disque.
+- **Conversation :** elle s'en souvient tant qu'elle reste ouverte (quatre heures sans échange au plus). Quand c'est long, elle résume le début pendant un silence, et retrouve mot pour mot ce qui a été dit plus tôt quand tu y reviens. Rien n'est écrit sur le disque.
 - **À retenir pour toujours :** « retiens que … ». C'est écrit dans `~/Library/Application Support/Pistache/souvenirs.txt`, sur ce Mac seulement. N'y mets pas de noms de patients.
-- **Me présenter :** un bouton de sa fenêtre ouvre une fiche (prénom, métier, proches, façon de te parler…). Elle y pioche quand c'est utile. On peut aussi dire « je me présente, … ». Elle est dans `fiche.txt`, au même endroit, sur ce Mac seulement.
+- **Me présenter :** dis « faisons connaissance » et réponds à six questions (« je passe » en saute une, « stop » arrête), ou raconte tout d'une traite : « je me présente, je m'appelle Camille, je suis orthophoniste à Rodez ». Elle range chaque chose à sa place et te montre ce qu'elle a retenu. « Ouvre ma fiche » montre la fenêtre pour corriger. Elle n'en utilise que ce qui sert à ta demande. Les mots de passe et les codes n'y entrent pas. La fiche est dans `fiche.txt`, au même endroit, sur ce Mac seulement.
 - « Qu'est-ce que tu as retenu ? », « oublie que … », « oublie tout ».
 
 ## Réponses à lire
 
-Une vraie réponse s'affiche en grand en bas de l'écran et y reste jusqu'à la demande suivante, quatre minutes au plus. « Cache la réponse » la ferme, « remontre ta réponse » la rouvre. Toute la conversation est dans la fenêtre.
+Une vraie réponse s'affiche en grand en bas de l'écran et y reste jusqu'à la demande suivante, quatre minutes au plus (douze secondes si elle est courte). « Cache la réponse » la ferme, « remontre ta réponse » la rouvre. Toute la conversation est dans la fenêtre.
 
 ## Premiers essais
 
@@ -118,7 +118,7 @@ Ces deux fichiers d'essai sont dans le dépôt : https://github.com/gabrielfranc
 3. « Pistache, mets 165 dans Taille. » Elle remplace 160.
 4. « Pistache, clique sur Observations », puis « Pistache, mode dictée ».
 5. « Pistache, va tout en bas », puis « Pistache, clique sur Envoyer ». Rien n'est vraiment envoyé, c'est un faux formulaire.
-6. « Pistache, mets Camille dans Nom et coche Allergie connue. » C'est l'IA qui s'en charge.
+6. « Pistache, mets Camille dans Nom et coche Allergie connue. » Deux ordres d'un coup, sans IA.
 
 Toujours dans ce formulaire :
 
@@ -191,11 +191,12 @@ Il faut toujours dire « Pistache » en premier : une conversation à côté d'e
 
 Elle agit sans demander la permission : ouvrir, chercher, écrire, remplacer, valider, refuser les cookies. Pour les réglages protégés, macOS demande lui-même Touch ID ou le mot de passe.
 
-Elle pose une question dans quatre cas seulement :
+Elle ne pose une question que dans ces cas :
 - l'IA s'apprête à envoyer, payer, supprimer, signer ou publier alors que tu ne l'as pas demandé ;
 - plusieurs boutons portent le même nom, ou aucun ne correspond à ce que tu dis ;
 - chercher un nom propre sur Internet, car ça peut être un patient ;
-- couper son micro, car il faudrait un clic pour le rallumer.
+- couper son micro, car il faudrait un clic pour le rallumer ;
+- effacer ce qu'elle a retenu, mettre un fichier à la corbeille, enregistrer un tableau modifié.
 
 Un nombre que personne n'a dit et qui n'est affiché nulle part n'est jamais écrit.
 
@@ -222,7 +223,7 @@ Une page web ou un mail peut contenir des ordres cachés pour piéger une IA. Ce
 
 - **Verrou :** macOS interdit Internet au moteur d'IA, et l'installateur le vérifie en essayant. Le reste de Pistache refuse aussi toute connexion vers l'extérieur. La fenêtre affiche « 100 % sur ce Mac » si le verrou est actif. On peut le lui demander : « est-ce que tout reste sur mon ordinateur ? »
 - La voix, l'IA et la lecture de l'écran tournent sur le Mac. Une recherche ou un site demandé s'ouvre dans le navigateur, donc sur Internet : n'y dicte pas de nom de patient. Le programme ne parle qu'à son moteur oMLX, sur ce Mac (127.0.0.1), avec une clé privée.
-- Le cache d'oMLX reste en mémoire vive : seules les instructions de Pistache, sans rien de personnel, sont gardées sur le disque pour ouvrir plus vite, et macOS interdit au moteur d'y écrire ensuite. La conversation reste en mémoire vive et disparaît à la fermeture. Seul ce qu'elle demande de retenir est écrit sur le Mac. La fenêtre garde les quarante derniers messages jusqu'à la fermeture, en mémoire vive.
+- Le cache d'oMLX reste en mémoire vive : seules les instructions de Pistache, sans rien de personnel, sont gardées sur le disque pour ouvrir plus vite, et macOS interdit au moteur d'y écrire ensuite. La conversation reste en mémoire vive et disparaît à la fermeture. Seul ce qu'elle demande de retenir est écrit sur le Mac. La fenêtre garde les soixante derniers messages jusqu'à la fermeture, en mémoire vive.
 - Les raccourcis macOS font ce que tu y as mis : certains peuvent utiliser Internet.
 - Le son et les phrases ne sont pas enregistrés. La dictée et les formulaires n'utilisent pas le presse-papiers.
 - Le micro reste ouvert, même en pause, pour entendre « Pistache ». Ce qui ne la concerne pas est oublié. Pour le fermer vraiment : « Couper le micro » ou « Quitter ».
@@ -230,9 +231,13 @@ Une page web ou un mail peut contenir des ordres cachés pour piéger une IA. Ce
 - « Écris un mail à Paul » : elle retrouve l'adresse dans tes mails, même avec le prénom seul. « Trouve l'adresse de Paul dans mes mails » marche aussi.
 - Pour une garantie de plus, bloque « Pistache » dans un pare-feu comme LuLu après l'installation.
 
+## Sa fenêtre
+
+Tes phrases sont à droite, ses réponses à gauche. On peut aussi écrire : Entrée ou le bouton rond envoie. Pendant qu'elle travaille, ce bouton l'arrête. La croix range la fenêtre sans quitter, ⌃⌥⌘P la rouvre.
+
 ## Réglages
 
-Le bouton **Réglages…** de sa fenêtre (ou « ouvre tes réglages ») permet de :
+Le bouton **Réglages** de sa fenêtre (ou « ouvre tes réglages ») permet de :
 
 - voir, corriger ou effacer ce dont elle se souvient, et relire votre échange en cours ;
 - la faire répondre à voix haute (coupé au départ) ;
