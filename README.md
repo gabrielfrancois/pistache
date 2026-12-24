@@ -89,6 +89,8 @@ Lancer les tests :
 uv run --no-project --python 3.12 --with pytest --with openpyxl --with numpy python -m pytest -q tests.py
 ```
 
+**Pour modifier Pistache**, tout est expliqué dans [docs/](docs/README.md) : le trajet d'une phrase, les fichiers, comment ajouter un ordre, la sécurité, les pannes.
+
 ## Limites
 
 - C'est un modèle de 4 milliards de paramètres. Il réussit bien les demandes simples et moyennes, et se perd sur un site inconnu au-delà de cinq ou six étapes.
