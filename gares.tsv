@@ -1,0 +1,4983 @@
+2	Château-Arnoux – St-Auban	1
+3	Château-Arnoux Mairie	0
+6	Digne-les-Bains	1
+7	La Crau	0
+8	Aire-sur-l’Adour	1
+9	Cagnes-sur-Mer	1
+10	Menton	1
+12	Menton – Garavan	0
+18	Vievola	1
+19	Mandelieu-la-Napoule	0
+24	Decazeville Centre	1
+25	Viviez – Decazeville	0
+26	Decazeville Fontvergne	0
+28	St-Sever Centre	0
+29	St-Sever Calvados	1
+30	Vire	1
+34	Marans Centre	0
+35	Marans	1
+36	Uzerche	1
+38	Dijon Ville	1
+41	Pontrieux Halte	0
+42	Pontrieux	1
+43	Auboué	0
+44	Périgueux	1
+45	Besançon Viotte	1
+47	Douarnenez Office de Tourisme	0
+51	Concarneau Port	0
+52	Concarneau	0
+55	Aboncourt	0
+56	Aiton – Bourgneuf	0
+58	Colomiers	1
+59	Colomiers Lycée International	0
+60	Labège	1
+61	Labège Innopole	1
+62	Labège Village	0
+63	Azay-le-Rideau Mairie	0
+64	Albas	1
+65	Abancourt	0
+67	Lunel-Viel	0
+68	Lunel	1
+72	Moirans	1
+73	Arc-et-Senans	0
+74	Accolay	0
+76	Dole Ville	1
+77	Dax	1
+82	Rezé – Pont-Rousseau	1
+83	Cherbourg	0
+84	Angers St-Laud	1
+85	Saumur	1
+87	Cérences Centre	0
+89	Reims	1
+90	Reims Maison Blanche	0
+91	Champagne-Ardenne TGV	0
+92	Reims Ville	1
+93	Laval	1
+94	Accous	0
+95	Achiet	0
+97	Louverné	1
+98	Louverné Centre	0
+100	Mayenne	1
+101	Mayenne Centre	0
+105	Arnage	1
+106	Arnage Centre	0
+108	Plouharnel – Carnac	0
+109	Les Sables-Blancs	0
+110	Carnac	1
+112	L’Isthme	0
+113	St-Pierre-Quiberon	1
+114	Metz	1
+117	Forbach	1
+119	Sarreguemines Poste	0
+121	Sarreguemines	1
+122	Dunkerque	0
+123	Lille-Flandres	1
+124	Haubourdin	0
+125	Tourcoing	1
+128	Nomain	1
+130	Croix – Wasquehal	1
+131	Croix-l’Allumette	0
+132	Roubaix	0
+137	Jeumont	1
+140	Bellegarde-sur-Valserine	1
+141	Bellegarde-sur-Valserine Lycée Musinens	0
+143	Briouze	0
+148	Calais Ville	1
+149	Boulogne-sur-Mer Ville	1
+150	Allenc	0
+151	Pau	1
+152	Hendaye	1
+153	Strasbourg	1
+155	Mertzwiller	1
+157	Colmar	1
+158	Mulhouse	1
+160	St-Louis La-Chaussée	0
+161	St-Louis	1
+163	Thann	1
+164	Thann – St-Jacques	0
+165	Givors Canal	0
+171	Avignon Centre	1
+172	Le Mans	0
+173	Joué-lès-Tours Berthelot	0
+176	Eu	1
+177	Alleyras	0
+178	Le Havre	1
+180	Harfleur-Halte	0
+181	Harfleur	1
+184	Montivilliers	1
+186	Dieppe	1
+187	Fontainebleau – Avon	0
+189	Péronne Centre	1
+190	Péronne la Chapelette	0
+191	Albi Ville	1
+192	Orléans Centre	1
+194	Vendôme	0
+195	Fréjus	1
+196	Fontenay-le-Comte	1
+197	Acheux-Franleu	0
+199	St-Hilaire-de-Riez	1
+200	St-Hilaire-de-Riez Centre	0
+201	La Clayette – Baudemont	0
+203	Tours	1
+204	Cambrai	0
+205	Aiguebelle	0
+207	Agen	0
+208	Ervy-le-Châtel Halles	0
+209	Fays-la-Chapelle	0
+210	Agonac	0
+211	Limoges Bénédictins	1
+212	Modane	0
+213	Agos	0
+215	Argenton-sur-Creuse	1
+217	Roye	1
+218	Agay	0
+220	Versailles	1
+223	Versailles-Chantiers	1
+224	Villeneuve-au-Chemin	0
+230	Salvagnac	0
+232	Maussac	0
+233	Aix-en-Provence TGV	0
+234	Moustéru	0
+239	Aillevillers	0
+241	Ailly-sur-Noye	0
+246	Ailly-sur-Somme	0
+252	Aiserey	0
+264	Vicq-sur-Breuilh	0
+265	St-Hilaire-Bonneval	0
+267	Azay-sur-Indre	0
+292	Alet-les-Bains	0
+293	Allassac	0
+295	Albens	0
+303	Aix la Marsalouse	0
+311	Merten	0
+313	La Ferté-Milon	0
+314	Neuilly-St-Front	0
+315	Oulchy-Breny	0
+316	Albi Madeleine	0
+317	Ambérieu	0
+322	Auxon Église	1
+327	Magnac Bourg	0
+328	Aigues-Mortes	0
+329	Meuzac	0
+335	Orville	0
+342	Vernois-sur-Mance	0
+343	Andelot	0
+344	Angers	1
+345	Angers Maître École	0
+346	Blondefontaine	0
+347	Angoulême	0
+348	Raincourt	0
+349	Gévigney	0
+350	Baulay	0
+351	Amoncourt	0
+352	Chaux-les-Port	0
+353	Charmoille	0
+354	Pusey	0
+355	Martigny-les-Gerbonvaux	0
+356	Autreville	0
+359	Hestroff	0
+360	Vaudreching	0
+361	Alzing	0
+365	Montigny-sur-Chiers	0
+366	Lexy	1
+367	Ingolsheim – Centre	0
+372	Hertzing	0
+373	Bébing	0
+377	Aiguillon	0
+379	Bouilly	0
+380	Chamoy	0
+381	Jeugny	0
+382	Montigny-les-Monts	0
+384	St-Jean-de-Bonneval	0
+385	St-Phal Monument aux morts	0
+386	Villery	0
+389	St-Lyé	0
+390	Payns	0
+391	Savières	0
+392	St-Mesmin	0
+393	Vallant-St-Georges	0
+394	Châtres	0
+395	Maizières-La Grande-Paroisse	0
+396	Romilly-sur-Seine	1
+399	Marnay-sur-Seine	0
+400	Nogent-sur-Seine	1
+401	Aigueperse	0
+402	Vendeuvre	1
+403	Bar-sur-Aube	1
+406	Foug	0
+407	Fontenoy-sur-Moselle	0
+408	Liverdun	0
+409	Champigneulles	0
+410	Laneuveville-devant-Nancy	0
+411	Argèles-Gazost	0
+412	Arches	0
+413	Varangéville – St-Nicolas	0
+414	Dombasle-sur-Meurthe	0
+415	Rosières-aux-Salines	0
+416	Argelès-sur-Mer	0
+421	Einvaux	0
+422	Bayon	0
+423	Argentan	0
+425	Arvant	0
+428	Soulosse	0
+430	Ascq	0
+434	Auxerre-St-Gervais	0
+435	Aspres-sur-Buëch	0
+436	St-Clément-Laronxe	0
+437	Chenevières	0
+438	Ménil-Flin	0
+439	Azerailles	0
+440	Baccarat	0
+441	Bertrichamps	0
+442	Thiaville	0
+443	Houdemont	0
+444	Ludres	0
+445	Messein	0
+446	Neuves-Maisons	0
+447	Pont-St-Vincent	0
+448	Aixe-sur-Vienne	0
+449	Adamswiller – Mairie	0
+450	Bainville	0
+453	Pierreville	0
+454	Pulligny – Autrey	0
+455	Ceintrey	0
+456	Tantonville	0
+457	Vézelise	0
+458	Praye-sous-Vaudémont	0
+459	Diarville	0
+462	Blenod-les-Toul	0
+463	Bulligny – Crézilles	0
+464	Barisey-la-Côte	0
+465	Pompey	0
+466	Marbache	0
+467	Belleville	0
+468	Dieulouard	0
+469	Pont-à-Mousson	0
+474	Auch	0
+476	Vitrey – Vernois	0
+477	Barges	0
+479	Bologne	1
+480	Vignory	1
+481	Aurillac	0
+482	Froncles	0
+483	Gudmont	1
+484	Donjeux	0
+485	Avignon TGV	0
+486	Avail	0
+488	Châtillon-sur-Seine	0
+489	Avignon	1
+493	Aguilcourt – Variscourt	0
+495	Vaux-sous-Aubigny	0
+497	Selongey	0
+501	Neuvelle-lès-Champlitte	0
+503	Chargey-les-Gray	0
+504	Til-Châtel	0
+506	Vraincourt-Viéville	0
+510	Leffond	0
+512	Le Martoulet	0
+514	Écuelle	0
+519	Beausoleil	0
+521	Docelles – Cheniménil	0
+522	Lépanges	0
+523	Charmes	0
+524	Vincey	0
+525	Châtel – Nomexy	0
+526	Igney	0
+527	Thaon	0
+529	Xertigny	0
+530	Bains-les-Bains	0
+531	Laveline-devant-Bruyères	0
+532	Biffontaine	0
+533	Corcieux – Vanémont	0
+535	Mirecourt	1
+536	Contrexéville	0
+537	Martigny-les-Bains	0
+538	Lamarche	0
+539	Rozières-sur-Mouzon	0
+540	Provenchères-sur-Fave	0
+541	Colroy – Lubine	0
+542	Pouxeux	0
+543	Éloyes	0
+544	Vecoux	0
+545	St-Léonard	0
+546	Rupt-sur-Moselle	0
+547	Ferdrupt	0
+548	Ramonchamp	0
+549	Le Thillot	0
+550	Fresse	0
+551	St-Maurice-sur-Moselle	0
+552	Bussang – Office du Tourisme	0
+553	Raon-l’Étape	0
+554	Vagney	0
+555	Étival-Clairefontaine	0
+556	Zainvillers	0
+557	Thiéfosse	0
+558	Saulxures-sur-Moselotte	0
+559	St-Michel-sur-Meurthe	0
+560	Cornimont	0
+579	Bagnoles-de-l’Orne Office de Tourisme	1
+580	St-Nabord	0
+581	Hielle – Rupt	0
+582	Maxonchamp	0
+583	Dommartin	0
+587	La Bresse	0
+598	Montbré	0
+599	Trois-Puits	0
+600	Muizon	0
+601	Jonchery-sur-Vesle	0
+602	Breuil-Romain	0
+603	Fismes	0
+604	Bazoches	0
+605	Mont-Notre-Dame	0
+606	Fère-en-Tardenois	0
+607	Dormans	0
+608	Aÿ	0
+609	Avenay	0
+610	Germaine	0
+611	Rilly-la-Montagne	0
+612	Val-de-Vesle	0
+613	Prunay	0
+614	Sillery	0
+615	Sept-Saulx	0
+617	Courcy-Brimont	0
+618	Loivre	0
+619	Guignicourt	0
+620	Amifontaine	0
+621	St-Erme	0
+622	Coucy-lès-Eppes	0
+623	Nouzonville	0
+624	Joigny-sur-Meuse	0
+625	Bogny-sur-Meuse	0
+626	Monthermé	0
+627	Deville	0
+628	Laifour	0
+629	Revin	0
+630	Fumay	0
+631	Haybes	0
+632	Vireux-Molhain	0
+633	Aubrives	0
+634	Givet	0
+635	Lumes	0
+636	Nouvion-sur-Meuse	0
+637	Vrigne-Meuse	0
+638	Donchery	0
+639	Amagne – Lucquy	0
+640	Rethel	0
+641	Pont-Maugis	0
+642	Bazeilles	0
+643	Douzy	0
+644	Pouru-St-Rémy	0
+645	Sachy	0
+646	Carignan	1
+647	Blagny	0
+648	Linay	0
+649	Margut Fromy	1
+651	Beauchastel	0
+652	Remilly-Aillicourt	0
+653	Bénestroff	0
+656	Anchamps	0
+657	Fépin	0
+659	Brest	0
+660	Wadelincourt	0
+661	La Ferté-sur-Chiers	0
+667	Vitry-le-François	1
+668	Mourmelon-le-Petit	0
+670	Bouy	0
+673	St-Âme	0
+674	St-Âme – Le Syndicat	0
+679	St-Dizier	1
+680	Revigny	0
+681	Nançois-Tronville	0
+682	Fronville	1
+683	Joinville	0
+685	Curel	0
+686	Chevillon	0
+687	Bayard	0
+688	Eurville	1
+690	Villiers-en-Lieu	0
+692	Commercy	0
+693	Berthelming	0
+694	Bouin	0
+696	Clermont-en-Argonne	0
+697	Étain	0
+707	Flaxlanden	0
+708	Beillant	0
+710	Tagolsheim	0
+711	Walheim	0
+713	Biarritz	0
+715	Graffenwald	0
+717	Colmar Mésanges	0
+718	Colmar St-Joseph	0
+719	St-Gilles	0
+723	Mulhouse – Dornach	0
+724	Rixheim	0
+725	Habsheim	0
+726	Sierentz	0
+727	Bartenheim	0
+728	Zillisheim	0
+729	Illfurth	0
+730	Altkirch	0
+731	Dannemarie	0
+735	Herrlisheim-près-Colmar	0
+736	Rouffach	0
+737	Logelbach	0
+738	Turckheim	0
+739	Walbach	0
+740	Wihr-au-Val – Soultzbach	0
+741	Gunsbach – Griesbach	0
+742	Ranspach	0
+743	Cernay	0
+747	Lauw	0
+754	Luttenbach-près-Munster	0
+755	Vieux-Thann	0
+756	Bitschwiller	0
+757	Willer-sur-Thur	0
+758	Moosch	0
+759	St-Amarin	0
+760	Wesserling	0
+761	Fellering	0
+762	Oderen	0
+763	Kruth	0
+764	Breitenbach	0
+767	Staffelfelden	0
+768	Bollwiller	0
+769	Raedersheim	0
+770	Merxheim	0
+771	Muhlbach-sur-Munster	0
+773	Metzéral	0
+775	Bas-Evette	0
+778	Bort-les-Orgues	0
+779	Trois-Chênes	0
+781	Petit-Croix	0
+782	Montreux-Vieux	0
+783	Blainville – Damelevières	0
+784	Héricourt	0
+785	Voujeaucourt	0
+786	Bourg-Madame	0
+787	Colombier-Fontaine	0
+789	L’Isle-sur-le-Doubs	0
+792	Clerval	0
+793	Port-sur-Saône	0
+795	Grattery	0
+796	Noidans-lès-Vesoul	0
+800	Montureux-lès-Baulay	0
+801	Ronchamp	0
+802	Champagney	0
+803	Jussey	1
+804	Masseret Ville	0
+805	Barberey Route de Méry	1
+807	Béning	0
+810	Luxeuil-les-Bains	0
+812	Loupershouse	0
+813	Walygator Parc	0
+814	Maizières-lès-Metz	0
+815	Uckange	0
+817	Hayange	0
+819	Metzeresche	0
+820	Yutz	0
+821	Kuntzig	1
+822	Distroff	0
+823	Metzervisse	0
+824	Kédange	0
+825	Hombourg-Budange	1
+827	Bordeaux	1
+828	Bordeaux St-Jean	1
+829	Boé	0
+831	Anzeling	0
+832	Freistroff	0
+833	Remelfang	0
+834	Basse-Ham	0
+835	Koenigsmacker	0
+836	Malling	0
+837	Sierck-les-Bains	0
+838	Apach	1
+839	Homécourt	0
+840	Belfort-Ville	0
+841	Jœuf	0
+842	Moyeuvre-Grande	0
+843	Bourges	1
+844	Boves	0
+845	Rombas – Clouange	0
+846	Gandrange – Amnéville	0
+849	Woippy	0
+852	Lucy	0
+853	Chenois	0
+854	Holacourt	0
+855	Arraincourt	0
+856	Racrange	0
+857	Bermering	0
+858	Marimont-lès-Bénestroff	0
+859	Peltre	0
+860	Courcelles-sur-Nied	0
+861	Sanry-sur-Nied	0
+862	Baudrecourt	0
+863	Lesse	0
+864	Brulange	0
+865	Morhange	1
+866	Ars-sur-Moselle	0
+867	Ancy-sur-Moselle	0
+868	Pagny-sur-Moselle	0
+869	Vandières	0
+870	Baroncourt	0
+871	Hatrize	0
+872	Valleroy – Moineville	0
+874	Baronville	0
+875	Vahl-les-Bénestroff	0
+876	Hargarten – Falck	0
+877	Teterchen	0
+878	Brettnach	0
+879	Bouzonville	1
+880	Hombourg-Haut	0
+881	St-Avold	0
+882	Teting	0
+883	Faulquemont	0
+884	Herny	0
+887	Breil-sur-Roya	0
+888	Bressuire	0
+890	Theding	0
+891	Farébersviller	1
+892	Farschviller	1
+893	Diebling	0
+894	Hundling	0
+895	Metzing	0
+896	Ippling	0
+898	Welferding	0
+899	Rémelfing	0
+900	Sarreinsming	0
+901	Zetting	0
+902	Wittring	0
+903	Herbitzheim	0
+905	Boussens	0
+906	Woelfling-lès-Sarreguemines	0
+907	Rohrbach-lès-Bitche	1
+908	Petit-Réderching	0
+909	Busigny	0
+912	Bréauté – Beuzeville	0
+913	Bitche	1
+914	Bitche Camp	0
+916	Ebring	0
+917	Montmédy	1
+919	Audun-le-Roman	0
+921	Réhon	0
+922	Cons-la-Grandville	1
+923	La Roche-sous-Montigny	0
+924	Viviers-sur-Chiers	0
+927	Gros-Rederching	0
+928	Destry	0
+929	Mundolsheim	0
+930	Busseau-sur-Creuse	0
+931	Stephansfeld	0
+932	Bueil	0
+933	Brumath	0
+934	Schwindratzheim	0
+935	Hochfelden	0
+936	Wilwisheim	0
+937	Dettwiller	0
+938	Strasbourg Roethig	0
+940	Graffenstaden	0
+941	Geispolsheim	0
+942	Fegersheim – Lipsheim	0
+943	Limersheim	0
+944	Bischheim	0
+945	Beuvrages	0
+946	La Wantzenau	0
+947	Kilstett	0
+948	Gambsheim	0
+949	Herrlisheim	0
+950	Drusenheim	0
+951	Bruyères	0
+952	Buzy-en-Béarn	0
+953	Beauvais	0
+954	Sessenheim	0
+955	Rountzenheim	0
+956	Roeschwoog	0
+957	Brive-la-Gaillarde	0
+958	Roppenheim	0
+960	Seltz	0
+961	Munchhausen	0
+962	Mothern	0
+963	Lauterbourg	0
+965	Dossenheim-sur-Zinsel	1
+966	Neuwiller-lès-Saverne	1
+973	Neubourg – Église	0
+974	Pfaffenhoffen – Mairie	0
+975	Bouxwiller Centre	0
+977	Gundershoffen	0
+978	Reichshoffen Ville	1
+979	Niederbronn	0
+981	Bannstein	0
+982	Eguelshardt – Abri	0
+983	Walbourg	0
+984	Hoelschloch	0
+985	Soultz-sous-Forêts	0
+986	Hoffen	0
+987	Hunspach	0
+988	Riedseltz	0
+989	Wissembourg	1
+991	Marienthal	0
+992	Bischwiller	0
+993	Kurtzenhouse	0
+994	Weyersheim	0
+995	Hoerdt	0
+996	St-Lactensin – Tesseau	0
+997	Wimmenau	0
+998	Ingwiller	0
+999	Menchhoffen – Abri	0
+1000	Bretenoux – Biars	0
+1001	Ettendorf	0
+1003	Tauxigny	0
+1005	Niedermodern	0
+1006	Ebersheim	0
+1007	Kogenheim	0
+1008	Benfeld	0
+1009	Matzenheim	0
+1010	Erstein	0
+1011	Scherwiller	0
+1012	Dambach-la-Ville	0
+1013	Epfig	0
+1014	Eichhoffen	0
+1015	Barr	0
+1016	Gertwiller	0
+1017	Goxwiller	0
+1018	Obernai	1
+1019	Bischoffsheim	0
+1021	Rosheim	0
+1022	Dorlisheim	0
+1034	Lingolsheim	0
+1036	Entzheim Aéroport	0
+1037	Duppigheim	0
+1038	Duttlenheim	0
+1039	Dachstein	0
+1040	Mutzig	0
+1041	Gresswiller	0
+1042	Heiligenberg – Mollkirch	0
+1043	Urmatt	0
+1044	Mullerhof	0
+1045	Lutzelhouse	0
+1046	Wisches	0
+1047	Bayeux	0
+1048	Russ – Hersbach	0
+1049	Schirmeck – La Broque	0
+1050	Rothau	0
+1051	Fouday	0
+1052	St-Blaise-la-Roche – Poutay	0
+1053	Saulxures	0
+1054	Bourg-Bruche	0
+1055	Saales	0
+1056	Châtenois Gare	0
+1061	Sainte-Marie-aux-Mines (Mairie)	0
+1062	Réding	0
+1063	Igney – Avricourt	0
+1064	Nouvel-Avricourt	0
+1065	Rechicourt-le-Château	0
+1066	Béziers	0
+1067	Gondrexange	0
+1068	Heming	0
+1070	Lutzelbourg	0
+1076	Cutting	0
+1077	Domnon-les-Dieuze	0
+1078	Bassing	0
+1079	Nebing	0
+1080	Loudrefing	0
+1081	Mittersheim	1
+1093	Sarre-Union	0
+1094	Schopperten	0
+1095	Keskastel	0
+1096	Oermingen	0
+1099	Diemeringen	0
+1100	Tieffenbach – Struth	0
+1101	Frohmuhl – Lavoir	0
+1104	Chambourg Chopin	0
+1105	Eycheil	0
+1110	Erce	0
+1111	Aulus-les-Bains	0
+1112	Latrape	0
+1113	Alaï	0
+1114	Cravant-Bazarnes	0
+1115	Lamure-sur-Azergues	0
+1116	Sorèze	0
+1119	Carcassonne	0
+1120	Balsièges	0
+1125	Châlons-en-Champagne	1
+1137	Culmont-Chalindrey	0
+1139	Capdenac	0
+1143	Aéroport Paris Roissy Charles de Gaulle CDG	0
+1144	Aéroport Paris Roissy Charles de Gaulle CDG T2	1
+1150	Coudekerque-Branche	0
+1151	Château-du-Loir	1
+1159	Nanteuil-le-Haudouin	0
+1160	Ormoy-Villers	0
+1161	Crépy-en-Valois	0
+1162	Vaumoise	0
+1163	Villers-Cotterêts	0
+1164	Longpont	0
+1165	Vierzy	0
+1166	Crouy	0
+1167	Margival	0
+1168	Jaux	0
+1175	Esches	0
+1180	Cannes	1
+1181	Cannes – La Bocca	0
+1182	St-Jean-le-Centenier	0
+1183	Cholet	0
+1185	Longueil-Annel	0
+1187	Corcy	0
+1193	Clermont-Ferrand	1
+1198	Conflans – Jarny	0
+1205	Laigneville	0
+1206	Caen	0
+1207	Liancourt-Rantigny	0
+1213	Orry-la-Ville – Coye	0
+1215	Longueil-Ste-Marie	0
+1216	Chevrières	0
+1217	Pont-Ste-Maxence	0
+1219	Rieux-Angicourt	0
+1221	Villers-St-Paul	0
+1239	Chagny	0
+1243	Montataire	0
+1250	Bornel – Belle-Église	0
+1251	Chaulnes	0
+1252	Chambly	0
+1253	Le Meux-la-Croix-St-Ouen	0
+1254	Thourotte	0
+1256	Ribécourt	0
+1257	Châteauroux	1
+1258	Ourscamps	0
+1259	Noyon	0
+1261	Avilly – St-Léonard	0
+1262	Plainval	0
+1263	Domfront Domélien	0
+1264	Bergues	0
+1265	Esquelbecq	0
+1266	Arnèke	0
+1267	Cassel	0
+1268	Gravelines	0
+1269	Bourbourg	0
+1270	Grande-Synthe	0
+1272	Pont-d’Ardres	0
+1273	Audruicq	0
+1274	Watten-Éperlecques	0
+1275	Renescure	0
+1276	Ebblinghem	0
+1281	Hellemmes	0
+1282	Loos-les-Lille	0
+1283	Steenwerck	0
+1284	Bailleul	0
+1285	Strazeele	0
+1286	Wambrechies	0
+1287	Quesnoy-sur-Deûle	0
+1288	Comines	0
+1289	Pérenchies	0
+1290	Santes	0
+1291	Wavrin	0
+1292	La Fontaine	0
+1295	Phalempin	0
+1296	Wattignies	0
+1297	Ronchin	0
+1298	Rosult	0
+1299	Landas	0
+1301	Templeuve	0
+1302	Fretin	0
+1303	Tressin	0
+1304	Cysoing	0
+1305	Genech	0
+1306	Pont-de-Bois	0
+1307	Lesquin	0
+1308	Annappes	0
+1309	Baisieux	0
+1314	Lezennes	0
+1315	Mont-de-Terre	0
+1317	Chambourg	1
+1318	Nieppe	0
+1319	Marquette	0
+1320	Deûlémont	0
+1321	Ste-Marguerite	0
+1322	Clisson	0
+1323	Anstaing	0
+1324	Bouvines	0
+1325	Cobrieux	0
+1326	Lille Porte de Douai	0
+1328	Ennevelin	0
+1329	Challans	0
+1330	Nortkerque	0
+1331	Ruminghem	0
+1332	Casino – Lacroix-Laval	0
+1335	Recquignies	0
+1337	Anor	0
+1338	Charmes-sur-Rhône	0
+1339	Chambéry Challes-les-Eaux	0
+1340	Le Cateau	0
+1341	Louvroil	0
+1342	Hautmont	0
+1343	Landrecies	0
+1344	Sains-du-Nord	0
+1345	Avesnelles	0
+1346	Avesnes	0
+1347	Dompierre (Hauts-de-France)	0
+1348	Velle-le-Châtel	0
+1350	Leval	0
+1351	Berlaimont	0
+1352	Le Quesnoy	0
+1355	Marle-sur-Serre	0
+1356	Vervins	0
+1357	Origny-en-Thiérache	0
+1358	Crépy-Couvron	0
+1359	Cognac	0
+1360	Clacy-Mons	0
+1361	Bohain	0
+1362	Fresnoy-le-Grand	0
+1363	Athiès-sous-Laon	0
+1364	Samoussy	0
+1366	Bucy-Les-Pierrepont	0
+1367	Clermont-lès-Fermes	0
+1368	Montcornet	0
+1369	Rozoy-sur-Serre Place Neuville	0
+1371	Montescourt	0
+1372	Appilly	0
+1373	Anizy-Pinon	0
+1374	Versigny	0
+1375	Chauny	0
+1377	La Fère	0
+1378	Flavy-le-Martel	0
+1380	Collonges – Fontaines	0
+1382	Viry-Noureuil	0
+1384	La Bouteille	0
+1385	La Neuville-sous-Laon	0
+1386	Verneuil-sur-Serre	0
+1387	Dercy-Froidmont	0
+1389	Voyenne	0
+1391	Coutras	0
+1392	Gizy	0
+1393	Chivres-en-Laonnois	0
+1394	Chaourse	0
+1395	Magny	0
+1396	Chéry-les-Rozoy Place de l’Église	0
+1401	Vauxaillon	0
+1402	Barenton-Bugny	0
+1403	Les Bons-Pères	0
+1404	Hachette	0
+1405	St-Hilaire	0
+1409	Chaulnes Centre	0
+1410	Miannay	0
+1412	Brunvillers-La-Motte	0
+1413	Crèvecœur-le-Petit	0
+1416	Ste-Geneviève	0
+1417	Calais	1
+1419	Calais Fréthun	0
+1420	Villers-Carbonnel	0
+1421	Guer – Coëtquidan	0
+1422	Longueau	0
+1423	Corbie	0
+1424	Méricourt-Ribemont	0
+1425	Albert	0
+1426	Picquigny	0
+1427	Hangest	0
+1428	Longpré-les-Corps-Saints	0
+1429	Pont-Remy	0
+1430	La Faloise	0
+1431	Breteuil Embranchement	0
+1432	Gannes	0
+1433	St-Rémy-en-l’Eau	0
+1434	Avrechy	0
+1435	Clermont-de-l’Oise	0
+1436	Moreuil	0
+1437	Hargicourt-Pierrepont	0
+1438	Tricot	0
+1439	St-Georges-les-Bains – Châteaurouge	0
+1440	Crest	0
+1441	Namps-Quevauvillers	0
+1442	Estrées-St-Denis	0
+1443	Poix-de-Picardie	0
+1444	Remy	0
+1445	Roisel la Poste	0
+1446	Villers-Bretonneux	0
+1447	Marcelcave	0
+1449	Rosières (Somme)	0
+1450	Nesle	0
+1451	Ham	0
+1452	Chaponost	0
+1453	Cramoisy	0
+1454	Cires-lès-Mello	0
+1455	Balagny-St-Epin	0
+1456	Mouy-Bury	0
+1457	Hermes-Berthecourt	0
+1458	Villers-St-Sépulcre	0
+1459	Rochy-Condé	0
+1460	Méru	0
+1461	Laboissière-le-Déluge	0
+1462	St-Sulpice-Auteuil	0
+1463	Herchies	0
+1464	Milly-sur-Thérain	0
+1465	Creil	0
+1466	St-Omer-en-Chaussée	0
+1467	Marseille-en-Beauvaisis	0
+1468	Grandvilliers	0
+1469	Feuquières-Broquiers	0
+1470	Aumale	0
+1471	Crasville-la-Mallet	0
+1472	Lachapelle-sous-Aubenas	0
+1473	Blangy-sur-Bresle	0
+1474	Longroy – Gamaches	0
+1475	Chasse-sur-Rhône	0
+1476	Formerie	0
+1477	Fouilloy	0
+1478	Daours	0
+1479	Maignelay Centre	0
+1480	Dompierre Monument aux Morts (Hauts-de-France)	0
+1481	Marchelepot	0
+1483	Cartigny	0
+1484	Châteaubriant	0
+1486	Laboissière-Fescamps	0
+1487	Le Château-d’Oléron	0
+1491	Lamotte-Brebières	0
+1492	Heilly	0
+1493	Buire-sur-l’Ancre	0
+1494	Dreuil-lès-Amiens	0
+1497	Dommartin-Remiencourt	0
+1498	Thézy-Glimont	0
+1499	Le Castelet	0
+1505	Castelnaudary	0
+1506	Famechon	0
+1507	Wacquemoulin	0
+1509	Eterpigny	0
+1510	Doingt	0
+1511	Tincourt-Boucly	0
+1512	Marquaix	0
+1516	Hallu	0
+1517	Fresnoy-les-Roye	0
+1518	Laucourt	0
+1519	Dancourt	0
+1520	Châteaudun	0
+1522	Faverolles	0
+1523	Heilles-Mouchy	0
+1524	Montreuil-sur-Thérain	0
+1525	Villers-sur-Thère	0
+1529	Cluny	0
+1530	Culoz	0
+1531	Ste-Segrée	0
+1532	Aubin-St-Vaast	0
+1535	Pihen	0
+1536	Le Haut-Banc	0
+1537	Feuquerolles	0
+1538	Boulogne-sur-Mer Tintelleries	0
+1539	Rang-du-Fliers – Verton	0
+1540	Dannes-Camiers	0
+1541	Neufchâtel-Hardelot	0
+1542	Pont-de-Briques	0
+1543	Wimille – Wimereux	0
+1545	Montreuil-sur-Mer	0
+1546	Brimeux	0
+1547	Beaurainville	0
+1548	Maresquel	0
+1549	Hesdin	0
+1550	Auchy-lès-Hesdin	0
+1551	Blangy-sur-Ternoise	0
+1552	Anvin	0
+1553	Caffiers	0
+1554	Marquise-Rinxent	0
+1555	Noyelles-sur-Mer	0
+1558	Clermont-Ferrand la Pardieu	0
+1559	Clermont-Ferrand la Rotonde	0
+1560	Quesnoy-le-Montant	0
+1561	Chepy-Valines	0
+1562	Feuquières-Fressenneville	0
+1563	Woincourt	0
+1564	Le Tréport - Mers-les-Bains	0
+1565	Beau-Marais	0
+1567	Coux	0
+1568	Miraumont	0
+1569	Courcelles-le-Comte	0
+1570	Boisleux	0
+1571	Rœux	0
+1572	Biache-St-Vaast	0
+1573	Bully-Grenay	0
+1574	Vitry-en-Artois	0
+1575	Mazingarbe	0
+1576	Nœux-les-Mines	0
+1577	Marœuil	0
+1579	Frévin-Capelle	0
+1580	Chocques	0
+1581	Lillers	0
+1582	Aubigny-en-Artois	0
+1583	Savy-Berlette	0
+1584	Ham-en-Artois	0
+1585	Isbergues	0
+1586	Thiennes	0
+1587	Steenbecque	0
+1588	Tincques	0
+1590	Chéry Centre	0
+1591	Beuvry	0
+1592	Cuinchy	0
+1593	La Bassée	0
+1594	Salomé	0
+1595	Marquillies	0
+1597	Farbus	0
+1598	Vis-à-Marles	0
+1599	Calonne-Ricouart	0
+1600	Pernes-Camblain	0
+1601	Vimy	0
+1602	Avion	0
+1603	Bailleul-Sir-Berthoult	0
+1604	St-Amand-les-Eaux	0
+1605	Le Poirier Université	0
+1607	Wallers	0
+1608	Raismes	0
+1609	Trith-St-Léger	0
+1610	Prouvy-Thiant	0
+1611	Denain	0
+1612	Loos-en-Gohelle	0
+1613	Liévin	0
+1614	Brebières-Sud	0
+1615	Corbehem	0
+1616	Pont-de-Sallaumines	0
+1617	Coron-de-Méricourt	0
+1618	Billy-Montigny	0
+1619	Hénin-Beaumont	0
+1620	Pont-de-la-Deule	0
+1621	Sallaumines	0
+1622	Leforest	0
+1623	Loison-sous-Lens	0
+1624	Pont-à-Vendin	0
+1625	Meurchin	0
+1626	Bauvin-Provin	0
+1627	Montigny-en-Ostrevent	0
+1628	Francheville	0
+1629	Sain-Bel	0
+1630	Bouchain	0
+1631	Iwuy	0
+1632	Sin-le-Noble	0
+1633	Cantin	0
+1634	Arleux	0
+1635	Brunémont	0
+1636	Aubigny-au-Bac	0
+1639	Darsac	0
+1641	Escaudœuvres	0
+1642	Maurois	0
+1643	Bertry	0
+1644	Caudry	0
+1647	Cattenières	0
+1648	Wambaix	0
+1649	Cerans-Foulletourte	0
+1650	Droué Centre	0
+1651	Sarge-sur-Braye Centre	0
+1652	Clermont-Créans Centre	0
+1653	Echevannes	0
+1654	Oize Centre	0
+1655	La Fontaine-St-Martin	0
+1656	Savigny-sur-Braye Centre	0
+1657	St-Jean-de-la-Motte	0
+1660	Guécélard	0
+1661	Parigné-le-Pôlin la Chenaie	0
+1678	Liancourt-St-Pierre	0
+1681	Gisors	0
+1682	Sérifontaine	0
+1683	Amécourt-Talmontier	0
+1684	Neuf-Marché	0
+1685	Gournay – Ferrières	0
+1701	Bréval	0
+1702	Dourdan	1
+1754	La Bonneville-sur-Iton	0
+1755	Conches	0
+1756	Romilly-la-Puthenaye	0
+1757	Beaumont-le-Roger	0
+1759	Couesmes Centre	0
+1760	St-Aubin-le-Dépeint	0
+1762	Château-du-Loir Hôtel de Ville	0
+1763	Marcilly-sur-Tille	0
+1764	Raze	0
+1778	Die	0
+1782	Dijon	1
+1783	Dijon Porte Neuve	0
+1787	Dinan	0
+1804	St-Germain – St-Rémy	0
+1807	Nonancourt	0
+1809	Tillières	0
+1810	Verneuil-sur-Avre	0
+1811	Bourth	0
+1812	Longjumeau	0
+1816	Petit-Vaux	0
+1818	Massy TGV	1
+1822	Épernon	0
+1823	Maintenon	0
+1824	St-Piat	0
+1825	Jouy	0
+1826	La Villette – St-Prest	0
+1827	Amilly – Ouerray	0
+1828	St-Aubin – St-Luperce	0
+1829	Courville-sur-Eure	0
+1830	Pontgouin	0
+1831	La Loupe	0
+1832	Bretoncelles	0
+1833	Condé-sur-Huisne	0
+1834	Nogent-le-Rotrou	0
+1835	La Taye	0
+1836	Bailleau-le-Pin	0
+1837	Magny-Blandainville	0
+1838	Illiers-Combray	0
+1839	Brou	0
+1840	Arrou	0
+1841	Courtalain – St-Pellerin	0
+1843	Neuville-sur-Sarthe	0
+1844	La Guierche	0
+1845	Dole	1
+1847	Montbizot	0
+1848	Teillé	0
+1849	Vivoin – Beaumont	0
+1850	La Hutte – Coulombiers	0
+1853	Domfront	1
+1854	Conlie	0
+1855	Crissé	0
+1856	Sillé-le-Guillaume	0
+1857	Rouessé-Vassé	0
+1858	Deols	0
+1859	Champagné	0
+1860	St-Mars-la-Brière	0
+1861	Montfort-le-Gesnois	0
+1862	Connerre – Beillé	0
+1863	Sceaux – Boëssé	0
+1864	La Ferté-Bernard	0
+1865	Le Theil – La Rouge	0
+1866	Voivres	0
+1867	La Suze	0
+1868	Noyen	0
+1870	Neufchâteau Lycée Professionnel	0
+1871	Buzy-Darmont	0
+1872	La Flèche	0
+1874	Laigné – St-Gervais	0
+1875	Écommoy	0
+1876	Aubigné-Racan	0
+1877	Mayet	0
+1878	Vaas	0
+1879	Château-la-Vallière	0
+1882	Étain Centre	0
+1886	Elbeuf – St-Aubin	0
+1887	Tourville	0
+1888	St-Étienne-du-Rouvray	0
+1889	Sotteville	0
+1891	Maromme	0
+1892	Barentin	0
+1893	Pavilly	0
+1895	Forges-les-Eaux	0
+1896	St-Martin-du-Vivier	0
+1897	Morgny	0
+1899	Longuerue – Vieux-Manoir	0
+1900	Monterolier – Buchy	0
+1901	Sommery	0
+1902	Grémonville	0
+1903	Doudeville	0
+1904	Verdun-la-Tour-du-Champ	0
+1905	Ocqueville	0
+1907	St-Valéry-en-Caux	1
+1908	Dolus-d’Oléron	0
+1909	Montville	0
+1910	Clères	0
+1911	St-Laurent – Gainneville	0
+1912	Etainhus – St-Romain	0
+1913	Virville – Manneville	0
+1914	Bolbec – Nointot	0
+1915	Foucart – Alvimare	0
+1916	Dol-de-Bretagne	0
+1917	Don-Sainghin	0
+1920	Fécamp	0
+1921	Dourges	0
+1922	Épouville	0
+1923	Rolleville	0
+1924	Agen Dot	0
+1925	Agen Cimetière	0
+1928	Agen Magnolias	0
+1929	Arques-la-Bataille	0
+1930	St-Vaast-d’Équiqueville	0
+1931	Neufchâtel-en-Bray	0
+1932	Nesle – St-Saire	0
+1934	St-Aubin-sur-Scie	0
+1936	Longueville-sur-Scie	0
+1937	Auffay	0
+1938	St-Victor	0
+1939	Osmoy Carrefour	0
+1940	Bourgtheroulde-Thuit-Hébert	0
+1941	Glos-Montfort	0
+1942	Brionne	0
+1943	Vernon – Giverny	0
+1944	Gaillon – Aubevoye	0
+1945	St-Pierre-du-Vauvray	0
+1946	Pont-de-l’Arche	0
+1949	Rosny-sur-Seine	0
+1950	Bonnières	0
+1951	Bures-en-Bray Carrefour	0
+1952	Dampierre-St-Nicolas Carrefour	0
+1953	Eragny – Bazincourt	0
+1954	Mesnières-en-Bray Centre	0
+1959	Dracy-St-Loup	0
+1962	Bretteville – Norrey	0
+1963	Audrieu	0
+1964	Le Molay-Littry	0
+1967	Frénouville – Cagny	0
+1968	Moult – Argences	0
+1969	St-Pierre-sur-Dives	0
+1970	Coulibœuf	0
+1971	St-Martin-Valmeroux	0
+1972	Le Grand-Jardin	0
+1973	Blonville-sur-Mer – Benerville	1
+1974	Villers-sur-Mer	1
+1975	Houlgate	1
+1976	Écouché	1
+1977	Nonant-le-Pin	0
+1978	Le Merlerault	1
+1979	Ste-Gauburge	0
+1980	Rai – Aube	0
+1981	L’Aigle	0
+1982	Sées	0
+1983	Coutances	0
+1984	Carantilly – Marigny	0
+1986	Pont-Hébert	0
+1987	Carentan	0
+1989	Valognes	0
+1990	Orval – Hyenville	0
+1991	Quettreville-sur-Sienne	0
+1992	St-Planchers	0
+1993	Villedieu-les-Poêles	1
+1994	St-Aubin-des-Bois	0
+1995	Mesnil-Clinchamps	0
+1996	Fromentel	0
+1997	Bellou-en-Houlme Centre	0
+1998	Messei Centre	0
+2000	Massy	1
+2002	Massy – Palaiseau	0
+2004	La Ferté-Macé	1
+2006	Avranches	0
+2009	La Ferté-Macé Place Neustadt	0
+2010	Incarville	0
+2011	Lonlay-le-Tesson	0
+2012	Vern-sur-Seiche	0
+2013	Bruz	0
+2014	Betton	0
+2015	St-Jacques-de-la-Lande	0
+2016	L’Hermitage – Mordelles	0
+2017	Montfort-sur-Meu	0
+2018	Montauban-de-Bretagne	1
+2019	La Brohinière	0
+2020	Breteil	0
+2021	Laillé	0
+2022	Guichen – Bourg-des-Comptes	0
+2023	St-Senoux – Pléchâtel	0
+2024	Pléchâtel	0
+2025	Messac – Guipry	0
+2026	Fougeray – Langon	0
+2027	Beslé	0
+2028	Massérac	0
+2030	St-Armel	0
+2031	Corps-Nuds	0
+2032	Janzé	0
+2033	Le Theil-de-Bretagne	0
+2034	Retiers	0
+2035	Martigné-Ferchaud	0
+2037	Pontchaillou	0
+2038	Chevaigné	0
+2039	Les Lacs	0
+2040	Châteaubourg	0
+2041	Servon	0
+2042	Noyal – Acigné	0
+2046	Quédillac	0
+2047	Caulnes	0
+2048	Broons	0
+2049	Plénée-Jugon	0
+2050	Plestan	0
+2051	Yffiniac	0
+2052	La Méaugon	0
+2053	Plouvara – Plerneuf	0
+2054	Châtelaudren – Plouagat	0
+2056	Belle-Isle – Bégard	0
+2057	Fresne-St-Mamès	0
+2058	Plounérin	0
+2059	Landébia	0
+2060	Plancoët	0
+2061	St-Julien	0
+2062	Plaintel	0
+2063	Quintin	0
+2064	Dyo	0
+2066	Plœuc – L’Hermitage	0
+2068	La Motte	0
+2069	Loudéac Centre	1
+2070	Gourin	0
+2071	Carhaix	1
+2073	Pont-Melvez	0
+2074	Plougonver	0
+2075	Callac	0
+2076	Le Pénity	0
+2077	Carnoët – Locarn	0
+2078	Coat-Guégan	0
+2079	Les Mais	0
+2081	Port-de-Carhaix	0
+2083	Gourland	0
+2084	Trégonneau – Squiffiec	0
+2085	Brélidy – Plouëc	0
+2086	Lancerf	0
+2087	Paimpol	0
+2088	Frynaudour	0
+2089	Dirinon	0
+2091	Meuse TGV	0
+2092	Pont-de-Buis	0
+2093	Châteaulin	0
+2094	Lorraine TGV	0
+2097	Bannalec	0
+2099	Kerhuon	0
+2100	La Forest	0
+2101	La Roche-Maurice	0
+2102	Landivisiau	0
+2103	Guimiliau	0
+2104	St-Thégonnec	0
+2105	Pleyber-Christ	0
+2107	Plouigneau	0
+2109	Ernée	0
+2111	Roscoff Port de Bloscon	0
+2114	St-Pol-de-Léon	0
+2115	Roscoff	1
+2118	St-Étienne	1
+2119	St-Étienne Bellevue	0
+2120	St-Étienne le Clapier	0
+2121	St-Étienne la Terrasse	0
+2122	St-Étienne Châteaucreux	1
+2123	St-Étienne Carnot	0
+2127	Argol	0
+2128	Telgruc	0
+2130	Crozon – Morgat	0
+2131	Camaret-sur-Mer	0
+2132	Echirolles	0
+2133	Landaul – Mendon	0
+2134	Landevant	0
+2135	Brandérion	0
+2136	Hennebont	0
+2137	Gestel	0
+2138	Quimperlé	0
+2139	Belz – Ploemel	0
+2140	Penthièvre	0
+2141	Kerhostin	0
+2142	Quiberon	0
+2143	Pontivy	1
+2145	Ste-Anne-d’Auray	0
+2146	Questembert	0
+2147	Malansac	0
+2148	Séverac	0
+2149	St-Gildas-des-Bois	0
+2150	Dréfféac	0
+2151	St-Germain-sur-Ille	0
+2152	St-Médard-sur-Ille	0
+2153	Montreuil-sur-Ille	0
+2154	Dingé	0
+2155	Combourg	0
+2156	Bonnemain	0
+2157	La Fresnais	0
+2158	La Gouesnière – Cancale	0
+2159	Plerguer	0
+2160	Miniac	0
+2161	Pleudihen	0
+2162	La Hisse	0
+2163	Corseul – Languenan	0
+2164	Laval Centre	0
+2165	Montsurs	0
+2166	Neau	0
+2167	Évron	0
+2168	Voutré	0
+2169	Martigné-sur-mayenne Centre	0
+2170	Commer Centre	0
+2171	St-Fraimbault-de-Prières Centre	0
+2172	Ambrières	0
+2173	Le Genest	0
+2174	Port-Brillet	0
+2175	St-Pierre-la-Cour	0
+2178	Bourgneuf-en-Retz Ecole	1
+2179	Chantenay	0
+2180	Basse-Indre – St-Herblain	0
+2181	Thouaré	0
+2182	Mauves-sur-Loire	0
+2183	Le Cellier	0
+2184	Boussay-la-Bruffière	0
+2185	Oudon	0
+2186	Ancenis	0
+2187	Bouaye	0
+2188	Port-St-Père St-Mars	0
+2189	Bourgneuf-en-Retz	1
+2192	Pornic	0
+2194	Machecoul	0
+2195	Vertou	0
+2196	La Haie-Fouassière	0
+2197	Le Pallet	0
+2198	Gorges	0
+2199	Bergerac	0
+2200	Cugand	0
+2201	Montaigu	0
+2202	La Croix-de-Méan	0
+2203	Donges	0
+2204	Pornichet	0
+2205	Le Pouliguen	0
+2206	Batz-sur-Mer	0
+2207	Le Croisic	0
+2208	Couëron	0
+2209	St-Étienne-de-Montluc	0
+2210	Cordemais	0
+2211	Besné – Pont-Château	0
+2212	Écouflant	0
+2213	Le Vieux-Briollay	0
+2214	Tiercé	0
+2215	Etriché – Châteauneuf	0
+2217	Morannes	0
+2218	Chalonnes	0
+2221	Chemillé	0
+2222	Savennières-Béhuard	0
+2224	Champtoce-sur-Loire	0
+2225	Ingrandes-sur-Loire	0
+2227	Varades – St-Florent-le-Vieil	0
+2229	Segré	1
+2231	L’Île-d’Elle	0
+2232	Châtelaillon	0
+2233	Tonnay	0
+2234	Surgères	0
+2235	Mauzé	0
+2236	Prin-Deyrançon	0
+2238	Fors	0
+2239	Marigny (Deux-Sèvres)	0
+2240	Beauvoir-sur-Niort	0
+2241	Prissé-la-Charrière	0
+2242	La Crèche	0
+2243	St-Maixent	0
+2244	La Mothe-St-Héray	0
+2245	Pamproux	0
+2246	Rouillé	0
+2247	Lusignan	0
+2249	Benet – Riche-Bonne	1
+2250	St-Martin-de-Fraigneau	0
+2253	L’Herbergement – Les-Brouzils	0
+2254	Belleville-sur-Vie	0
+2255	Versonnex	0
+2256	Prévessin Mairie	0
+2259	Nalliers Centre	0
+2260	La Chaize-le-Vicomte	0
+2261	Fougeré	0
+2262	Bournezeau	0
+2263	Chantonnay	0
+2264	Les Clouzeaux	0
+2265	La Mothe-Achard	0
+2266	Olonne-sur-Mer	0
+2268	Torfou	1
+2270	Noirterre	0
+2271	Cerizay	1
+2273	Pouzauges	1
+2275	Chavagnes-les-Redoux	0
+2278	Brion-près-Thouet	0
+2279	Montreuil-Bellay	1
+2280	Eurville Mairie	0
+2282	Vivy Centre	0
+2286	Longue Centre	0
+2287	Bauge	0
+2288	La Bohalle	0
+2289	Les Rosiers-sur-Loire	0
+2290	La Ménitré	0
+2291	St-Mathurin	0
+2293	Mouzeuil-St-Martin	0
+2296	Bords	0
+2297	St-Savinien-sur-Charente	0
+2299	Pons	0
+2301	Jonzac	0
+2303	Montendre	0
+2304	Bussac-Forêt	0
+2305	St-Mariens – St-Yzan	0
+2306	Cavignac	0
+2307	Gauriaguet	0
+2308	Aubie – St-Antoine	0
+2309	St-André-de-Cubzac	0
+2310	Villeneuve-la-Comtesse	0
+2311	Cubzac-les-Ponts	0
+2312	Nancy	0
+2313	La Grave-d’Ambarès	0
+2314	Ste-Eulalie – Carbon-Blanc	0
+2315	Loulay	0
+2316	St-Hilaire – Brizambourg	0
+2317	St-Jean-d’Angély	0
+2318	Jarnac-Charente	0
+2319	Châteauneuf-sur-Charente	0
+2320	Barbézieux	0
+2321	Saujon	0
+2324	L’Habitarelle	0
+2325	Larroque	0
+2326	Asasp	0
+2328	Bidos	0
+2329	St-Pierre-du-Mont	0
+2330	Baladou	0
+2331	Somport	0
+2334	Ayron	0
+2339	Cercottes	0
+2340	Chevilly	0
+2341	Artenay	0
+2342	Château-Gaillard	0
+2343	Épinal	0
+2344	Toury	0
+2345	Boisseaux	0
+2346	Angerville	1
+2347	La Ferté-St-Aubin	0
+2348	Lamotte-Beuvron	0
+2349	Nouan-le-Fuzelier	0
+2351	Theillay	0
+2354	Epuisay	0
+2362	Monnerville	1
+2363	Guillerval	1
+2388	Auneau	0
+2390	Voves	0
+2391	Bonneval	0
+2394	Err	0
+2406	Vendôme – Villiers-sur-Loir	0
+2407	Montbazon	0
+2408	Veigné	0
+2409	Esvres-sur-Indre	0
+2410	Cormery	0
+2411	Courçay – Tauxigny	0
+2412	Reignac	0
+2413	Loches	0
+2414	Perrusson	0
+2416	Etaples – Le Touquet	1
+2417	St-Antoine-du-Rocher	0
+2418	Neuillé-Pont-Pierre	1
+2419	St-Paterne	0
+2420	Ballan	0
+2421	Étang	0
+2422	Druye	0
+2423	Azay-le-Rideau	1
+2424	Rivarennes	0
+2425	Chinon	0
+2426	La Roche-Clermault	0
+2427	Étampes	0
+2428	Beuxes	0
+2429	Basses – Sammarçolles	0
+2430	Port-Boulet	0
+2431	La Chapelle-sur-Loire	0
+2432	St-Patrice	0
+2433	Langeais	0
+2434	Cinq-Mars	0
+2435	Savonnières	0
+2436	St-Genouph	0
+2437	Chaingy-Fourneaux-Plage	0
+2438	St-Ay	0
+2439	Meung-sur-Loire	0
+2440	Baule	0
+2441	Beaugency	0
+2442	Mer (Loir-et-Cher)	0
+2443	Suèvres	0
+2444	Menars	0
+2445	La Chaussée-St-Victor	0
+2446	Chouzy	0
+2447	Onzain – Chaumont-sur-Loire	0
+2448	Veuves – Monteaux	0
+2449	Limeray	0
+2450	Noizay	0
+2451	Veretz – Montlouis	0
+2452	Azay-sur-Cher	0
+2453	St-Martin-le-Beau	0
+2454	Bléré-la-Croix	0
+2455	Chenonceaux	0
+2456	Cloyes	0
+2457	Fréteval – Morée	0
+2458	Pezou	0
+2459	St-Amand-de-Vendôme	0
+2460	Château-Renault	1
+2461	Monnaie	1
+2462	Notre-Dame-d’Oé	0
+2463	Chissay-en-Touraine	0
+2464	Montrichard	0
+2465	St-Aignan – Noyers	0
+2466	Monts	0
+2467	Villeperdue	0
+2468	Ste-Maure – Noyant	0
+2469	Maillé	0
+2470	Port-de-Piles	0
+2471	Loudun	0
+2473	Les Ormes-sur-Vienne	0
+2474	Dangé-St-Romain	0
+2475	Évreux	0
+2476	Ingrandes-sur-Vienne	0
+2477	Nerpuy	0
+2478	Naintré – Les Barres	0
+2479	La Tricherie	0
+2480	Dissay	0
+2481	Pas-de-Jeu	0
+2482	Jaunay-Clan	0
+2483	Chasseneuil-du-Poitou	0
+2486	Ligugé	0
+2487	Vivonne	0
+2488	Anché – Voulon	0
+2490	Épanvilliers	0
+2491	St-Saviol	0
+2492	Montmorillon	0
+2493	Lathus	0
+2494	Privas Hôpital Ste Marie	0
+2498	Chalandray	0
+2499	La Ferrière-en-Parthenay	0
+2501	Mignaloux – Nouaillé	0
+2502	Lussac-les-Châteaux	0
+2503	Romorantin – Blanc-Argent	0
+2504	La Ferté-Imbault	0
+2505	Vierzon Forges	0
+2506	Foëcy	0
+2507	Mehun-sur-Yèvre	0
+2508	Marmagne	0
+2509	Selles-St-Denis	0
+2510	Loreux	0
+2511	Villeherviers	0
+2512	Faubourg-d’Orléans	0
+2513	Les Quatre-Roues	0
+2514	Pruniers	0
+2515	Valençay	0
+2516	Chabris	0
+2517	Varennes-sur-Fouzon	0
+2518	St-Florent-sur-Cher	0
+2519	Lunery	0
+2520	Châteauneuf-sur-Cher	0
+2521	Bigny	0
+2522	St-Florent-sur-Cher Mairie	0
+2523	St-Amand-Montrond – Orval	0
+2524	Eygurande – Merlines	0
+2525	Urçay	0
+2526	La Gauterie	0
+2527	Luçay-le-Mâle	0
+2528	St-Germain-du-Puy	0
+2530	Avord	0
+2531	Bengy	0
+2532	Nérondes	0
+2533	La Guerche-sur-l’Aubois	0
+2534	Aubigny-sur-Nère	0
+2535	Thenioux	0
+2536	Châtres-sur-Cher	0
+2537	Mennetou-sur-Cher	0
+2538	Langon (Loir-et-Cher)	0
+2539	Selles-sur-Cher	0
+2540	Villefranche-sur-Cher	0
+2542	Èze	0
+2544	Iteuil	0
+2546	Ludon	1
+2547	Macau	0
+2548	Margaux	1
+2550	Moulis – Listrac	1
+2551	Pauillac	0
+2553	Facture – Biganos	0
+2554	Lesparre	0
+2555	Gaillan	0
+2556	Queyrac	0
+2557	Soulac-sur-Mer	1
+2558	Le Verdon	1
+2559	Pointe-de-Grave	0
+2560	Caudéran – Mérignac	0
+2562	Parempuyre	1
+2563	Blanquefort	0
+2564	Bruges	0
+2565	Pessac	0
+2566	Alouette France	0
+2567	Bègles	0
+2568	Villenave-d’Ornon	0
+2569	Bassens	0
+2576	Bordères-et-Lamensans	0
+2577	Bretagne-de-Marsan	0
+2595	Ste-Mère	0
+2596	Gazinet – Cestas	0
+2598	Croix-d’Hins	0
+2599	Marcheprime	0
+2601	Ychoux	0
+2602	Labouheyre	0
+2604	Le Teich	0
+2605	Gujan-Mestras	0
+2606	La Hume	0
+2607	La Teste	0
+2608	Cadaujac	0
+2609	St-Médard-d’Eyrans	0
+2610	Beautiran	0
+2611	Portets	0
+2612	Arbanats	0
+2613	Podensac	0
+2614	Cérons	0
+2615	Barsac	0
+2616	Preignac	0
+2617	Langon (Gironde)	0
+2618	St-Macaire	0
+2619	St-Pierre-d’Aurillac	0
+2620	Caudrot	0
+2621	Gironde-sur-Dropt	0
+2622	La Réole	0
+2623	Lamothe-Landerron	0
+2624	Ruelle	0
+2625	La Rochefoucauld	0
+2626	Chasseneuil-sur-Bonnieure	0
+2627	Roumazières-Loubert	0
+2629	Montmoreau	0
+2630	Chalais	0
+2632	Luxé	0
+2633	Ruffec (Charente)	0
+2634	St-Émilion	0
+2635	Assier Ville	0
+2636	Castillon	0
+2637	Lamothe-Montravel	0
+2639	Vélines	0
+2640	Ste-Foy-la-Grande	0
+2641	St-Antoine-de-Breuilh	0
+2642	Gardonne	0
+2643	Lamonzie-St-Martin	0
+2648	Lalinde	0
+2650	Mauzac	0
+2651	Trémolat	0
+2652	St-Denis-de-Pile	0
+2653	Les Églisottes	0
+2654	St-Aigulin – La Roche-Chalais	0
+2655	St-Médard-de-Guizières	0
+2656	St-Seurin-sur-l’Isle	0
+2657	Vayres	0
+2658	St-Sulpice – Izon	0
+2659	St-Loubès	0
+2660	La Gorp	0
+2661	Port-Ste-Marie	0
+2662	Figeac Lycée Champollion	0
+2663	St-Nicolas – St-Romain	0
+2664	Lectoure	0
+2665	Le Ramier	0
+2666	Layrac	0
+2667	Goulens	0
+2668	Astaffort	0
+2669	Fleurance Vignette	0
+2670	Montestruc-sur-Gers	0
+2672	Rambert – Preignan	0
+2673	Pont-du-Casse	0
+2674	Laroque	0
+2675	Penne	0
+2676	Trentels – Ladignac	0
+2677	Ste-Bazeille	0
+2678	Sauveterre-la-Lémance	0
+2679	Fumel	0
+2680	Condat Bonaguil	0
+2681	Villeneuve-sur-Lot	0
+2682	Tonneins	0
+2683	Ste-Christie – Casteljaloux	0
+2684	Ragegat	0
+2685	Limoges Montjovis	0
+2686	Les Bardys	0
+2687	St-Priest-Taurion	0
+2688	Brignac	0
+2689	St-Léonard-de-Noblat	1
+2690	Villeneuve-de-Berg Centre	0
+2691	St-Denis-des-Murs	0
+2692	Châteauneuf – Bujaleuf	0
+2693	Eymoutiers – Vassiviere	0
+2694	La Celle	0
+2695	Bugeat	0
+2696	Pérols	0
+2698	Solignac – Le Vigen	0
+2699	Pierre-Buffière	1
+2700	Magnac – Vicq	0
+2701	St-Germain-les-Belles	0
+2702	La Porcherie	0
+2703	Ambazac	0
+2704	La Jonchère	0
+2705	Bersac	0
+2706	Fromental	0
+2707	Nieul	0
+2708	Peyrilhac – St-Jouvent	0
+2709	Nantiat	0
+2710	Vaulry	0
+2711	Bellac	0
+2712	St-Sébastien	0
+2713	La Coquille	0
+2714	Le Dorat	0
+2716	Assier	1
+2717	L’Aiguille	0
+2719	Figeac	1
+2720	Verneuil-sur-Vienne	0
+2721	St-Victurnien	0
+2722	St-Brice-sur-Vienne	0
+2723	St-Junien	0
+2724	Saillat – Chassenon	0
+2725	Lafarge	0
+2726	Bussière-Galant	0
+2727	La Meyze	0
+2728	St-Yrieix	0
+2729	Coussac-Bonneval	0
+2730	Chabanais	0
+2731	Exideuil-sur-Vienne	0
+2732	Uzerche Ville	0
+2733	Jassonneix	0
+2734	Corrèze	0
+2735	Montaignac-St-Hippolyte	0
+2737	Égletons	1
+2738	Naves Bourg	1
+2739	Vigeois	0
+2741	Savoyeux	0
+2742	Autet	0
+2743	Dampierre-sur-Salon	0
+2744	Vereux	0
+2745	Gignac – Cressensac	0
+2747	Condat-le-Lardin	0
+2748	La Rivière-de-Mansac	0
+2750	Aubazine – St-Hilaire	0
+2751	Cornil	0
+2752	Turenne	0
+2753	Les Quatre-Routes-du-Lot	0
+2754	Varetz	0
+2755	Le Burg	0
+2756	St-Aulaire	0
+2757	Objat	0
+2758	Vignols – St-Solve	0
+2759	Pompadour	0
+2760	Lubersac	0
+2761	Le Pigeon	0
+2762	Martel	0
+2763	Vayrac	0
+2764	Bétaille	0
+2765	Puybrun	0
+2766	Laval-de-Cère	0
+2767	Masseret	1
+2768	St-Rémy	0
+2769	St-Pardoux-le-Vieux	0
+2770	Montureux	0
+2771	Le Mas-d’Artige	0
+2772	Thiviers	0
+2773	Négrondes	0
+2774	Château-l’Évêque	0
+2775	Marsac (Dordogne)	0
+2777	La Cave	0
+2778	Razac	0
+2779	St-Astier	0
+2780	St-Léon-sur-l’Isle	0
+2781	Neuvic	0
+2782	Douzillac	0
+2783	Mussidan	0
+2784	Montpon-Ménestérol	0
+2785	St-Étienne-de-Fontbellon	0
+2786	Périgueux St-Georges	0
+2787	St-Pierre-de-Chignac	0
+2788	Milhac-d’Auberoche	0
+2789	Flère-la-Rivière	0
+2790	Flers	0
+2791	Limeyrat	0
+2792	Thenon	0
+2793	Flaviac	0
+2794	La Bachellerie	0
+2795	Les Versannes	0
+2796	Mauzens-Miremont	0
+2797	Les Eyzies	0
+2798	Le Bugue	0
+2799	St-Cyprien-en-Dordogne	0
+2801	Vezac	0
+2802	Belves	0
+2803	Issoudun Place de la Gare	0
+2804	Villefranche-du-Périgord	0
+2805	Fourmies	0
+2807	Reuilly	0
+2808	Diou (Indre)	0
+2809	Ste-Lizaigne	0
+2810	Issoudun	1
+2811	Neuvy-Pailloux	0
+2813	Luant	0
+2814	Lothiers	0
+2815	Chabenet	0
+2816	Arc-les-Gray	0
+2817	Éguzon	0
+2820	Villedieu-sur-Indre	0
+2822	Buzançais	1
+2823	Clion-sur-Indre	0
+2825	Nîmes Centre	1
+2830	Marsac (Creuse)	0
+2831	Vieilleville	0
+2832	Bourganeuf	0
+2833	Montaigut	0
+2835	Parsac – Gouzon	0
+2837	Lavaufranche	0
+2838	Firminy	0
+2839	Lavaveix-les-Mines	0
+2840	Aubusson	1
+2842	Felletin	0
+2843	Croze	0
+2844	Franois	0
+2845	Clairavaux	0
+2847	Folligny	0
+2850	Fougères	0
+2851	Limoux Flassian	0
+2852	St-Palais	0
+2853	Muret	0
+2854	Le Fauga	0
+2855	Carbonne	0
+2856	Cazères-sur-Garonne	0
+2857	Martres-Tolosane	0
+2858	St-Martory	0
+2859	Lestelle	0
+2860	Labarthe-Inard	0
+2861	St-Gaudens	0
+2862	Labroquère – St-Bertrand-de-Comminges	0
+2863	Loures – Barbazan	0
+2864	Marignac – St-Béat	0
+2865	Anos	0
+2866	Lège	0
+2867	Cier-de-Luchon	0
+2868	Varilhes	0
+2870	Vernet-d’Ariège	0
+2871	Saverdun	0
+2872	Cintegabelle	0
+2873	Auterive (Haute Garonne)	0
+2874	Vénerque – Le-Vernet	0
+2875	Pinsaguel	0
+2876	Lacourtensourt	0
+2877	Lavilledieu (Tarn-et-Garonne)	0
+2878	Larrazet	0
+2879	Porta	0
+2880	Fouquereuil	0
+2881	Porté-Puymorens	0
+2882	L’Hospitalet-près-l’Andorre	0
+2883	Mérens-les-Vals	0
+2884	Luzenac – Garanou	0
+2885	Vèbre la Remise	0
+2886	Les Cabannes	0
+2887	Ussat-les-Bains	0
+2888	Tarascon-sur-Ariège	0
+2889	St-Paul – St-Antoine	0
+2890	St-Jean-de-Verges	0
+2891	Beaumont-de-Lomagne	0
+2892	St-Jory	0
+2893	Castelnau-d’Estrétefonds	0
+2894	Grisolles	0
+2895	Dieupentale	0
+2896	Montbartier	0
+2897	Escalquens	0
+2898	Antignac (Haute Garonne)	0
+2899	Baziège	0
+2900	Marsan	0
+2901	Aubiet	0
+2902	Frasne	0
+2903	Gimont – Cahuzac	0
+2905	L’Isle-Jourdain	0
+2906	Mérenvielle	0
+2907	Brax – Leguevin	0
+2908	Pibrac	0
+2909	Montrabé	0
+2910	Lamagistère	0
+2911	Valence-d’Agen	0
+2912	Malause	0
+2913	Moissac	0
+2914	Castelsarrasin	0
+2915	Frouard	0
+2916	Lardenne	0
+2917	Lalande Église	0
+2918	Route-de-Launaguet	0
+2919	Fenouillet – St-Alban	0
+2920	Pont-de-Guran	0
+2921	Montaudran	0
+2922	Capens	0
+2923	Floirac	0
+2924	Rocamadour – Padirac	0
+2925	Gramat	0
+2930	Gourdon	0
+2932	Dégagnac	0
+2936	Espère – Caillac	0
+2937	Aubin	0
+2938	Cransac	0
+2940	St-Christophe	0
+2942	Lalbenque – Fontanes	0
+2943	Montpezat-de-Quercy	0
+2944	Caussade (Tarn-et-Garonne)	0
+2945	Réalville	0
+2946	Albias	0
+2949	Najac	0
+2950	Laguépie	0
+2951	Lexos	0
+2953	Vers	0
+2954	St-Géry	0
+2955	Conduche	0
+2957	St-Martin-Labouval	0
+2959	Cajarc	0
+2960	Montbrun	0
+2961	Bagnac	0
+2964	Penchot	0
+2965	Mercues	0
+2966	Douelle	1
+2967	Parnac	0
+2968	Luzech	1
+2969	Pont-de-Castelfranc	0
+2970	Prayssac	0
+2971	Puy-l’Évêque	0
+2972	Cordes-Vindrac	0
+2973	Duravel	0
+2974	Soturac	0
+2976	Salles-Courbatiès	0
+2977	Villeneuve-d’Aveyron	0
+2978	Villefranche-de-Rouergue	0
+2979	Villefranche-de-Lauragais	0
+2983	Bram	0
+2984	Lézignan-Corbières	0
+2985	Couffoulens – Leuc	0
+2986	Verzeille	0
+2987	Pomas	0
+2988	Limoux	1
+2989	Couiza – Montazels	0
+2990	Espéraza	0
+2991	Campagne-sur-Aude	0
+2992	Gaillac	0
+2993	Quillan	0
+2994	Lisle-sur-Tarn	0
+2995	Rabastens – Couffouleux	0
+2996	Roquesérière	0
+2997	Montastruc-la-Conseillère	0
+2998	Gragnague	0
+2999	Marssac-sur-Tarn	0
+3000	Lavaur	1
+3001	Damiatte – St-Paul	0
+3002	Vielmur-sur-Agout	0
+3003	Semalens	0
+3004	Labruguière	0
+3005	St-Amans-Soult	0
+3006	Albine	0
+3007	Labastide-Rouairoux	0
+3008	Carmaux	0
+3009	Mirepoix	0
+3010	Lacabarède	0
+3011	Tanus	0
+3012	Lavelanet Centre	0
+3013	Naucelle	1
+3014	Laroque-d’Olmes	0
+3015	Baraqueville – Carcenac-Peyralès	0
+3016	Luc-la-Primaube	0
+3017	Avignonet	0
+3018	Courniou	0
+3021	Aureilhan	0
+3022	Rabastens-de-Bigorre	0
+3023	Villecomtal-sur-Arros	0
+3024	Miélan	0
+3026	Laas	0
+3028	Pommevic	0
+3029	Golfech	0
+3030	Montlaur	0
+3031	Villenouvelle	0
+3033	Le Trois-et-Demi	0
+3034	St-Vaury	0
+3035	Izaux	0
+3036	Labastide	0
+3039	Fréchet-Aure	0
+3041	Galié	0
+3042	Saléchan – Siradan	0
+3045	Mazères-sur-Salat	0
+3046	Salies-du-Salat	0
+3047	Mane	0
+3048	Castagnède-du-Salat	0
+3049	Lacave	0
+3051	Caumont	0
+3053	St-Lizier	0
+3054	Lorp	0
+3055	Vielle-Aure	0
+3056	Prechac	0
+3057	Laroque-des-Arcs	0
+3058	La Magdelaine	0
+3059	Bouziès-Bas	0
+3061	Larnagol Village	0
+3062	Cadrieu	0
+3063	Caillac	0
+3064	Frontenac	0
+3065	Touzac	0
+3067	Anglars-Juillac	0
+3068	Pescadoires	0
+3069	Roquefort-sur-Garonne	0
+3071	Ayzac	0
+3072	St-Savin la Plaine	0
+3073	Plaisance	0
+3074	St-Pierre-Toirac	0
+3075	Bernac-Dessus	0
+3076	Hiis	0
+3077	Antist	0
+3078	Cauterets	0
+3079	St-Sulpice-sur-Lèze	0
+3080	Lapeyrouse	0
+3081	Louroux-de-Bouble	0
+3082	Bellenaves	0
+3083	St-Bonnet-de-Rochefort	0
+3084	St-Eloy-les-Mines	0
+3085	La Bouble	0
+3087	St-Gervais – Châteauneuf	0
+3088	Les Ancizes – St-Georges	0
+3089	Manzat	0
+3090	La Ville-Gozet	0
+3091	Huriel	0
+3093	Pontgibaud	0
+3094	Vallon-en-Sully	0
+3095	Magnette	0
+3096	Les Trillers	0
+3097	Le Vauriat	0
+3098	Chamblet	0
+3099	Commentry	0
+3100	Durtol – Nohanent	0
+3101	St-Sauves-d’Auvergne	0
+3102	La Bourboule	0
+3103	Le Mont-Dore	1
+3104	Gannat	0
+3108	Budelière – Chambon	0
+3109	Evaux-les-Bains	0
+3111	Auzances	0
+3112	Létrade	0
+3113	Giat	0
+3114	Ytrac	0
+3115	Laroquebrou	0
+3117	Lacapelle-Viescamp	0
+3118	Maurs	0
+3119	Pers	0
+3120	Boisset	0
+3121	Le Rouget	0
+3123	Mauriac	0
+3125	Vendes	0
+3129	Vic-sur-Cère	0
+3130	Le Lioran	0
+3131	Murat	0
+3134	Grenade-sur-l’Adour	0
+3135	Cazères-sur-l’Adour	0
+3136	Barcelonne-du-Gers	0
+3137	St-Germe	0
+3138	Riscle	0
+3139	Castelnau-Rivière-Basse	0
+3140	Cahuzac-sur-Adour	0
+3141	St-Laurent – St-Paul	0
+3142	Cantaous – Tuzaguet	0
+3143	Capvern	1
+3144	Ozon – Lanespède	0
+3145	Tournay	0
+3146	Bordes – Lhez	0
+3149	Séméac – Marcadieu	0
+3150	Ossun	0
+3151	Soublecause	0
+3152	Villefranque (Hautes Pyrénées)	0
+3153	St-Pé-de-Bigorre	0
+3155	Lau-Balagnas	0
+3156	La Barthe-de-Neste – Avezac-Prat-Lahitte	0
+3157	Lortet	0
+3158	Hèches	0
+3159	Rebouc	0
+3160	Sarrancolin	0
+3161	Arengosse	0
+3162	Ygos	0
+3163	St-Martin-d’Oney	0
+3164	Soues	0
+3165	Salles-Adour	0
+3166	Bernac-Debat	0
+3167	Vielle-Adour	0
+3168	Montgaillard (Hautes Pyrénées)	0
+3169	Ordizan	0
+3170	Pouzac	0
+3171	Bagnères-de-Bigorre	0
+3172	Bazet	0
+3173	Andrest	0
+3174	Pujo	0
+3175	Vic-en-Bigorre	0
+3176	Nouilhan	0
+3177	Maubourguet Centre	0
+3178	Caussade (Hautes Pyrénées)	0
+3179	Hères	0
+3192	Gex Centre	1
+3193	Montaut – Bétharram	0
+3195	Coarraze – Nay	0
+3196	Assat	0
+3199	Artix	0
+3202	Orthez	0
+3205	Peyrehorade	0
+3210	Granville	0
+3214	Espès-Undurein	0
+3216	Mauléon	0
+3218	Guilherand – Granges	0
+3225	Oloron-Ste-Marie	0
+3226	Gurmençon	0
+3227	Escot	0
+3228	Sarrance	0
+3229	Bedous	0
+3230	Lescun	0
+3231	Etsaut	0
+3232	Guingamp	0
+3233	Urdos	0
+3234	Forges-d’Abel	0
+3236	Boucau	0
+3240	Saubusse-les-Bains	0
+3241	St-Geours	0
+3242	St-Vincent-de-Tyrosse	0
+3243	Bénesse-Maremne	0
+3244	Labenne	0
+3245	Ondres	0
+3247	Guéthary	0
+3249	Villefranque (Pyrénées Atlantiques)	0
+3250	Ustaritz	0
+3252	Halsou-Larressore	0
+3253	Cambo-les-Bains	0
+3254	Itxassou	0
+3256	Bidarray – Pont-Noblia	0
+3258	St-Jean-Pied-de-Port	0
+3263	Givors	1
+3264	Givors Ville	1
+3270	Ferrières	0
+3271	Le Loreur	0
+3272	Mirande	0
+3275	Oulmes Centre	0
+3277	Pont-de-Lugagnan	0
+3279	Cahors Terre Rouge	0
+3282	Mauvezin	0
+3283	Solomiac	0
+3284	Montech	0
+3285	Arreau	0
+3286	Cadéac-les-Bains	0
+3287	Ancizan	0
+3288	Guchen	0
+3289	Bazus	0
+3290	Guchan	0
+3291	Bourisp	0
+3292	Campan	0
+3293	Ste-Marie-de-Campan	0
+3294	Artigues (Hautes Pyrénées)	0
+3295	La Mongie	0
+3310	Boutigny	0
+3344	Villeneuve-la-Guyard	0
+3345	Champigny-sur-Yonne	0
+3346	Pont-sur-Yonne	0
+3347	Étigny-Véron	0
+3348	Villeneuve-sur-Yonne	0
+3349	St-Julien-du-Sault	0
+3351	Joigny	0
+3354	Neuvy-Sautour	1
+3357	Chemilly-Appoigny	0
+3358	Grenoble	1
+3359	Monéteau-Gurgy	0
+3360	Augy-Vaux	0
+3361	Champs-St-Bris	0
+3362	Vincelles	0
+3363	Vermenton	0
+3364	Lucy-sur-Cure-Bessy	0
+3365	Arcy-sur-Cure	0
+3367	Grenoble Universités Gières	0
+3369	Voutenay	0
+3370	Sermizelles-Vézelay	0
+3371	Avallon	0
+3372	Argent-sur-Sauldre	0
+3374	Mailly-la-Ville	0
+3375	Montargis	0
+3380	Souppes – Château-Landon	0
+3383	Nogent-sur-Vernisson	0
+3384	Gien	0
+3396	Pontaix	0
+3400	Villechaud	0
+3402	La Marche	0
+3403	Garchizy	0
+3404	Vauzelles	0
+3407	St-Léger-des-Vignes	0
+3408	Verneuil	0
+3409	Avrée	0
+3410	Le Creusot	0
+3411	St-Didier-sur-Arroux	0
+3412	Mesvres	0
+3413	Broye	0
+3414	St-Symphorien-de-Marmagne	0
+3415	Marmagne-sous-Creusot	0
+3417	St-Léger-sur-Dheune	0
+3419	Cheilly-lès-Maranges	0
+3422	Sincey-lès-Rouvray	0
+3423	La Roche-en-Brenil	0
+3424	Molphey	0
+3425	St-Didier	0
+3426	Saulieu	0
+3427	St-Martin-de-la-Mer	0
+3428	Liernais	0
+3429	Brazey-en-Morvan	0
+3430	Manlay	0
+3431	Barnay	0
+3432	Cordesse – Igornay	0
+3433	L’Orme – St-Pantaléon	0
+3434	Autun	0
+3435	Brion – Laizy	0
+3436	Blanzy	0
+3437	Montceau-les-Mines	0
+3438	Galuzot	0
+3439	Ciry-le-Noble	0
+3440	Génelard	0
+3442	Digoin	0
+3443	St-Julien – Changy	0
+3444	Dardilly le Jubin	1
+3445	Chauffailles	0
+3448	Marcigny – St-Martin-du-Lac	0
+3449	St-Agnan	0
+3450	Gilly-sur-Loire	0
+3451	Charolles	0
+3452	Gray	0
+3454	Briare	0
+3456	Cosne-sur-Loire	0
+3457	Tracy – Sancerre	0
+3458	Pouilly-sur-Loire	0
+3459	Mesves – Bulcy	0
+3460	La Charité-sur-Loire	0
+3461	Tronsanges	0
+3462	Pougues-les-Eaux	0
+3463	Fourchambault	0
+3464	Dardilly les Mouilles	0
+3465	St-Pierre-le-Moutier	0
+3466	Chantenay-St-Imbert	0
+3467	Villeneuve-sur-Allier	0
+3468	Bessay	0
+3470	Varennes-sur-Allier	0
+3473	Montbeugny	0
+3474	Thiel-sur-Acolin	0
+3475	Dompierre – Sept-Fons (Auvergne-Rhône-Alpes)	0
+3476	Diou (Allier)	0
+3477	Imphy	0
+3478	Béard	0
+3479	Sougy	0
+3480	Decize	0
+3481	Cercy-la-Tour	0
+3482	Fours	0
+3483	Rémilly – St-Honoré-les-Bains	0
+3484	Luzy	0
+3486	Corbigny	0
+3487	Dirol	0
+3488	Flez-Cuzy – Tannay	0
+3489	Asnois	0
+3490	Clamecy	0
+3491	Coulanges-sur-Yonne	0
+3492	Châtel-Censoir	0
+3493	La Chapelle-sous-Dun	0
+3494	Malbuisson	0
+3496	Rully	0
+3497	Paris-L’Hôpital	0
+3499	Neuilly-lès-Dijon	0
+3500	Sully le Château	0
+3501	St-Léger-du-Bois – Sully	0
+3502	Brétigny – Norges	0
+3503	Lantenay	0
+3504	Velars	0
+3508	Ouges	0
+3509	Longecourt	0
+3510	Chaugey	0
+3511	Arros	0
+3512	Sarrance Pont	0
+3513	Bedous Parking	0
+3514	Bedous Suberlache	0
+3515	Pont-d’Esquit	0
+3516	Gièvres	0
+3518	Pont-de-Lescun	0
+3519	Eygun	0
+3520	Malain	0
+3521	Blaisy-Bas	0
+3522	Verrey	0
+3523	Thenissey	0
+3524	Urdos Douane	0
+3525	Les Laumes Alésia	0
+3526	Sansanet	0
+3527	Montbard	0
+3528	Nuits-sous-Ravières	0
+3532	Tonnerre	0
+3534	Peyranère	0
+3535	Somport Station	0
+3536	Semur-en-Auxois	0
+3538	Genlis	0
+3539	Collonges (Côte d’Or)	0
+3540	Villers-les-Pots	0
+3541	Auxonne	0
+3543	Gevrey-Chambertin	0
+3544	Vougeot	0
+3545	Nuits-St-Georges	0
+3546	Corgoloin	0
+3547	Meursault	0
+3548	Fontaines – Mercurey	0
+3549	Nolay	0
+3551	Saulon	0
+3552	Brazey-en-Plaine	0
+3553	Pagny	0
+3554	Seurre	0
+3557	Mervans	0
+3560	Louhans	0
+3564	Ruffey	0
+3565	St-Julien – Clénay	0
+3566	Gemeaux	0
+3567	Is-sur-Tille	0
+3572	Change	0
+3575	Dezize	0
+3578	La Rivière	0
+3579	Ste-Colombe	0
+3580	Les Granges-Narboz	0
+3581	Bonnevaux	0
+3582	Vaux-et-Chantegrue	0
+3583	Labergement-Ste-Marie	0
+3585	Les Granges – Ste-Marie	0
+3586	St-Antoine	0
+3587	Métabief	0
+3588	Champagnole Paul-Émile Victor	0
+3590	Champagnole	0
+3592	La Chaux-des-Crotenay	0
+3593	La Chaumusse Fort du Plasne	0
+3594	St-Laurent-en-Grandvaux	0
+3595	Morbier	0
+3596	Morez	0
+3597	Les Hôpitaux-Neufs	0
+3598	Jougne	0
+3601	Besançon Mouillère	0
+3602	Montferrand – Thoraise	0
+3603	Torpes – Boussières	0
+3604	Byans	0
+3605	Liesle	0
+3606	Arbois	0
+3608	Poligny	0
+3609	St-Lothain	0
+3611	Domblans – Voiteur	0
+3613	Cousance	0
+3615	Dannemarie – Velesmes	0
+3616	St-Vit	0
+3617	Ranchot	0
+3619	Orchamps	0
+3620	Haguenau	0
+3621	Roche-lez-Beaupré	0
+3622	Novillars	0
+3623	Deluz	0
+3624	Laissey	0
+3625	Han-sur-Nied	0
+3628	Baume-les-Dames	0
+3630	Saône	0
+3631	Mamirolle	0
+3632	L’Hôpital-du-Gros-Bois	0
+3633	Étalans	0
+3634	Le Valdahon	0
+3635	Avoudrey	0
+3636	Hymont – Mattaincourt	0
+3638	Gilley	0
+3640	Ambert Ville	0
+3642	Hombourg-Budange la Sapinière	0
+3645	Montbarrey	0
+3646	Salins-les-Bains	0
+3648	Ampilly-le-Sec	0
+3649	Coulmier-le-Sec	0
+3650	Etais	0
+3651	Puits	0
+3652	Lyon Vaise	0
+3653	Amplepuis	0
+3654	St-Victor – Thizy	0
+3655	Régny	0
+3656	Couzon-au-Mont-d’Or	0
+3658	Quincieux	0
+3659	Anse	0
+3660	St-Georges-de-Reneins	0
+3661	Belleville-sur-Saône	0
+3663	Chazay – Marcilly	0
+3664	St-Romain-de-Popey	0
+3665	Pontcharra – St-Forgeux	0
+3666	Tarare	0
+3667	Écully – La Demi-Lune	0
+3668	Le Méridien	0
+3669	Charbonnières-les-Bains	1
+3670	La Tour-de-Salvagny	0
+3671	Lentilly	0
+3672	Fleurieux-sur-l’Arbresle	0
+3673	Les Flachères	0
+3675	Dommartin – Lissieu	0
+3676	Civrieux-d’Azergues	0
+3677	Châtillon-d’Azergues	0
+3678	Chessy	0
+3679	Le Breuil	0
+3680	Bois-d’Oingt – Légny	0
+3682	Ternand	0
+3683	Chamelet	0
+3685	Chambost-Allières	0
+3687	St-Nizier-d’Azergues	0
+3689	Poule	0
+3690	Bois-d’Oingt Centre	0
+3691	Oullins	0
+3692	Pierre-Bénite	0
+3694	Vernaison	0
+3695	Grigny le Sablon	0
+3698	Feyzin	0
+3699	Sérézin	0
+3700	Ternay	0
+3701	Estressin	0
+3702	St-Clair les Roches	0
+3703	Le Péage-de-Roussillon	0
+3704	Brignais	0
+3705	Vénissieux	0
+3706	Hesdigneul	0
+3707	St-Priest	0
+3709	St-Quentin-Fallavier	0
+3710	La Verpillière	0
+3711	Bourgoin-Jallieu	0
+3712	Cessieu	0
+3713	La Tour-du-Pin	0
+3714	Crépieux-la-Pape	0
+3715	Miribel	0
+3716	St-Maurice-de-Beynost	0
+3717	Beynost	0
+3719	Montluel	0
+3720	Meximieux – Pérouges	0
+3721	Sathonay – Rillieux	0
+3722	Les Échets	0
+3723	Mionnay	0
+3724	St-André-de-Corcy	0
+3725	St-Marcel-en-Dombes	0
+3726	Villars-les-Dombes	0
+3727	Marlieux – Châtillon	0
+3728	St-Paul-de-Varax	0
+3729	Servas – Lent	0
+3730	Givry	0
+3731	St-Désert	0
+3732	Buxy	0
+3733	Jully-les-Buxy	0
+3734	Les Filletières	0
+3735	St-Boil	0
+3737	Hagondange	0
+3738	St-Gengoux	0
+3739	Malay	0
+3740	Cormatin	0
+3741	Taizé Gare	0
+3742	Massilly	0
+3743	La Croix-Blanche – Sologny	0
+3744	La Roche-Vineuse – Milly	0
+3745	Prisse	0
+3746	Charnay – Condemine	0
+3747	Sennecey-le-Grand	0
+3748	Tournus	0
+3749	Fleurville – Pont-de-Vaux	0
+3750	Senozan	0
+3751	Mâcon Ville	1
+3752	Crêches-sur-Saône	0
+3753	Pontanevaux	0
+3754	Romanèche-Thorins	0
+3755	Pont-de-Veyle	0
+3756	St-Jean-sur-Veyle	0
+3757	Vonnas	0
+3758	Mézériat	0
+3759	Polliat	0
+3760	Pouilly-sous-Charlieu	0
+3761	Veauche – St-Galmier	0
+3762	Bouthéon	0
+3763	La Fouillouse	0
+3764	St-Chamond	0
+3766	Rive-de-Gier	0
+3768	Andrézieux	0
+3769	Bonson	0
+3770	Sury-le-Comtal	0
+3771	St-Romain-le-Puy	0
+3772	Montbrison	0
+3773	Boën	0
+3774	Toulouse Barrière de Paris	0
+3776	Tarsac	0
+3777	Maubourguet Marmajou	0
+3778	Tarbes Boulevard Martinet	0
+3780	Soumoulou les Glycines	0
+3782	La Ricamarie	0
+3783	Le Chambon-Feugerolles	0
+3784	Fraisse – Unieux	0
+3785	Hirson Écoles	0
+3787	Aurec	0
+3788	Hirson	1
+3789	His	0
+3790	Bas-Monistrol	0
+3791	Pont-de-Lignon	0
+3793	St-Jean-de-Monts Avenue de la Forêt	0
+3796	St-Jodard	0
+3797	Balbigny	0
+3798	Feurs	0
+3799	Montrond-les-Bains	0
+3800	St-Fons	0
+3803	Ste-Pazanne Rue du Vigneau	0
+3804	Néronde-sur-Dore	0
+3807	Nantes Pirmil	0
+3812	Lachaud – Curmilhac	0
+3817	Pontchâteau Église	0
+3820	Puy-Guillaume	0
+3821	Lapalisse – St-Prix	0
+3823	Royat – Chamalières	0
+3824	Gerzat	0
+3825	Dréfféac Église	0
+3826	Pont-du-Château	0
+3828	Pontmort	0
+3829	Aubiat	0
+3830	St-Gildas-des-Bois Rue de la Gare	0
+3831	Sarliève – Cournon	0
+3832	Le Cendre – Orcet	0
+3833	Les Martres-de-Veyre	0
+3834	Vic-le-Comte	0
+3835	Parent – Coudes – Champeix	0
+3836	Issoire	0
+3837	Le Breuil-sur-Couze	0
+3839	Brassac-les-Mines – Ste-Florine	0
+3840	Brioude	0
+3841	Paulhaguet	0
+3842	Langeac	0
+3843	Monistrol-d’Allier	0
+3844	Chapeauroux	0
+3845	Langogne	0
+3846	Luc	0
+3847	Séverac Rue de la Gare	0
+3848	Vertaizon	0
+3850	Lezoux	0
+3852	Chabreloche	0
+3853	Noirétable Place Passeliere	0
+3854	Fontenay-le-Comte Pôle Santé	0
+3855	Courpière	0
+3856	Giroux	0
+3857	Olliergues	0
+3859	Vertolaye	0
+3860	Ambert	0
+3861	Marsac-en-Livradois	0
+3862	Arlanc	0
+3863	La Roche-sur-Yon Place de Vendée	0
+3864	Luçon Centre	0
+3865	La Flèche Lycée Bouchevreau	0
+3870	Borne	0
+3871	Lavoûte-sur-Loire	0
+3872	St-Vincent-le-Château	0
+3873	Vorey	0
+3874	Chamalières-sur-Loire	0
+3875	Retournac	0
+3878	Riom-es-Montagnes	0
+3879	Cerans Église	0
+3880	Massiac-Blesle	0
+3881	Guécélard Belle Étoile	0
+3882	Le Mans Pontlieue	0
+3883	Amazy	0
+3884	Monceaux-le-Comte	0
+3885	St-Loup Place de l’Église	0
+3887	Le Mans Viaduc	0
+3889	La Place (Malay)	0
+3890	Les Marguerons	0
+3891	Muse	0
+3892	Pont-de-Cotte	0
+3893	Remigny	0
+3896	Le Mans Boulevard Lefaucheux	0
+3897	St-Symphorien-des-Bois	0
+3898	Vions – Chanaz	0
+3899	Chindrieux	0
+3901	Viviers-du-Lac	0
+3902	Cholet les Halles	0
+3906	Chamousset	0
+3907	Argentine	0
+3908	Épierre – St-Léger	0
+3909	Les Chavannes – St-Rémy	0
+3910	St-Avre – La Chambre	0
+3912	Aiguebelette-le-Lac	0
+3913	Lépin-le-Lac – La Bauche	0
+3914	La Bridoire	0
+3915	St-Béron – La Bridoire	0
+3916	Domessin – Le-Bonnard	0
+3917	Pont-de-Beauvoisin	0
+3918	Les Abrets – Fitilieu	0
+3919	Virieu-le-Grand – Belley	0
+3920	Grésy-sur-Isère	0
+3921	Frontenex	0
+3922	Diebling Maison Forestière	0
+3924	La Bathie	0
+3925	Cevins	0
+3926	Notre-Dame-de-Briançon	0
+3927	Petit-Cœur – La Léchère	0
+3928	Aigueblanche	0
+3931	Landry	0
+3934	St-Jean-de-Maurienne – Arvan	0
+3939	Collonges (Ain)	0
+3940	Longeray	0
+3942	Val-Thoiry	0
+3948	La Vavrette – Tossiat	0
+3949	St-Martin-du-Mont	0
+3950	Pont-d’Ain	0
+3951	Ambronay – Priay	0
+3952	St-Étienne-du-Bois	0
+3953	Le Moulin-des-Ponts	0
+3954	Coligny	0
+3955	Ceyzériat	0
+3956	Remiremont Pont	0
+3957	Villereversure	0
+3958	Simandre-sur-Suran	0
+3959	Cize – Bolozon	0
+3960	Nurieux	0
+3961	Nantua	0
+3962	Les Neyrolles	0
+3963	Montréal	0
+3964	Martignat	0
+3965	Bellignat	0
+3969	Molinges	0
+3977	St-Rambert-en-Bugey	0
+3978	Tenay – Hauteville	0
+3983	Farges	0
+3984	Greny	0
+3985	Sous-Peron	0
+3986	St-Jean-de-Gonville	0
+3988	Yutz St-Vitus	0
+3991	Chevry	0
+3993	Echenevex	0
+3994	Grilly	0
+3996	Divonne-les-Bains	0
+3997	Pougny – Chancy	0
+3999	Valleiry	0
+4000	Merten République	0
+4001	St-Julien-en-Genevois	0
+4004	Machilly	0
+4005	Bons-en-Chablais	0
+4007	Perrignier	0
+4010	Châtillon-en-Michaille	0
+4011	St-Germain-de-Joux	0
+4012	Charix – Lalleyriat	0
+4015	Seyssel – Corbonod	0
+4018	Grésy-sur-Aix	0
+4021	Rumilly	0
+4022	Lyon Jean Macé	0
+4023	Hettange-Grande	0
+4025	Pringy (Haute Savoie)	0
+4026	St-Martin-Bellevue	0
+4027	Groisy – Thorens-la-Caille	0
+4030	Chartres	1
+4031	St-Pierre-en-Faucigny	0
+4032	Bonneville	0
+4033	Marignier	0
+4035	Cluses	0
+4037	Magland	0
+4039	Reignier	0
+4046	Chedde	0
+4047	Servoz	0
+4048	Viaduc-Ste-Marie	0
+4049	Les Houches	0
+4050	Taconnaz	0
+4051	Les Bossons	0
+4052	Les Pélerins	0
+4053	Les Moussoux	0
+4054	Les Praz-de-Chamonix	0
+4055	Les Tines	0
+4056	La Joux	0
+4057	Argentière	0
+4058	Montroc-le-Planet	0
+4059	Vallorcine	0
+4060	Le Buet	0
+4061	Virieu-sur-Bourbre	0
+4062	Chabons	0
+4063	Le Grand-Lemps	0
+4065	Rives	0
+4066	Reaumont – St-Cassien	0
+4067	Voiron	0
+4069	Voreppe	0
+4070	St-Egrève – St-Robert	0
+4072	Brignoud	0
+4073	Goncelin	0
+4075	Pontcharra-sur-Breda – Allevard	0
+4076	Pont-de-Claix	0
+4077	Jarrie – Vizille	0
+4078	St-Georges-de-Commiers	0
+4080	Monestier-de-Clermont	0
+4082	Clelles – Mens	0
+4085	Lus-la-Croix-Haute	0
+4088	Moirans – La-Galifette	0
+4092	Grésin	0
+4093	Logras	0
+4094	Sauverny	0
+4095	Villemotier	0
+4100	Sisteron	0
+4102	Les Mées	0
+4104	La Brillanne – Oraison	0
+4105	Volx	0
+4106	Manosque – Gréoux-les-Bains	0
+4107	Pertuis	0
+4108	Meyrargues	0
+4109	Gardanne	0
+4110	Simiane	0
+4111	Malijai	0
+4112	Mallemoisson	0
+4115	L’Ariane – La Trinité	0
+4116	Séon – St-Henry	0
+4117	St-Louis-les-Aygalades	0
+4120	St-Marcel	0
+4121	La Pomme	0
+4122	La Penne-sur-Huveaune	0
+4123	Aubagne	0
+4124	Cassis	0
+4125	Septèmes	0
+4127	Ste-Marthe-en-Provence	0
+4128	St-Chamas	0
+4129	Berre	0
+4130	Rognac	0
+4131	Pas-des-Lanciers	0
+4132	Istres	0
+4133	Rassuen	0
+4134	Fos-sur-Mer	0
+4135	Croix-Sainte	0
+4136	Martigues	0
+4138	La Couronne – Carro	0
+4139	Sausset-les-Pins	0
+4140	Carry-le-Rouet	0
+4141	La Redonne – Ensuès	0
+4142	Niolon	0
+4143	Arles	0
+4144	Orgon	0
+4145	Sénas	0
+4146	Lamanon	0
+4147	Salon	0
+4149	St-Cyr – Les Lecques – La Cadière	0
+4150	Ollioules – Sanary-sur-Mer	0
+4151	Hazebrouck	0
+4153	La Garde	0
+4154	Solliès-Pont	0
+4155	Cuers – Pierrefeu	0
+4156	Puget-Ville	0
+4157	Carnoules	0
+4158	Pignans	0
+4159	Gonfaron	0
+4160	Le Luc-et-le-Cannet	0
+4161	Vidauban	0
+4163	Villeneuve-Loubet Plage	0
+4165	Cros-de-Cagnes	0
+4166	St-Laurent-du-Var	0
+4167	Cap-d’Ail	0
+4168	Cap-Martin – Roquebrune	0
+4169	Carnoles	0
+4171	La Trinité-Victor	0
+4172	Drap – Cantaron	0
+4173	Peillon – Ste-Thècle	0
+4174	Peille	0
+4175	L’Escarène	0
+4176	Touët-de-l’Escarène	0
+4177	Sospel	0
+4178	Fontan – Saorge	0
+4179	St-Dalmas-de-Tende	0
+4180	La Brigue	0
+4181	Tende	0
+4182	Pins-Justaret	0
+4184	Annonay Zone Industrielle	0
+4187	Boulouris-sur-Mer	0
+4188	Le Dramont	0
+4189	Anthéor – Cap-Roux	0
+4190	Le Trayas	0
+4191	Théoule-sur-Mer	0
+4193	Golfe-Juan – Vallauris	0
+4194	Biot	0
+4195	Grasse	0
+4196	Ranguin	0
+4269	St-Rambert-d’Albon	0
+4271	St-Vallier-sur-Rhône	0
+4272	Tain-L’Hermitage – Tournon	0
+4273	Étoile	0
+4274	L’Isle-d’Abeau	0
+4275	Loriol	0
+4276	Annonay Gare Routière	1
+4277	La Voulte Mairie	0
+4278	St-Péray	0
+4279	La Voulte	1
+4281	Romans – Bourg-de-Péage	0
+4282	St-Hilaire – St-Nazaire	0
+4283	St-Marcellin	0
+4284	Vinay	0
+4285	Poliénas	0
+4286	Tullins – Fures	0
+4287	Aouste-sur-Sye	0
+4288	Saillans	0
+4289	Vercheny	0
+4292	Luc-en-Diois	0
+4318	Chorges	0
+4321	Embrun	0
+4325	Montdauphin – Guillestre	0
+4328	L’Argentière – Les-Ecrins	0
+4334	Serres	1
+4337	Laragne	0
+4338	Donzère	0
+4339	Pierrelatte	0
+4340	Bollène-la-Croisière	0
+4341	Le Teil Sablons	0
+4343	Le Teil Melas	0
+4345	Courthézon	0
+4346	Bédarrides	0
+4347	Sorgues – Châteauneuf-du-Pape	0
+4351	Montfavet	0
+4352	Morières-lès-Avignon	0
+4353	St-Saturnin-d’Avignon	0
+4354	Gadagne	0
+4355	Le Thor	0
+4356	L’Isle-sur-Sorgue – Fontaine-de-Vaucluse	0
+4357	Cavaillon	0
+4359	Montoison	0
+4360	Allex	0
+4361	Grane	0
+4362	Beauvallon	0
+4365	Valergues – Lansargues	0
+4367	Baillargues	0
+4368	St-Aunès	0
+4370	Villeneuve-lès-Maguelonne	0
+4371	Vic-la-Gardiole – Mireval	0
+4372	Frontignan	0
+4373	Beaucaire	0
+4376	Milhaud	0
+4377	Uchaud	0
+4378	Vergèze-Codognan	0
+4379	Gallargues	0
+4380	Chasseradès	0
+4381	Villefort	0
+4383	Génolhac	0
+4384	Chamborigaud	0
+4385	Ste-Cécile-d’Andorge	0
+4386	La Levade	0
+4387	La Grand-Combe la Pise	0
+4389	Agen Payou	0
+4390	Boucoiran	0
+4391	Nozières – Brignon	0
+4392	St-Geniès-de-Malgoirès	0
+4393	Fons-St-Mamert	0
+4394	Estillac	0
+4395	Aubiac	0
+4396	Bessèges	0
+4397	Robiac	0
+4399	Molières-sur-Cèze	0
+4400	St-Ambroix	0
+4402	Salindres	0
+4403	Laplume	0
+4404	Générac	0
+4405	Beauvoisin	0
+4406	Vauvert	0
+4407	Le Cailar	0
+4408	Aimargues	0
+4409	St-Laurent-d’Aigouze	0
+4410	Le Grau-du-Roi	0
+4411	Villedieu-les-Poêles Centre	0
+4412	Lamontjoie	0
+4413	Ligardes	0
+4415	Port-la-Nouvelle	0
+4416	Leucate – La-Franqui	0
+4417	Coursan	0
+4419	Vias	0
+4420	Marseillan-Plage	0
+4421	Condom	0
+4422	Mouchan	0
+4423	Montpaon	0
+4424	Ceilhes – Roqueredonde	0
+4425	Les Cabrils	0
+4427	Lunas	0
+4428	Le Bousquet-d’Orb	0
+4429	Bédarieux	0
+4430	Magalas	0
+4431	St-Pons	0
+4432	Gondrin	0
+4433	Eauze	0
+4434	Aire-sur-l’Adour Office de Tourisme	1
+4435	Segos	0
+4436	Talizat	0
+4437	Andelat	0
+4438	St-Flour – Chaudes-Aigues	0
+4439	St-Agnet	0
+4440	Sarron	0
+4441	Garlin	0
+4443	St-Chély-d’Apcher	0
+4444	Aumont-Aubrac	0
+4445	Marvejols	0
+4446	Chirac	0
+4447	Banassac – La Canourgue	0
+4448	Campagnac – St-Geniez	0
+4449	Engayresque	0
+4450	Aguessac	0
+4451	St-Georges-de-Luzençon	0
+4452	St-Rome-de-Cernon	0
+4453	Tournemire – Roquefort	0
+4454	St-Affrique	0
+4455	Les Salèlles	0
+4456	Chanac	0
+4457	Le Bruel	0
+4458	Barjac	0
+4459	Claracq	0
+4461	Bagnols – Chadenet	0
+4463	Belvezet	0
+4465	Gages Mairie	0
+4466	Bertholène	0
+4467	Laissac	0
+4468	Recoules	0
+4469	Salses	0
+4470	Rivesaltes	0
+4471	Elne	0
+4473	Lalonquette	0
+4474	Auriac	0
+4475	Le Soler	0
+4476	St-Féliu-d’Avail	0
+4477	Millas	0
+4478	Ille-sur-Têt	0
+4479	Astis	0
+4480	Vinça	0
+4481	Prades – Molitg-les-Bains	0
+4482	Serdinya	0
+4483	Joncet	0
+4484	Olette-Canaveilles-les-Bains	0
+4485	Nyers	0
+4486	Thuès-les-Bains	0
+4487	Thuès	0
+4488	Fontpédrouse-St-Thomas-les-Bains	0
+4489	Sauto	0
+4490	Planès	0
+4491	Mont-Louis-La Cabanasse	0
+4492	Bolquère-Eyne	0
+4493	Estavar	0
+4494	Saillagouse	0
+4495	Ste-Léocadie	0
+4496	Osseja	0
+4497	Ur-les-Escaldes	0
+4498	Bena-Fanès	0
+4501	Courcelles	0
+4502	Navailles-Angos	0
+4503	Creissels	0
+4504	Sauvagnon	0
+4505	Serres-Castet	0
+4506	Gouzon	0
+4509	Lanveoc	0
+4510	Plonevez-Porzay	0
+4512	Locronan	0
+4519	Truyes	0
+4522	Villefranche-de-Rouergue Liberté	0
+4523	St-Nic – Pentrez	0
+4526	Laroche-Migennes	1
+4528	St-Florentin – Vergigny	1
+4532	La Pouge	0
+4533	Le Verdeau	0
+4534	Les Chabannes	0
+4535	Montboucher	0
+4536	Panazol	0
+4537	Pontarion	0
+4538	La Bernerie-en-Retz Centre	1
+4540	Jarville-la-Malgrange	0
+4541	Montgaillard (Haute Garonne)	0
+4542	Les Moutiers-en-Retz Centre	1
+4543	St-Christophe-sur-le-Nais	0
+4544	Royères	0
+4545	Sauviat-sur-Vige	0
+4547	Monnaie Jean-Baptiste Moreau	0
+4549	Cocheren Village	0
+4550	Ferney Centre	1
+4552	Ouge	0
+4556	St-Loup-sur-Semouse	0
+4558	Lyon St-Exupéry TGV	0
+4562	Meymac Bourg	0
+4564	La Baule-Escoublac	1
+4569	Jussey Centre	0
+4570	Juan-les-Pins	0
+4571	Joué-lès-Tours	1
+4573	Josselin	0
+4582	St-Julien-en-St-Alban	0
+4585	Penhoët	0
+4586	Kalhausen	0
+4587	St-Jean-de-Monts Esplanade de la Mer	0
+4588	St-Jean-de-Monts Gare Routière	0
+4591	Beauvoir-sur-Mer St-Nicolas	0
+4593	Krimmeri – Meinau	0
+4594	Les Aubrais	0
+4595	Langres	1
+4596	Lannion	0
+4598	Lamballe	0
+4600	Laqueuille	0
+4602	Troyes Lombards	0
+4604	Albi	1
+4605	Albi Montplaisir	0
+4606	Albi Halte Routière	0
+4607	L’Arbresle	0
+4610	Le Bois-Plage-en-Ré Marché	0
+4611	La Bastide – St-Laurent-les-Bains	0
+4612	Le Buisson	0
+4613	La Baule	1
+4614	La Baule-les-Pins	0
+4615	Mareuil-sur-Lay	0
+4616	Lille CHR	0
+4617	La Couarde Marché	0
+4618	Luçon	0
+4619	Lacanau Océan	0
+4620	La Chapelle-St-Mesmin	0
+4621	Le Châtelard	1
+4623	Le Côteau	0
+4626	Lourdes	0
+4628	La Douzillère	0
+4629	Lesseux – Frapelle	0
+4631	Le Havre Graville	0
+4633	L’Estaque	0
+4636	Lentilly – Charpenay	0
+4641	Bologne Salle des Fêtes	0
+4642	Langres Gendarmerie	0
+4643	Longuyon	1
+4646	St-Hilaire-la-Gravelle	0
+4648	Gex Vertes Campagnes	0
+4649	Angoulins-sur-Mer	0
+4650	Libercourt	0
+4651	Limoges	1
+4652	Lille	1
+4653	Lille-Europe	0
+4654	Livron	0
+4657	St-Laurent – Fouras	0
+4658	Coullons	0
+4660	La Madeleine	0
+4663	Locminé	0
+4664	Le Monastier	0
+4666	Lunéville	1
+4667	Lanuejouls	0
+4668	Longages – Noé	0
+4670	Lannemezan	0
+4672	Montluçon	1
+4673	Longueville	0
+4674	Lourches	0
+4675	Lozanne	0
+4676	Lyon Part-Dieu	1
+4677	Lyon Perrache	0
+4678	Toulouse Gallieni Canceropôle	0
+4679	La Pauline – Hyères	0
+4680	La Possonnière	0
+4681	Le Palais	0
+4682	La Poterie	0
+4683	Le Puy-en-Velay	1
+4686	La Roche-sur-Foron	0
+4687	La Rochelle Ville	1
+4688	La Membrolle-sur-Choisille	0
+4690	Lorient	0
+4691	Lirey la Chapelle	0
+4692	Lury-sur-Arnon	0
+4695	Lusigny-sur-Barse RN19	0
+4696	Lusigny-sur-Barse Centre	1
+4697	Lison	0
+4698	Les Sables-d’Olonne	0
+4699	Lyon St-Paul	0
+4701	La Souterraine	0
+4702	La Source Université	0
+4703	Lichtenberg	1
+4704	Les Fontinettes	0
+4707	Lucé	0
+4710	Lure	0
+4711	Lutterbach	0
+4715	Longwy	1
+4716	St-Lyé-la-Forêt Mairie	0
+4717	Lyon Gorge de Loup	0
+4718	Lyon	1
+4719	Millau	0
+4721	Meymac	1
+4722	Miramas	0
+4723	Marseille Blancarde	0
+4725	Monbalen	0
+4728	Mouchard	0
+4729	Montchanin	0
+4730	St-Martin-de-Crau	0
+4731	Morcenx	0
+4732	Machy	0
+4733	Montoir-de-Bretagne	0
+4735	Montaigut-en-Combraille	0
+4737	Melun	0
+4738	Mende	0
+4740	Mézidon	0
+4742	Font-Romeu Ville	0
+4743	Font-Romeu-Odeillo-Via	1
+4744	Magneux – Courlandon	0
+4745	Galimas	0
+4748	Margut Village	0
+4749	Mesgrigny	0
+4750	Mehun-sur-Indre	0
+4751	Mohon	0
+4752	Chaumont Hôpital	0
+4754	Montluçon Rimard	0
+4755	Monsempron-Libos	0
+4756	Mâcon – Loché TGV	0
+4757	Marne-la-Vallée – Chessy	1
+4759	Montmélian	0
+4760	Mont-sur-Meurthe	1
+4764	Le Ménilot	0
+4766	Mennessis	0
+4768	Chaumont Quartier Foch	0
+4769	Chaumont	1
+4770	Chaumont Gendarmerie	0
+4771	Marnaval Église	0
+4775	Mondoubleau Station Service	0
+4778	Mommenheim	0
+4779	Molsheim	0
+4782	Moret – Veneux-les-Sablons	0
+4784	Motteville	0
+4785	Aéroport Marseille-Provence Bus	0
+4786	Montpellier St-Roch	1
+4788	Morée Salle des Fêtes	0
+4790	Marseille	1
+4791	Marseille St-Charles	1
+4793	Méreau	0
+4794	Merrey	0
+4795	Mouans-Sartoux	0
+4797	Mont-St-Michel	0
+4802	Gudmont Centre	0
+4803	Montdidier	1
+4804	Mantes-la-Jolie	0
+4805	Montréjeau – Gourdan-Polignan	0
+4807	Montélimar	1
+4810	Morteau	0
+4811	Montereau	0
+4813	Montbazens	0
+4814	Malaunay – Le Houlme	0
+4815	Munster Badischhof	0
+4817	Munster	1
+4822	Morlaix	0
+4823	Montieramey	0
+4824	Magny-Fouchard	0
+4825	Méry-sur-Cher	0
+4826	Méry-sur-Seine	0
+4828	Metz Nord	0
+4829	Castres	0
+4833	St-Benoît-la-Forêt Hôpital	0
+4836	Nice	1
+4837	Nice St-Augustin	0
+4838	Nice Riquier	0
+4839	Nice Ville	1
+4840	Nice St-Roch	0
+4842	Neufchâteau	0
+4843	Annecy	0
+4845	Cenon	0
+4846	Niversac	0
+4847	Novéant	0
+4848	Neussargues	0
+4850	Ingersheim	0
+4851	Niherne – Surins	0
+4853	Niort	0
+4854	Naves Lycée Agricole	0
+4855	Nevers le Banlay	0
+4856	Fromentine – La Barre-de-Monts	0
+4858	Nevers	1
+4859	Noirmoutier-en-l’Île	0
+4863	Nogent-sur-Seine de Gaulle	0
+4865	Nogent-sur-Seine Théâtre	0
+4866	Nantes	1
+4869	Fronville Mairie	0
+4870	Naves	1
+4873	Nexon	0
+4874	Neuvy-Pailloux Bourg	0
+4875	Montaulin Mairie	0
+4877	Aubenas Place de la Paix	0
+4879	Aubenas	1
+4881	Obermodern	0
+4882	Le Luc	0
+4883	Brignoles	1
+4884	St-Maximin	0
+4885	Forcalquier	0
+4890	Ostricourt	0
+4891	Oissel	0
+4894	Orléans	1
+4895	Le Caoulet	0
+4896	Le Caoulet Station	0
+4897	Le Caoulet Pharmacie	0
+4898	Bajamont	0
+4900	Fromy	0
+4901	Onville	0
+4902	Orchies	0
+4907	Ors	0
+4908	Costaros	0
+4909	Ossès – St-Martin-d’Arrossa	0
+4910	Charost	0
+4911	Coursan-en-Othe	0
+4912	Massabrac Tuileries	0
+4913	Oyonnax	0
+4914	Port-d’Atelier-Amance	0
+4916	Paris	1
+4917	Paris Bercy Bourgogne-Pays d’Auvergne	0
+4919	Paris Gare de l’Est	0
+4920	Paris Montparnasse	0
+4921	Paris Austerlitz	0
+4922	Paris Gare du Nord	1
+4923	Paris St-Lazare	0
+4924	Paris Gare de Lyon	0
+4926	Parthenay	0
+4927	Largentière Garage des Rancs	0
+4929	Pouzauges Centre	0
+4932	Ker-Lann	0
+4933	Ahun	0
+4935	Fourneaux	0
+4936	St-Quentin-la-Tour	0
+4938	Pontchâteau	0
+4940	Port-de-Bouc	0
+4942	Luz-St-Sauveur	0
+4945	Pont-de-Dore	0
+4946	Persan – Beaumont	0
+4947	Picon-Busserine	0
+4948	Marseille St-Antoine	0
+4949	St-Joseph-le-Castellas	0
+4951	Pierrefitte-Nestalas	0
+4952	Le Puy-en-Velay Lafayette	0
+4954	Dives-sur-Mer – Port-Guillaume	0
+4955	Perpignan	0
+4958	Perrigny-sur-Loire	0
+4964	Poitiers	1
+4966	Les Vans	0
+4967	Pleumeur-Bodou	0
+4970	Ploërmel	0
+4971	Paray-le-Monial	0
+4973	Pont-sur-Seine Place St-Martin	0
+4974	Pont-sur-Seine Fleming	1
+4975	Plouaret – Trégor	0
+4976	Palluau	0
+4979	Plomodiern	0
+4980	Pamiers	0
+4981	Rouilly – St-Loup la Guérade	1
+4984	St-Pierre-d’Oléron	0
+4987	Les Portes-en-Ré	0
+4988	Epoisses	0
+4992	Pradons	0
+4993	Pradelles	0
+4998	Portet – Saint-Simon	0
+4999	Précy-sous-Thil	0
+5000	Pontarlier	0
+5002	Futuroscope	0
+5007	Pau Ville	0
+5008	Puyoô	0
+5010	Pont-la-Ville	0
+5011	Pont-l’Évêque	0
+5013	Capvern-les-Bains	0
+5014	St-Privat	0
+5016	Pagny-sur-Meuse	0
+5017	Pyrénées-2000	0
+5019	Le Pouzin Centre	0
+5021	Aime-la-Plagne	1
+5022	Amiens	1
+5023	Lasseran	0
+5024	St-Jean-le-Comtal	0
+5025	Labejan	0
+5026	Miramont-d’Astarac	0
+5027	Joyeuse	0
+5028	Bourg-St-Maurice	0
+5029	Besançon	1
+5030	La Courtine	0
+5031	Moutier-Rozeille	0
+5033	Langres la Maladière	0
+5034	Langres St-Gilles	0
+5035	Langres Bel Air	0
+5036	Langres Boulière	0
+5037	Les Cauquillous	0
+5038	Moûtiers – Salins	1
+5039	Annemasse	0
+5041	Mâcon	1
+5042	Arras	0
+5044	Château-Renault Place Jean Jaurès	0
+5045	Château-Renault Salle des Fêtes	0
+5046	La Valbonne	0
+5047	Aix-en-Provence Centre	1
+5048	Troyes	1
+5049	Montlouis	0
+5050	La Villeneuve-au-Chêne	0
+5054	Bazancourt	0
+5060	Rochefort	0
+5063	Crancey RN	1
+5066	Montrabé Mairie	0
+5067	Carignan Rue de la Paix	0
+5068	Bridore	0
+5069	Rodez	0
+5073	Barberey Centre Commercial	0
+5074	Ruffec (Indre)	0
+5077	We	0
+5079	Les Granges	0
+5082	Ria	0
+5084	Riom – Châtel-Guyon	1
+5085	La Rochelle	1
+5086	La Rochelle Porte Dauphine	0
+5088	Rouilly – St-Loup D21	0
+5090	Rémilly	0
+5093	Romilly-sur-Seine Atelier SNCF	0
+5095	Romilly-sur-Seine Hôpital	0
+5096	Roanne	0
+5097	Rennes	0
+5098	Remiremont	0
+5100	St-Sébastien-sur-Loire Frêne Rond	0
+5102	Roocourt-la-Côte	0
+5103	Rivedoux Jules Ferry	0
+5106	Serrières	0
+5107	Rosporden	0
+5110	Brion – Montréal-la-Cluse	0
+5111	Bruère-Allichamps	0
+5112	Rue	0
+5113	Ruoms	0
+5115	Dreux	1
+5119	Rouvray	0
+5120	La Croix-Blanche	0
+5122	Royan	0
+5126	Sablé-sur-Sarthe	0
+5129	St-Antoine-de-Ficalba	0
+5130	St-André-le-Gaz	0
+5131	Bar-sur-Aube Hôpital	0
+5133	Bar-sur-Aube Piscine	0
+5134	Salbris	0
+5136	St-Amand-Longpré	1
+5137	Sedan Place Calonne	0
+5138	St-Amour	0
+5141	St-Flour les Allées	0
+5142	Sarrebourg	1
+5144	St-Brieuc	0
+5145	Sous-le-Bois	0
+5146	Sellières D475	0
+5147	Salies-de-Béarn Thermes	0
+5148	Aubignas – Pignatelle	0
+5149	St-Clément-des-Baleines	0
+5150	St-Clément – Lagraulière	0
+5154	Bossancourt	0
+5155	St-Césaire	0
+5156	St-Cyr-en-Val-la-Source	0
+5158	Mauléon Office de Tourisme	0
+5159	Mauléon Lycée	0
+5162	St-Denis-près-Martel	0
+5163	Surdon	0
+5164	St-Dizier Hôpital	0
+5166	Sedan	1
+5168	St-Hilaire-le-Château	0
+5169	Seilhac	0
+5170	Reims Franchet d’Esperey	0
+5171	Serqueux	0
+5172	Serres Place de la Liberté	0
+5173	St-Étienne-de-Boulogne	0
+5174	Cesson-Sévigné	0
+5178	St-Georges-d’Aurac	1
+5180	St-Genis-Pouilly Centre	0
+5181	St-Germain-des-Fossés	0
+5182	St-Girons	0
+5183	St-Agne	0
+5184	St-Germain-au-Mont-d’Or	0
+5186	Segré Centre	0
+5188	Auch le Seilhan	0
+5189	Sancerre	0
+5190	St-Hilaire-sous-Romilly	0
+5191	St-Hilaire-au-Temple	0
+5197	St-Jean-de-Losne	0
+5199	St-Just-en-Chaussée	0
+5200	St-Julien-les-Villas	0
+5201	Marigny Centre (Manche)	0
+5202	Santenay-les-Bains	0
+5205	St-Léonard-de-Noblat Ville	0
+5206	St-Lô	0
+5207	Sellières	0
+5208	St-Lary-Soulan	0
+5210	Senailly	0
+5211	St-Martin-de-Ré	0
+5212	Ste-Marie-de-Ré	0
+5216	Saverne	0
+5217	Steinbourg	0
+5219	St-Nazaire	0
+5221	Savenay	0
+5222	Siorac-en-Périgord	0
+5223	Somain	0
+5224	Soncourt-sur-Marne	0
+5225	Souillac	0
+5227	Soyons	0
+5228	St-Pierre-d’Albigny	0
+5229	Ste-Pazanne Mairie	0
+5231	Ste-Pazanne	1
+5232	St-Pol-sur-Ternoise	0
+5234	Serquigny	0
+5235	Sarralbe	0
+5236	Ars-en-Ré	0
+5238	St-Roch	0
+5241	St-Savin	0
+5243	St-Sulpice-Laurière	0
+5244	St-Sulpice	0
+5245	St-André (Nord)	0
+5246	Ste-Gemme	0
+5250	St-Satur Place du Marché	0
+5251	Sauveterre-de-Béarn	0
+5254	Séverac-le-Château	0
+5257	Les Forges-de-Clairvaux	0
+5258	Schweighouse-sur-Moder	1
+5261	Cussy-les-Forges	0
+5263	Saincaize	0
+5266	Gan	0
+5267	St-Cyprien Arènes	0
+5268	Tassin	0
+5270	Montaulin Vallée Verte	0
+5272	Troyes Boulevard du 14 Juillet	0
+5275	Château-Gontier Centre	0
+5276	Tarascon-sur-Rhône	0
+5279	Latour-de-Carol – Enveitg	1
+5280	Bouziès	0
+5282	Terrasson	0
+5283	Tessonnières	0
+5288	Tergnier	0
+5289	Artigues (Lot-et-Garonne)	0
+5291	Thiers Mairie	0
+5292	Thiers le Moutier	0
+5293	Thiers Lycée	0
+5294	Thésée	0
+5295	Thiers	1
+5297	Thoiry Mairie	1
+5298	Haute-Picardie TGV	0
+5299	Thouars	0
+5304	Toulon	0
+5306	Toulouse	1
+5307	Toulouse St-Michel	0
+5308	Toulouse Langlade	0
+5310	Toulouse Croix de Pierre	0
+5311	Toulouse Matabiau	1
+5312	Toulouse Jeanne d’Arc	0
+5313	Toulouse Bellevue	0
+5314	Troyes St-Martin Delaunay	0
+5315	Le Perrier	0
+5320	La Trinité-sur-Mer	0
+5321	Trannes	0
+5322	Toul	0
+5324	Chatonrupt	0
+5326	Troyes Quennedey	0
+5327	Trébeurden	0
+5328	Trouville – Deauville	1
+5329	Trégastel	0
+5330	Le Tranger	0
+5331	Traou-Nez	0
+5333	Toutry	0
+5334	Troyes Delestraint Belgique	0
+5335	Genève	1
+5339	La Tuque	0
+5341	Troyes Victor Hugo	0
+5344	Cirfontaines-en-Azois	0
+5347	Rolampont Mairie	0
+5348	Humes RN19	0
+5350	Baziège Village	0
+5354	St-Girons Capots	0
+5355	Daudes	0
+5356	Mazamet Avenue de Toulouse	0
+5358	Balma-Gramont	0
+5359	Beaupuy Mairie	0
+5360	Beaupuy Clinique	0
+5361	Lavalette Mairie	0
+5362	Verfeil – Enlance	0
+5363	Verfeil	0
+5364	Teulat	0
+5365	Bourg-St-Bernard	0
+5366	Saussens Mairie	0
+5367	Francarville le Moulin	0
+5368	Vendine – Les-Quatre-Coins	0
+5369	Loubens-Lauragais	0
+5370	Maurens-Scopont	0
+5371	Cambon-lès-Lavaur	0
+5372	Cadix – Cuq-Toulzat	0
+5373	Puylaurens Halle	0
+5374	St-Germain	0
+5375	Soual Église	0
+5376	Saix	0
+5377	Castres Gare Routière	0
+5378	Lagarrigue la Vitarelle	0
+5379	Caucalières	0
+5380	St-Alby Centre	0
+5382	Cayzac	0
+5384	Limite Tarn D999	0
+5385	Lauras	0
+5386	Vabres-l’Abbaye	0
+5387	Moulin-Neuf	0
+5388	St-Jean Parking	0
+5389	St-Sernin-sur-Rance	0
+5390	Alban	0
+5391	Le Fraysse	0
+5392	Villefranche d’Albigeois	0
+5393	Foncouverte	0
+5394	Cunac – Lanel	0
+5396	Carcassonne Pont d’Artigues	0
+5397	Pezens	0
+5398	Alzonne	0
+5399	Montplaisir-La Leude	0
+5400	Villepinte	0
+5401	Castelnaudary Lapasset	0
+5402	Ricaud	0
+5403	Labastide-d’Anjou Poste	0
+5405	Montferrand	0
+5406	St-Brice	0
+5407	Renneville	0
+5408	Villefranche-de-Lauragais Église	0
+5409	Villefranche-de-Lauragais Collège	0
+5410	St-Rome	0
+5411	Villenouvelle Vieille Halle	0
+5412	Rivières	0
+5413	Ayguesvives – Ticaille	0
+5414	Montgiscard D6113	0
+5415	Donneville Mairie	0
+5416	Deyme	0
+5417	Pompertuzat	0
+5418	Pechabou	0
+5419	Castanet-Tolosan Église	0
+5420	Auzeville-Tolosane	0
+5421	Ramonville Mairie	0
+5422	Graulhet Place Jourdain	0
+5423	Briatexte	0
+5424	St-Gauzens	0
+5427	Lavaur Tribunal	0
+5428	Le Ramel	0
+5429	Verfeil – Fenouille	0
+5430	Gaillac Place de la Libération	0
+5431	Lisle-sur-Tarn Place Paul Saissac	0
+5432	Quimper	0
+5433	Rabastens-de-Bigorre Centre	0
+5435	L’Huis-Renaud	0
+5436	Buzet	0
+5437	Croix-de-Pradel	0
+5438	Gemil Mairie	0
+5439	Croix-Blanche	0
+5440	Baraque-de-Giret	0
+5441	Baraque-Lortal	0
+5442	Gages le Pont RN88	0
+5443	Séverac-le-Château Mairie	0
+5447	Ibos	0
+5448	Ger	0
+5449	Luquet	0
+5450	Haut-d’Espoey	0
+5451	Soumoulou Mairie	0
+5452	Nousty	0
+5453	Artigueloutan	0
+5454	Ousse	0
+5455	Idron RN	0
+5456	Pau Université	0
+5457	Larrazet Centre	0
+5458	St-Sardos Centre	0
+5459	Mas-Grenier	0
+5460	Verdun-sur-Garonne	0
+5461	Grenade Mairie	0
+5462	Seilh Centre	0
+5463	Beauzelle	0
+5464	Pavie	0
+5465	Auterive (Gers)	0
+5466	Boucagnères – La Boubée	0
+5467	Orbessan	0
+5468	Sansan	0
+5469	Ornezan	0
+5470	Seissan Halle	0
+5471	Labarthe	0
+5472	Masseube Place Dasté	0
+5473	Panassac	0
+5474	Chelan	0
+5475	Castelnau-Magnoac	0
+5476	Cizos – Claret	0
+5477	Monléon-Magnoac	0
+5478	Gaussan	0
+5479	Monlong Église	0
+5480	Tajan – Couterou	0
+5481	Réjaumont	0
+5482	Uglas – Lias	0
+5483	Aiguefonde	0
+5485	Mazamet la Richarde	0
+5486	St-Amans – Moulin-Lautier	0
+5487	Salies-du-Salat Pont des Sceautres	0
+5488	Montsaunes Église	0
+5489	St-Martory Centre	0
+5491	St-Élix	0
+5492	Noé	0
+5493	Muret Niel	0
+5494	Muret Mermoz	0
+5495	Roques	0
+5496	Riols – Condades	0
+5499	Vergoignan	0
+5500	Luppe-Violles	0
+5501	Lanne-Soubiran	0
+5502	Nogaro Hôpital	0
+5503	Ste-Christie-d’Armagnac	0
+5504	Manciet Centre	0
+5505	Espas	0
+5506	Demu	0
+5507	Lannepax	0
+5508	Vic-Fézensac Mairie	0
+5509	St-Jean-Poutge	0
+5510	Biran	0
+5511	Ordan-Larroque	0
+5512	Pardailhan – Rodomouls	0
+5514	Babeau-Bouldoux	0
+5515	St-Chinian Esplanade	0
+5516	Cebazan	0
+5517	Creissan	0
+5518	Puisserguier	0
+5519	Capestang Village	0
+5520	Poilhes	0
+5521	Montady	0
+5523	Sauvian Centre	0
+5524	Sérignan Centre	0
+5526	Aucamville	0
+5527	Fenouillet	0
+5528	St-Alban RN 20	0
+5529	Lespinasse	0
+5530	St-Rustice Village	0
+5531	Pompignan	0
+5532	Canals Église	0
+5533	Campsas Centre	0
+5534	Baraqueville le Lac	0
+5535	Baraque-de-Cussan	0
+5536	Baraque-de-Combrouze	0
+5537	Pachins	0
+5538	Martiel Mairie	0
+5539	Limogne	0
+5540	Concots	0
+5541	Arcambal Mairie	0
+5542	Cahors Préfecture	0
+5543	Pins-Justaret RN20	0
+5544	Miremont	0
+5545	Saverdun Centre	0
+5546	Salvayre	0
+5547	La Tour-du-Crieu	0
+5548	Les Pujols	0
+5549	Tourtrol	0
+5550	Coutens	0
+5552	Besset	0
+5553	Aigues-Vives (Ariège)	0
+5554	Toulouse la Pointe	0
+5555	St-Jean-du-Falga	0
+5556	St-Jean-de-Verges Hôpital	0
+5557	St-Jean-de-Verges Loubencat	0
+5558	St-Paul-de-Jarrat Centre	0
+5559	Luzenac Centre	0
+5560	Ax-les-Thermes Centre	0
+5561	St-Jean-de-Verges Centre	0
+5562	Loubens – Sarguet	0
+5563	Cazaux – Couderc	0
+5564	Montegut-Plantaurel	0
+5565	Pailhes Mairie	0
+5566	Artigat Monument aux Morts	0
+5567	Le Fossat Esplanade	0
+5568	Ste-Suzanne	0
+5569	St-Ybars	0
+5570	St-Affrique-les-Montagnes	0
+5571	Lezat Halle	0
+5572	Montaut – Couech	0
+5573	Beaumont-sur-Lèze – Vignolles	0
+5575	Moulin-Augé	0
+5578	Pinsaguel Mairie	0
+5579	Portet-sur-Garonne	0
+5580	Verdalle Centre	0
+5581	Dourgne-en-Calcat	0
+5582	Revel République	0
+5583	Auch Mairie	0
+5584	Baraquette	0
+5585	Auch le Garros	0
+5586	Auch Groupe Scolaire	0
+5587	Bordes – Larrimaret	0
+5588	Tournay Village Retraite	0
+5589	Tournay N117 D28	0
+5590	Lannemezan Hôtel Pyrénées	0
+5591	Lannemezan Demi-Lune	0
+5592	St-Laurent-de-Neste – Médevielle	0
+5593	Vers – Le Cuzoul	0
+5594	St-Géry Pont	0
+5596	La Toulzanie	0
+5597	Seuzac	0
+5599	Urt	1
+5601	Rouen Rive Droite	1
+5603	Rouen	1
+5605	Ussel	0
+5608	Uzer	0
+5609	Ailleville	0
+5610	Valence Ville	1
+5611	Valence	1
+5614	Valence TGV	0
+5616	Barbonvielle	0
+5618	Vouecourt	0
+5619	Le Verdon Centre	0
+5620	Vendeuvre Centre	0
+5622	St-Vaast-Dieppedalle	0
+5623	Val-de-Reuil	0
+5626	Veynes – Dévoluy	0
+5627	Velluire Centre	0
+5635	Vignory Centre	0
+5636	Chauvigny	0
+5637	Vendenheim	0
+5638	Vichy	0
+5639	Viéville	0
+5640	Vif	0
+5641	Villefranche-sur-Mer	0
+5642	Villefranche-Vernet-les-Bains	0
+5643	Valréas Rond-Point	0
+5644	Vix Centre	0
+5645	Nyons Cave Cooperative	0
+5647	Grignan Salle des Fêtes	0
+5648	Viviers la Poste	0
+5649	Bourg-St-Andéol Hôtel de Ville	0
+5650	Cruas Centre	0
+5660	Vitrey-sur-Mance	0
+5663	Vannes	0
+5664	St-Pantaléon-les-Vignes	0
+5665	Vogue Centre	0
+5666	Volvic	0
+5668	Vallon-Pont-d’Arc	0
+5669	Veyras	0
+5670	Vaivre	0
+5674	Vierzon	1
+5677	Vesseaux	0
+5678	Vittel	0
+5679	Venterol	0
+5682	Lavilledieu (Ardèche)	0
+5683	Ervy-le-Châtel	1
+5685	Vézelay	0
+5686	Valaurie le Colombier	0
+5687	Davezieux	0
+5688	Malataverne	0
+5689	Taulignan	0
+5690	Jessains	0
+5692	Mirecourt Lycée Agricole	0
+5694	Longuyon Pont Entre Deux Eaux	0
+5695	Longuyon la Machine	0
+5696	Longuyon Collège	0
+5700	Cons-la-Grandville Lotissement	0
+5701	Cons-la-Grandville Monument	0
+5705	Creutzwald Gare Routière	1
+5707	Sarrebourg Place Mathey	0
+5708	Sarrebourg Zone Industrielle	0
+5709	Sarrebourg Verreries	0
+5710	Sarrebourg Usine Mephisto	0
+5711	Wingen-sur-Moder	0
+5713	Vauchonvilliers	0
+5720	Dives – Cabourg	1
+5741	Arsonval	0
+5742	Abbeville	0
+5743	Arcachon	0
+5744	Agde	0
+5745	Aix-les-Bains – Le Revard	0
+5746	Amboise	0
+5747	Alençon	0
+5748	Alès	0
+5749	Antibes	0
+5750	Albertville	0
+5751	Barèges	0
+5752	Briançon	0
+5753	Bar-le-Duc	0
+5754	Béthune	0
+5755	Bourg-en-Bresse	1
+5756	Beaulieu-sur-Mer	0
+5757	Blois – Chambord	0
+5758	Boulogne-sur-Mer	1
+5759	Banyuls-sur-Mer	0
+5760	Beaune	0
+5761	Bernay	0
+5762	Bayonne	0
+5763	Bandol	0
+5764	Le Creusot TGV	0
+5765	Chalon-sur-Saône	0
+5766	Cerbère	0
+5767	Chamonix Mont Blanc	0
+5769	Compiègne	0
+5770	La Ciotat	0
+5771	Collioure	0
+5772	Chantilly – Gouvieux	0
+5773	Châtellerault	0
+5774	Château-Thierry	0
+5775	Charleville-Mézières	0
+5777	Douai	0
+5778	Évian-les-Bains	1
+5779	Épernay	0
+5780	Foix	0
+5781	St-Gervais-les-Bains – Le Fayet	0
+5782	Guéret	0
+5783	St-Gilles-Croix-de-Vie	0
+5784	Hyères	0
+5786	Ste-Feyre	0
+5788	St-Jean-de-Luz – Ciboure	0
+5790	Landerneau	0
+5791	Lens	0
+5792	Luchon	0
+5793	Lons-le-Saunier	0
+5794	Laon	0
+5795	Libourne	0
+5796	Ax-les-Thermes	0
+5797	Lisieux	0
+5798	Maubeuge	0
+5799	Montbéliard	1
+5800	Mont-de-Marsan	0
+5801	Monaco – Monte-Carlo	0
+5802	Marmande	0
+5803	Moulins-sur-Allier	0
+5804	Montauban Ville Bourbon	1
+5805	Mazamet	1
+5806	Narbonne	0
+5807	Le Blanc	0
+5808	Orange	0
+5809	Aulnoye-Aymeries	0
+5810	Pontorson – Mont-St-Michel	0
+5812	Port-Vendres	0
+5813	Armentières	0
+5814	Redon	0
+5815	La Roche-sur-Yon	0
+5816	Les Arcs – Draguignan	0
+5817	Rambouillet	0
+5818	St-Malo	0
+5819	Sens	0
+5820	St-Omer	0
+5821	St-Pierre-des-Corps	0
+5822	Villeneuve-sur-Lot Lycée	0
+5823	St-Quentin	0
+5824	St-Raphaël – Valescure	0
+5825	Sarlat	0
+5826	Sallanches – Combloux – Megève	0
+5827	Aytré Plage	0
+5828	Sélestat	0
+5829	Soissons	0
+5830	Saintes	0
+5833	Seclin	0
+5834	Sète	0
+5835	Maranville la Poste	0
+5836	Tarbes	0
+5837	St-Claude	0
+5838	Saint-Dié-des-Vosges	0
+5839	Thionville	0
+5841	Tulle Préfecture	0
+5842	Villeneuve-sur-Lot Hôtel de Ville	0
+5843	Thonon-les-Bains	0
+5844	Tulle	1
+5845	Auray	0
+5847	Villefranche-sur-Saône	0
+5848	Vienne	0
+5850	Verdun	0
+5851	Vesoul	0
+5852	St-Michel – Valloire	0
+5853	Valenciennes	0
+5854	Vitré	0
+5857	Cany-Barville	0
+5859	Ydes	0
+5863	Bannay	0
+5864	Bayel	0
+5865	Bricon la Poste	0
+5866	Chambray-les-Tours	0
+5867	Yvetot	0
+5870	Cahors	1
+5871	Clairvaux	0
+5872	Neufchâteau Hôpital	0
+5874	La Bresse Place Champtel	0
+5875	Remiremont Cora	0
+5876	Lexy Providence Usine	0
+5878	Basel SBB	1
+5884	Berthelming Mairie	0
+5892	London St Pancras International	1
+5893	Bruxelles-Midi	1
+5894	Amsterdam-Centraal	1
+5929	Antwerpen-Centraal	1
+5973	Brugge / Bruges	1
+5985	Gent-Sint-Pieters	1
+5995	Liège-Guillemins	1
+6165	Martigny	1
+6245	Zürich HB	1
+6247	Lausanne	1
+6248	Grenchen Nord	1
+6300	Bern Hbf	1
+6349	Neuchâtel	1
+6424	Antequera Ciudad	1
+6433	Valladolid Campo Grande	1
+6505	Puente Genil Estación	1
+6570	Málaga-María Zambrano	1
+6581	Santander Estación	1
+6599	Betanzos-Cidade	1
+6602	Alacant-Terminal	1
+6615	Bilbao Abando	1
+6625	Barcelona Sants	1
+6659	A Coruña-San Cristovo	1
+6667	Madrid Atocha	1
+6669	Medina del Campo Estación	1
+6677	Tarragona Estació	1
+6679	Redondela de Galicia	1
+6681	San Fernando de Cádiz	1
+6690	Valencia Estaciò Nord	1
+6700	Aachen Hbf	1
+6726	Aschaffenburg Hbf	1
+6810	Berchtesgaden Hbf	1
+6850	Augsburg Hbf	1
+6910	Freudenstadt Hbf	1
+6921	Hannover Hbf	1
+6962	Hildesheim Hbf	1
+6989	Ingolstadt Hbf	1
+7044	Landshut (Bay) Hbf	1
+7064	Lörrach Hbf	1
+7085	Metzingen (Württ)	1
+7109	Mönchengladbach Hbf	1
+7138	Neunkirchen (Saar) Hbf	1
+7139	Neuss Hbf	1
+7170	Oberhausen Hbf	1
+7189	Osnabrück Hbf	1
+7190	Paderborn Hbf	1
+7198	Pforzheim Hbf	1
+7213	Reutlingen Hbf	1
+7221	Remscheid Hbf	1
+7233	Regensburg Hbf	1
+7285	Schweinfurt Hbf	1
+7297	Solingen Hbf	1
+7327	Sinsheim (Elsenz) Hbf	1
+7343	Tübingen Hbf	1
+7397	Wilhelmshaven Hbf	1
+7413	Worms Hbf	1
+7472	Bochum Hbf	1
+7473	Bonn Hbf	1
+7474	Hamburg Hbf	1
+7475	Düsseldorf Hbf	1
+7479	Mannheim Hbf	1
+7480	München Hbf	1
+7482	Neustadt (Weinstr) Hbf	1
+7484	Wuppertal Hbf	1
+7490	Balingen (Württ)	1
+7501	Zwickau (Sachs) Hbf	1
+7519	Dresden Hbf	1
+7536	Bielefeld Hbf	1
+7539	Bremerhaven Hbf	1
+7548	Bremen Hbf	1
+7554	Bayreuth Hbf	1
+7561	Köln Hbf	1
+7572	Darmstadt Hbf	1
+7573	Dortmund Hbf	1
+7576	Duisburg Hbf	1
+7586	Emden Hbf	1
+7588	Erfurt Hbf	1
+7591	Essen Hbf	1
+7592	Fürth (Bay) Hbf	1
+7594	Friedrichshafen Stadt	1
+7597	Freiburg (Breisgau) Hbf	1
+7604	Frankfurt (Main) Hbf	1
+7611	Gelsenkirchen Hbf	1
+7629	Hanau Hbf	1
+7630	Berlin Hbf	1
+7631	Heilbronn Hbf	1
+7633	Heidelberg Hbf	1
+7645	Hof Hbf	1
+7656	Kempten (Allgäu) Hbf	1
+7661	Krefeld Hbf	1
+7663	Kiel Hbf	1
+7666	Karlsruhe Hbf	1
+7671	Kassel Hbf	1
+7676	Lübeck Hbf	1
+7678	Leipzig Hbf	1
+7679	Lindau-Insel Hbf	1
+7681	München Flughafen Terminal	1
+7687	Münster (Westf) Hbf	1
+7691	Nürnberg Hbf	1
+7700	Ulm Hbf	1
+7701	Würzburg Hbf	1
+7708	Saarbrücken Hbf	1
+7710	Stuttgart Hbf	1
+7718	Wiesbaden Hbf	1
+7724	Potsdam Hbf	1
+7729	Hagen Hbf	1
+7731	Gera Hbf	1
+7736	Halle (Saale) Hbf	1
+7740	Magdeburg Hbf	1
+7742	Koblenz Hbf	1
+7743	Ludwigshafen (Rh) Hbf	1
+7745	Mülheim (Ruhr) Hbf	1
+7749	Rostock Hbf	1
+7753	Schwerin Hbf	1
+7754	Dessau Hbf	1
+7755	Stralsund Hbf	1
+7756	Chemnitz Hbf	1
+7759	Southampton Central	1
+7760	Liverpool Central	1
+7786	Wakefield Westgate	1
+7788	Falkirk High	1
+7793	Portsmouth Harbour	1
+7809	Newbury Station	1
+7841	Bedford Station	1
+7880	Great Malvern	1
+7897	Yeovil Junction	1
+7899	Newhaven Town	1
+7900	Dorchester South	1
+7902	East Croydon	1
+7917	Ealing Broadway	1
+7932	Warrington Central	1
+7938	New Mills Central	1
+7965	Worcester Foregate Street	1
+7989	Colchester Station	1
+8037	Dumbarton Central	1
+8061	Prestwick Town	1
+8080	Paisley Gilmour Street	1
+8103	Tyndrum Lower	1
+8105	Canterbury West	1
+8123	Burnley Central	1
+8143	Folkestone Central	1
+8155	Ashford International	1
+8158	Tilbury Town	1
+8162	Maidstone East	1
+8170	Birmingham New Street	1
+8171	Bradford Interchange	1
+8173	Blackpool North	1
+8226	Exeter Central	1
+8236	Glasgow Central	1
+8237	Guildford Station	1
+8240	Grimsby Town	1
+8250	Heathrow Terminals 1-2-3 Rail	1
+8276	Manchester Piccadilly	1
+8292	Enfield Town	1
+8293	Epsom Station	1
+8333	Welwyn Garden City	1
+8334	Wembley Central	1
+8339	Wimbledon Station	1
+8342	Woolwich Arsenal	1
+8344	Farnborough Main	1
+8347	Lymington Town	1
+8349	Sudbury Hill Harrow	1
+8355	Newark Northgate	1
+8365	Reading Station	1
+8434	Firenze Santa Maria Novella	1
+8453	Genova Piazza Principe	1
+8490	Milano Centrale	1
+8497	Napoli Centrale	1
+8539	Reggio di Calabria Centrale	1
+8544	Roma Termini	1
+8553	Rimini	1
+8567	Torino Porta Nuova	1
+8574	Venezia Santa Lucia	1
+8581	Verona Porta Nuova	1
+8604	Luxembourg	1
+8606	Rodange	1
+8664	Den Haag Centraal	1
+8670	Rotterdam Centraal	1
+8673	Utrecht Centraal	1
+8737	Aéroport de Beauvais-Tillé	0
+8738	Breteuil RN	0
+8745	St-Dizier St-Amand	0
+8750	Lexy Rue du Square	0
+8759	Bitche Rue de la Paix	0
+8765	Distroff Église	0
+8772	Enchenberg – Mairie	0
+8775	Faréberswiller Moulin	0
+8802	Philippsbourg – Liesbach	0
+8811	Écouché Centre	0
+8816	Angers Université	0
+8821	Cormery Place du Croissant	0
+8822	Reignac Café Brulé	0
+8828	Felletin École Métiers	0
+8829	Lancey	0
+8832	Tulle Cité Administrative	0
+8834	Ussel Ville	0
+8835	Agen Lycée Palissy	0
+8842	Dax Hôpital	0
+8850	Decazeville Place Wilson	0
+8851	Decazeville Cité Combettes	0
+8852	Decazeville Cité la Vitarelle	0
+8861	Albas Rivière Basse	0
+8865	Cahors Regourd	0
+8867	Douelle Cessac	0
+8868	Douelle les Bories	0
+8870	Gramat Ville	0
+8873	Luzech Institut Boissor	0
+8874	Luzech Place de la Mairie	0
+8875	Montbrun Mas-de-Doucet	0
+8876	Prayssac Hospice	0
+8878	Puy-l’Évêque Place Rampeau	0
+8879	Puy-l’Évêque Place Platane	0
+8885	Labruguière Abri Bus	0
+8886	Lavaur Centre	0
+8893	Fleurance Gendarmerie	0
+8895	Miélan Ville	0
+8904	Revel LEP	0
+8914	Mauriac Lycée Cortat	0
+8920	Le Puy-en-Velay l’Hermitage	0
+8922	Paulhaguet Monument	0
+8924	Brassac-les-Mines – Ste-Florine Lycée Rabelais	0
+8926	Issoire Lycée Deville	0
+8927	Issoire Lycée Murat	0
+8928	Le Breuil-sur-Couze Lycée	0
+8929	Le Breuil-sur-Couze Salle des Fêtes	0
+8931	Pont-de-Dore le Chambon	0
+8936	Puy-Guillaume Ville	0
+8937	Puy-Guillaume la Roche	0
+8943	St-Yorre Croix des Vernes	0
+8944	St-Yorre Nouvel Hôtel	0
+8948	Nevers les Perrières	0
+8954	Roanne Arsenal	0
+8956	Villeneuve-de-Berg Pommiers	0
+8959	Chamonix Aiguille du Midi	0
+8960	Le Valdahon Camp Militaire	0
+8997	Carhaix République	0
+9009	Poey	0
+9034	Albigny – Neuville	0
+9035	Chanas	0
+9037	Orly	1
+9102	Vitrolles Aéroport Marseille-Provence TER	0
+9108	Aiglun	0
+9110	Ste-Maxime	1
+9153	Nanterre	1
+9187	Aéroport Paris Orly	0
+9265	Honfleur	1
+9268	Oloron-Ste-Marie Impôts	0
+9270	Oloron-Ste-Marie Station	0
+9273	Perros-Guirec	1
+9274	La Grande-Motte	1
+9296	Chénérailles	0
+9299	Gap	0
+9325	Gazeran	0
+9327	Val-d’Isère	1
+9348	Vatimont – Mairie	0
+9369	Biscarrosse	1
+9445	Monte-Carlo Country Club	0
+9446	La Défense	0
+9490	Lérouville	0
+9513	Sartrouville	0
+9578	St-Cirq-Lapopie	0
+9623	Lacanau	1
+9649	Valence Gare Routière	0
+9722	Montélimar Gare Routière	0
+9753	Colombes	0
+9791	Nemours-St-Pierre	0
+9866	Grenoble Gare Routière	0
+9878	Bagnoles-de-l’Orne Église	0
+9908	Dammartin – Juilly – St-Mard	0
+9910	Le Plessis-Belleville	0
+9912	Nort-sur-Erdre	0
+9917	Le Teil	0
+9928	Les Masseries	0
+9931	St-Mammès	0
+9969	Arpajon	0
+9972	St-Georges-d’Aurac Bourg	0
+9995	Deauville	1
+10000	Pont de Rungis – Aéroport d’Orly	0
+10057	St-Sébastien-sur-Loire Pas Enchantés	0
+10071	Bois-le-Roi	0
+10073	St-Hilaire-de-Chaléons	0
+10219	Hendaye-Plage – Les Deux Jumeaux	0
+10248	Cabourg	1
+10326	La Seyne – Six-Fours	0
+10332	Lançon	0
+10333	Les Ulis	0
+10341	Ouistreham	1
+10398	Ogeu-les-Bains	0
+10411	Jacques-Monod-la-Demi-Lieue	0
+10419	Irigny-Yvours	0
+10424	Juvisy	0
+10450	Toulouse Roseraie	0
+10456	Bologna Centrale	1
+10467	Frontenaud Mairie	0
+10468	St-Amour Abri PTT	0
+10469	Nanc-lès-St-Amour	0
+10470	Saisy	0
+10471	Châtillon-sur-Seine Avenue Joffre	0
+10472	Châtillon-sur-Seine Ville	0
+10473	Santenay-le-Haut	0
+10474	Nolay Place Carnot	0
+10475	Épinac la Garenne	0
+10476	Épinac Hauts des Champs	0
+10477	Épinac Quartier Dinay	0
+10478	Autun Lycée technique	0
+10479	Les Huichards	0
+10481	Figueres – Vilafant	1
+10496	Belfort – Montbéliard TGV	0
+10497	La Voulte Cité	0
+10498	Besançon-Franche-Comté TGV	0
+10500	Louviers Porte de l’eau	0
+10504	Vieille-Brioude	0
+10505	Toulouse Argoulets	0
+10507	Beauvais-sur-Tescou	0
+10508	Neuvy-sur-Loire	0
+10509	Myennes	0
+10511	Ribeauvillé Gare Routière	0
+10512	St-Nauphary	0
+10513	Aubenas Gare Routière	0
+10519	Barbâtre	0
+10520	La Guérinière	0
+10528	Uzel Aire de covoiturage (Berlouze)	1
+10529	Uzel Centre	0
+10550	Le Bosquet	0
+10553	La Frayère	0
+10580	Peyruis Péage	0
+10602	Aulnat Aéroport	0
+10603	Auch ZA de Lamothe	0
+10630	Poix-Terron	0
+10668	Carhaix-Plouguer	1
+10685	Hœnheim-Tram	0
+10703	Daubech	0
+10720	Lanobre	0
+10734	Rochefort-Montagne	0
+10746	Thann Centre	0
+10747	Tauves	0
+10767	Mérignac-Arlac	0
+10778	Limburg Süd	1
+10807	Bottrop Hbf	1
+10809	Braunschweig Hbf	1
+10818	Soltau (Han)	1
+10826	Trier Hbf	1
+10838	Herzberg (Harz)	1
+10846	Landau (Pfalz) Hbf	1
+10849	Mainz Hbf	1
+10880	Villingen-Schwenningen Eisstadion	1
+11071	Bad St. Peter Süd	1
+12504	Laupheim Stadt	1
+13051	Osterode am Harz Mitte	1
+13326	Salzgitter-Watenstedt	1
+13424	Selb Stadt	1
+13994	Kaltenkirchen (Holst)	1
+14430	Rudolstadt (Thür)	1
+14607	Ostseebad Binz	1
+14983	Jena Paradies	1
+15533	Seebad Ahlbeck	1
+15534	Seebad Heringsdorf	1
+16789	Ste-Florine Lycée Claude Favard	0
+16790	Bantzenheim	0
+16793	Bienville	0
+16794	La-Croix-St-Bonnet	0
+16797	Baud	0
+16805	Bar-sur-Aube Hôtel de Ville	0
+16807	Abrest – Les Dollots	0
+16811	Bourges Aéroport	0
+16812	Balazuc RD	0
+16813	Chomérac	0
+16815	Cormenon les Charmilles	0
+16832	Viviez la Boudie	0
+16839	Durdat-Larequille	0
+16840	Agen Université	0
+16846	Sainte-Eugénie-de-Villeneuve	0
+16857	Cambes Village	0
+16859	Ceint-d’Eau Village	0
+16861	L’Hôpital Village	0
+16862	Le Bourg	0
+16863	Livernon Gendarmerie	0
+16864	Rudelle Mairie	0
+16865	Thémines	0
+16867	Fix	0
+16868	Espère	0
+16869	Lignareix	0
+16870	Petit-Laval	0
+16871	Blazac	0
+16879	Civray le Grand Entrevin	0
+16892	Anos PN	0
+16893	Bagiry	0
+16894	Bertren Abri	0
+16895	Bertren Nord	0
+16897	Bertren Sud	0
+16898	Cazaux-Layrisse	0
+16899	Chaum Pont	0
+16900	Cierp Place Viviès	0
+16901	Gaud	0
+16902	Esténos	0
+16903	Gouaux-de-Luchon	0
+16904	Loures-Barousse	0
+16905	Saléchan Embranchement	0
+16909	Pratviel la Ferme	0
+16910	Siradan	0
+16911	La Pomarède	0
+16912	Peyrens	0
+16913	Pont-Crouzet	0
+16925	Saint-Amancet	0
+16926	Viviers-lès-Montagnes la Pierre Plantée	0
+16942	La Chomette	0
+16953	Boé la Couronne	0
+16969	Godenvillers	0
+16976	Lablachère	0
+16986	Le Franceix	0
+16988	Saint-Lager-Bressac	0
+16995	Laon Station Service	0
+17008	Lanthénas	0
+17010	Saint-Martin d’Hères	0
+17011	Marquixanes	0
+17012	Mariol	0
+17024	Grandrieux Place de la Mairie	0
+17028	Morre	0
+17029	Chivres-en-Laonnois Marais-de-Chivres	0
+17030	Arenc–Euroméditerranée	0
+17080	Halte de Fontanil–Lycée de Drap	0
+17092	Néris-les-Bains	0
+17095	Ste-Florine Place François Mitterrand	0
+17117	Dorat la Chauprillade	0
+17126	Amiens Cité Universitaire	0
+17128	Beauvais Lycée Félix Faure	0
+17129	Beauvais Franc Marché	0
+17144	Romorantin Plaisance	0
+17167	La Garde de Dieu	0
+17173	Rompon Les-Fonts-du-Pouzin	0
+17178	Arrest Usine Mélius	0
+17186	Rozoy-sur-Serre Salle des Fêtes	0
+17187	Saint-Angel	0
+17191	Saint-Eble	0
+17201	St-Didier-sous-Aubenas	0
+17204	Le Subdray Lycée Agricole	0
+17216	Liesse Notre Dame Centre	0
+17221	Saint-Martin du Touch	0
+17234	Maleville – Barbet	0
+17236	Le Bruel Bel-Air	0
+17241	Lacassagne	0
+17242	Escondeaux	0
+17245	La Bastide-de-Bousignac	0
+17246	Faycelles	0
+17247	La Tour-de-Faure	0
+17248	Savanac	0
+17251	Floirac Cours	0
+17252	La Roque-Bouillac	0
+17253	Cuzac Enlet	0
+17266	Le Treuil	0
+17278	Gourdan-Polignan Lycée	0
+17285	Bouillac	0
+17286	Canabols Embranchement	0
+17287	Cornuejouls Abri	0
+17288	Gaillac d’Aveyron RN D	0
+17289	La Roquette Hôtel la Rocade	0
+17290	Lapanouse Place du Monument	0
+17291	Lugan RN D	0
+17292	Mézerac Abri	0
+17293	Montrozier Embranchement	0
+17294	Sévérac-l’Église Embranchement	0
+17295	Saint-Amans-de-Varès RN 88	0
+17296	Le Rouziet Parc Aventure	0
+17297	Luscan Pont	0
+17298	Moustajon	0
+17301	Tarascon Espace Mitterand	0
+17302	Gimont Halles	0
+17303	Léguevin Centre	0
+17304	Pujaudran Centre	0
+17323	Saint-Paul-Cap-de-Joux Centre	0
+17324	Albine Croisement N112/D88	0
+17359	Hameau de Vincy	0
+17412	Hargarten-aux-Mines	0
+17416	Mertzwiller Monument aux Morts	0
+17438	Sains-Morainvillers	0
+17439	Montigny D938 Général Leclerc (Oise)	0
+17440	Maignelay Pharmacie	0
+17441	Royaucourt Église	0
+17442	Abbémont	0
+17443	Ayencourt	0
+17444	Montdidier LEP	0
+17448	Roye Centre	0
+17449	Roye Agri Santerre	0
+17452	Montdidier Place Faidherbe	0
+17456	Boucly	0
+17457	Reichshoffen Usines	0
+17484	Bolzano/Bozen	1
+17575	Veenendaal Centrum	1
+18076	Charleroi-Ouest	1
+18169	Liestal	1
+18170	Sissach	1
+18172	Tavannes	1
+18173	Laufen	1
+18176	Tramelan	1
+18177	Saignelegier	1
+18178	Oensingen	1
+18179	Balsthal	1
+18180	Frick	1
+18181	Stein-Säckingen	1
+18182	Laufenburg	1
+18192	Rolle	1
+18193	Renens VD	1
+18194	Vevey	1
+18200	Chateau-d’Oex	1
+18201	Rougemont	1
+18202	Saanen	1
+18203	Gstaad	1
+18204	Aigle	1
+18205	Bex	1
+18206	St-Maurice	1
+18208	Sion	1
+18209	Sierre/Siders	1
+18211	Leuk	1
+18214	Fürgangen-Bellwald	1
+18215	Mörel	1
+18218	Zermatt	1
+18223	Sursee	1
+18225	Menziken	1
+18226	Cham	1
+18227	Wohlen AG	1
+18228	Birmensdorf ZH	1
+18229	Affoltern am Albis	1
+18230	Birr	1
+18238	Meilen	1
+18239	Männedorf	1
+18240	Uznach	1
+18242	Thalwil	1
+18243	Richterswil	1
+18244	Lachen	1
+18245	Ziegelbrücke	1
+18246	Glarus	1
+18247	Schwanden GL	1
+18248	Linthal	1
+18249	Pfäffikon ZH	1
+18252	Glattfelden	1
+18253	Eglisau	1
+18254	Hüntwangen-Wil	1
+18255	Rafz	1
+18257	Jestetten	1
+18258	Neuhausen	1
+18259	Turgi	1
+18260	Baden	1
+18261	Killwangen-Spreitenbach	1
+18273	Romont	1
+18274	Bulle	1
+18275	St-Imier	1
+18276	Le Locle	1
+18278	Kerzers	1
+18279	Ins	1
+18281	Küssnacht am Rigi	1
+18282	Brunnen	1
+18284	Flüelen	1
+18285	Altdorf	1
+18286	Erstfeld	1
+18287	Realp	1
+18291	Bellinzona	1
+18295	Locarno	1
+18301	Embrach-Rorbas	1
+18302	Andelfingen	1
+18303	Weinfelden	1
+18304	Steckborn	1
+18305	Stein am Rhein	1
+18308	Flawil	1
+18309	Sulgen	1
+18310	Appenzell	1
+18311	Ebnat-Kappel	1
+18313	Rheineck	1
+18314	Au SG	1
+18315	Heerbrugg	1
+18316	Teufen	1
+18319	Schwarzenburg	1
+18321	Schönried	1
+18322	Saanenmöser	1
+18323	Lenk im Simmental	1
+18328	Goppenstein	1
+18329	Kandersteg	1
+18330	Frutigen	1
+18333	Herzogenbuchsee	1
+18335	Huttwil	1
+18336	Konolfingen	1
+18338	Brienz	1
+18339	Meiringen	1
+18340	Brünig-Hasliberg	1
+18341	Giswil	1
+18342	Sachseln	1
+18343	Alpnachstad	1
+18348	Stansstad	1
+18357	Landquart	1
+18358	Bad Ragaz	1
+18359	Grüsch	1
+18360	Küblis	1
+18361	Davos Dorf	1
+18363	Ilanz	1
+18366	Thusis	1
+18367	Tiefencastel	1
+18368	Filisur	1
+18369	Bergün/Bravuogn	1
+18370	Samedan	1
+18371	Celerina	1
+18372	Pontresina	1
+18373	Zuoz	1
+18374	Zernez	1
+18375	Scuol-Tarasp	1
+18377	Buchs SG	1
+18378	Flums	1
+18379	Unterterzen	1
+18483	Mendrisio	1
+18556	Dornach-Arlesheim	1
+18557	Morges	1
+18558	Leysin-Feydey	1
+18559	Fiesch	1
+18560	Schönenwerd SO	1
+18561	Rotkreuz	1
+18563	Göschenen	1
+18564	Andermatt	1
+18565	Kreuzlingen	1
+18567	Belp	1
+18570	Mürren BLM	1
+18571	Grindelwald	1
+18572	Disentis/Muster	1
+18573	Sargans	1
+18574	Visp	1
+18575	Lauterbrunnen	1
+18576	Interlaken Ost	1
+18820	Tirano	1
+18821	Como San Giovanni	1
+18965	Leiden Lammenschans	1
+19145	Ancona	1
+19200	Catania Centrale	1
+19309	Ciampino	1
+19401	Bari Centrale	1
+19421	Benevento	1
+19426	Catanzaro (Germaneto)	1
+19457	Livorno Centrale	1
+19549	Oliveri-Tindari	1
+19583	Pescara Centrale	1
+19593	Palermo Centrale	1
+19663	Montecatini Centro	1
+19814	Lamezia Terme Centrale	1
+19850	Prato Centrale	1
+19876	Modugno città	1
+19880	Messina Centrale	1
+20039	Igea Marina	1
+20113	Pisa Centrale	1
+20182	Brolo-Ficarra	1
+20197	Cervia-Milano Marittima	1
+20530	Malpensa Aeroporto T1	1
+20580	Reggio Emilia	1
+20610	Treviso Centrale	1
+20612	Trieste Centrale	1
+20702	Agrigento Centrale	1
+20898	La Spezia Centrale	1
+21060	Cattolica-San Giovanni-Gabicce	1
+21370	Orbetello-Monte Argentario	1
+21652	Agropoli-Castellabate	1
+21680	Potenza Centrale	1
+22056	Todi Ponte Rio	1
+22097	Borgo Valsugana Est	1
+22268	Malles Venosta Mals	1
+22337	Nardò Città	1
+22583	École-Valentin	0
+22598	Montpellier	1
+22600	Nîmes	1
+22604	Alteckendorf Eckendorf	0
+22605	Alteckendorf Mairie	0
+22606	Minversheim Rue Principale	0
+22632	Taizé Communauté	0
+22633	Taizé Mairie	0
+22635	Châteaubriant Tram-Train	0
+22636	Issé	0
+22637	Abbaretz	0
+22638	Sucé-sur-Erdre	0
+22639	La Chapelle Aulnay	0
+22640	La Chapelle Centre	0
+22641	La Chapelle Erdre Active	0
+22642	Babinière	0
+22643	Haluchère Batignolles	0
+22655	Sainte-Ménéhould Médiathèque	0
+22676	Zaragoza Delicias	1
+22981	Carpentras	0
+22982	Entraigues-sur-la-Sorgue	0
+22983	Monteux	0
+23018	Auch Hôpital	0
+23020	La Barasse	0
+23132	L’Alpe d’Huez	0
+23133	Les Deux Alpes	0
+23134	Nice Pont Michel	0
+23185	Bastogne-Sud	1
+23237	Montgenèvre Gare Routière	0
+23238	La Grave Gare Routière	0
+23239	Serre-Chevalier le Monetier l’Église	0
+23241	Audun-le-Tiche	0
+23599	Paris Porte Maillot	0
+23613	Aime	1
+23614	Aix-en-Provence	1
+23615	Moûtiers	1
+23619	La Cluse Ville	0
+23620	Aubin Place Monteils	0
+23623	Verfeil en Tartays	0
+23635	Annecy Gare Routière	0
+23704	Aranguren Apeadero	1
+23906	Cuenca Fernando Zobel	1
+24014	Guadalajara Estación	1
+24122	Lorca-San Diego	1
+24348	Sabadell Centre	1
+24411	Segovia Guiomar	1
+24419	Sevilla Santa Justa	1
+24511	Vigo Guixar	1
+24583	Parc Astérix	0
+24585	Le Barcarès	1
+24586	Étretat	0
+24650	Ardrossan Town	1
+24780	Bicester Village	1
+24826	Bootle New Strand	1
+24963	Catford Station	1
+25151	Dorking Station	1
+25170	Dudley Port	1
+25201	East Malling	1
+25214	Edenbridge Station	1
+25246	Ewell West	1
+25257	Falmouth Town	1
+25307	Gainsborough Central	1
+25408	Hampstead Heath	1
+25432	Harwich Town	1
+25443	Hawarden Station	1
+25478	Hertford North	1
+25580	Kentish Town Station	1
+25582	Kenton Station	1
+25664	Lelant Station	1
+25669	Leyton Midland Road	1
+25672	Lichfield Trent Valley	1
+25683	Livingston North	1
+25745	Lympstone Village	1
+25748	Maesteg Station	1
+25759	Mansfield Station	1
+25773	Matlock Station	1
+25858	New Cross Station	1
+25887	North Dulwich	1
+25901	Norwood Junction	1
+25922	Oulton Broad North	1
+25944	Peckham Rye	1
+25948	Pembroke Station	1
+25954	Penge East	1
+25970	Pevensey Bay	1
+25982	Pollokshaws East	1
+25984	Pollokshields East	1
+25990	Pontefract Monkhill	1
+26050	Redcar Central	1
+26053	Reddish South	1
+26092	Rugeley Town	1
+26097	Ryde Esplanade	1
+26103	Salford Central	1
+26188	Smethwick Galton Bridge Low Level	1
+26206	South Ruislip	1
+26215	Southend Central	1
+26231	St Budeaux Victoria Road	1
+26234	St Helens Central	1
+26240	St Leonards Warrior Square	1
+26272	Stourbridge Town	1
+26279	Streatham Station	1
+26310	Sydenham Station	1
+26335	Thorne North	1
+26367	Trefforest Station	1
+26403	Wallasey Village	1
+26410	Walthamstow Central	1
+26412	Walton (Merseyside)	1
+26417	Wandsworth Town	1
+26429	Watford High Street	1
+26494	Whyteleafe Station	1
+26499	Wigan Wallgate	1
+26511	Windsor & Eton Central	1
+26512	Winnersh Station	1
+26547	Wrexham Central	1
+26819	Auxerre	1
+26820	Combloux	1
+26821	Les Contamines-Montjoie	1
+26822	Megève	1
+26823	Praz-sur-Arly	1
+26826	Bricon BV	0
+26827	Berck	1
+26828	Chambéry	1
+26830	Le Touquet-Paris-Plage	1
+26832	Saint-Jean-de-Luz	1
+26833	Saint-Gervais-les-Bains	1
+26864	Chamrousse	1
+26865	Les Allues	1
+26867	Montauban	1
+26868	Risoul	1
+26869	Saint-Martin-de-Belleville	1
+28934	Lurbe – St-Christau	0
+28935	Aigrefeuille–Le Thou	0
+28936	La Jarrie	0
+28939	Bourg-en-Bresse Gare Routière	0
+28941	Privas Cours du Palais	0
+28953	Imperia	1
+28966	Vienne Gare Routière	0
+28967	Feyzin Arrêt TCL	0
+28968	Bridoré Saint-Martin	0
+28976	Roanne Gare Routière	0
+28977	Mimizan	1
+29036	Esens Bahnhofstraße	1
+29056	Vulcania	0
+29262	Puy de Dôme (Panoramique des Dômes)	0
+29263	Château de Chaumont-sur-Loire	0
+29276	Zoo de Beauval	0
+29277	Château de Chambord	0
+29351	Avoriaz	1
+29352	La Perrière	1
+29353	Le Praz	1
+29354	Morzine	1
+29355	Villard-de-Lans	1
+29432	Basel EuroAirport	0
+29438	Noyelles-Godault	1
+29439	Puget-sur-Argens	1
+29442	Tignes	1
+32286	Bozel	1
+32288	Brides-les-Bains	1
+32291	Champagny-en-Vanoise	1
+32292	Champigny-sur-Marne	1
+32297	Coupvray	1
+32300	Freyming-Merlebach	1
+32302	Le Cannet	1
+32307	Mâcot-la-Plagne	1
+32308	Marck	1
+32310	Planay	1
+32314	Saint-Bon-Tarentaise	1
+33317	Montpellier Sud de France	0
+33321	Courchevel Saint Bon	1
+33329	Les Gets	1
+34050	Capbreton	1
+34296	Aéroport de Nice	0
+34615	Gare Routière De Bercy	0
+34616	Pont de Neuilly	0
+34617	Gare routière internationale Gallieni	0
+34618	Pont de Levallois	0
+34619	Porte de Charenton	0
+34724	Méribel	1
+34725	Val Thorens	1
+34974	Mottola Bivio	1
+35091	Colleville-sur-Mer	0
+35092	Arromanches-les-Bains	0
+35093	Port-en-Bessin	0
+35110	Bordeaux Airport	0
+35113	Bessines	1
+35117	Sallanches	1
+35128	Crolles	1
+35135	Les Avanchers-Valmorel	1
+35136	Carcassonne Airport	0
+35156	Nangy	1
+35180	Montpellier Airport	0
+35199	Bourg-les-Valence	1
+35207	Cergy-Pontoise	1
+35222	Toulouse Airport	0
+35240	Les Ménuires	1
+35257	Les Avenières	1
+35259	La Plagne	1
+35270	Biarritz Airport	0
+35291	Portes-les-Valence	1
+35292	Paris Vatry Airport	0
+35293	Villeurbanne	1
+35396	Villefontaine	1
+35409	Barcelona El Prat T1	1
+35438	Anglet	1
+35673	Cavalaire-sur-Mer	1
+35680	Le Lavandou	1
+35693	Grimaud	1
+35769	Sainte-Marie-aux-Mines (Services Techniques)	0
+35770	Sainte-Marie-aux-Mines (Musées)	0
+35771	Sainte-Marie-aux-Mines (Place de Gaulle)	0
+35772	Sainte-Marie-aux-Mines (Thêatre)	0
+35773	Sainte-Marie-aux-Mines (Super U)	0
+35891	Saint-Michel-de-Maurienne	1
+35892	Castets	1
+35893	Oz	1
+35894	Nantes Airport	0
+35895	Château-Gontier	1
+35896	Segré-en-Anjou Bleu	1
+35909	Étaples	1
+35910	Saint-Jean-de-Maurienne	1
+35911	Perpignan Airport	0
+36016	Trélazé	0
+36017	Danjoutin	0
+36019	Morvillars	0
+36020	Grandvillars	0
+36021	Joncherey	0
+36022	Delle	0
+37558	Saint Jean de Sixt	1
+37559	Thônes	1
+37624	Alixan	1
+37714	La Clusaz	1
+37715	Cruseilles	1
+37716	Le Grand Bornand	1
+37717	Douvaine	1
+37783	Sciez	1
+37807	Gimont	1
+37833	Florange	1
+37836	Amneville	1
+37849	Rivedoux Plage	1
+37850	La Flotte	1
+38080	Andoins	1
+38082	Morsbach	1
+38083	Reignier-Esery	1
+38084	Rosbruck	1
+38086	Sigean	1
+38087	Talange	1
+38088	Villy-le-Pelloux	1
+38106	Ciboure	1
+38108	Nîmes Pont du Gard	0
+38545	Desertines	1
+38558	Le Pontet	1
+38568	Mougins	1
+38569	Biron	1
+38616	Marsannay la Côte	1
+38690	Loudéac	1
+39284	Brig Bahnhof	1
+39286	Baar Bahnhof	1
+39287	Aarau Bahnhof	1
+39288	Schaffhausen Bahnhof	1
+39290	Bassersdorf Bahnhof	1
+39292	Horgen Bahnhof	1
+39293	Düdingen Bahnhof	1
+39294	Schwyz Bahnhof	1
+39295	Altstätten SG Bahnhof	1
+39296	Thun Bahnhof	1
+39297	Luzern Bahnhof	1
+39298	Wilderswil Bahnhof	1
+39301	Olten Bahnhof	1
+39304	Bad Zurzach Bahnhof	1
+39307	Zofingen Bahnhof	1
+39308	Wolhusen Bahnhof	1
+39310	Sarnen Bahnhof	1
+39311	Alpnach Dorf Bahnhof	1
+39312	Dielsdorf Bahnhof	1
+39313	Frauenfeld Bahnhof	1
+39314	Thayngen Bahnhof	1
+39315	Uster Bahnhof	1
+39316	Fehraltorf Bahnhof	1
+39317	Einsiedeln Bahnhof	1
+39318	Pfäffikon SZ Bahnhof	1
+39319	Schmerikon Bahnhof	1
+39320	Uzwil Bahnhof	1
+39321	Gossau SG Bahnhof	1
+39322	Wattwil Bahnhof	1
+39323	Urnäsch Bahnhof	1
+39324	Walzenhausen Bahnhof	1
+39325	Degersheim Bahnhof	1
+39326	Arbon Bahnhof	1
+39327	St. Moritz Bahnhof	1
+39328	Davos Platz Bahnhof	1
+39329	Effretikon Bahnhof	1
+39330	Illnau Bahnhof	1
+39333	Uerikon Bahnhof	1
+39336	Bubikon Bahnhof	1
+39337	Rüti ZH Bahnhof	1
+39338	Hinwil Bahnhof	1
+39340	Pfungen Bahnhof	1
+39341	Otelfingen Bahnhof	1
+39343	Spiez Bahnhof	1
+39344	Lyss Bahnhof	1
+39345	Bern Bahnhof	1
+39346	Langenthal Bahnhof	1
+39348	Zweisimmen Bahnhof	1
+39349	Muttenz Bahnhof	1
+39351	Herisau Bahnhof	1
+39352	Walenstadt Bahnhof	1
+39353	Lenzburg Bahnhof	1
+39359	Dietikon Bahnhof	1
+39360	Amriswil Bahnhof	1
+39361	Romanshorn Bahnhof	1
+39362	Kloten Bahnhof	1
+39364	Wallisellen Bahnhof	1
+39365	Erlenbach ZH Bahnhof	1
+39369	Wettingen Bahnhof	1
+39371	Glattbrugg Bahnhof	1
+39372	Niederhasli Bahnhof	1
+39373	Schlieren Bahnhof	1
+39379	Leukerbad Bahnhof	1
+39381	Arosa Bahnhof	1
+39384	Andernos-les-Bains centre	0
+39385	Arès centre	0
+39387	Loix Château d’eau	0
+39388	Marennes	0
+39389	Bourcefranc	0
+66147	Boulazac Isle Manoire	0
+67654	Biriatou	1
+67802	Sausheim	1
+67929	Engelberg Bahnhof	1
+67939	Wil SG Bahnhof	1
+68046	Bagnols-sur-Cèze	0
+68047	Pont-Saint-Esprit	0
+68180	Toulon Sainte-Musse	0
+68188	Le Bouscat Sainte-Germaine	0
+74459	Martorell Central	1
+74669	Moliets-et-Maa	1
+74670	Minihy-Treguier	1
+74671	Vieux-Boucau-les-Bains	1
+74672	Lucca Via Gaetano Luporini	0
+74688	Adamswiller – Lotissement la Forêt	0
+74689	Damblain – Église	0
+74690	Mattaincourt – La Poste	0
+74691	Suippes – Garage	0
+74692	Suippes – Camp	0
+74693	Malmerspach – Rond-point	0
+74694	Lemberg – Grand-rue	0
+74695	Lemberg – Mairie	0
+74696	Dossenheim-sur-Zinsel – Mairie	1
+74697	Dossenheim-sur-Zinsel – Lotissement	0
+74698	Dossenheim-sur-Zinsel – Pressoir	0
+74699	Neuwiller-lès-Saverne – Pharmacie	0
+74700	Neuwiller-lès-Saverne – Rue de Bouxwiller	1
+74701	Kaltenhouse – Rue de Bischwiller	0
+74702	Philippsbourg – Falkenstein	0
+74703	Griesbach-le-Bastberg – Église	0
+74704	Ste-croix-aux-mines – Stimbach	0
+74705	Ste-croix-aux-mines – Centre	0
+74706	Alteckendorf – Altdorf	0
+74707	Nyons - Office de Tourisme	0
+74708	La Couronne Charente	0
+74738	Talence-Médoquine	0
+74792	Abriès-Ristolas – Cayre de l’Ours	0
+74793	Aiguilles – l’Hôpital	0
+74794	Ancelle – Pré Joubert Télésiège	0
+74795	Arvieux – la Ville	0
+74796	Ceillac – Place de la Mairie	0
+74797	Château-Ville-Vieille – Gare Routière	0
+74799	Serre Chevalier – Prelong	0
+74800	La Joue du Loup – Station	0
+74801	Super Devoluy – les Issards	0
+74802	Les Orres – Station 1650	0
+74803	Molines-en-Queyras – Station	0
+74804	Puy-Saint-Vincent – Clot Peouilloux 1600	0
+74805	Puy-Saint-Vincent – Saint-Roch 1400	0
+74807	Saint-Léger-les-Mélèzes – le Village	0
+74808	Saint-Véran – Beauregard	0
+74809	Saint-Chaffrey – Mairie	0
+74810	Vallouise Pelvoux – Station	0
+74811	Vars – Office de Tourisme	0
+74812	Vars – Sainte Marie Monte Pente	0
+74815	Arvieux – la Mueratière	0
+74816	Ceillac – Pied du Mélézet	0
+74817	Vars les Claux – le Fournet	0
+74818	Saint-Jean-Saint-Nicolas – Pont du Fossé le Diamant	0
+74819	Orcières 1850 – Gare Routière	0
+74918	Arâches-la-Frasse	1
+74919	Blagnac	1
+74920	Bulgnéville	1
+74921	Beauvoir	1
+74922	Coquelles	1
+74923	Douains	1
+74924	Ergué-Gabéric	1
+74925	Saint-Privat-la-Montagne	1
+74926	Arnas	1
+74927	Olivet	1
+74928	Pluneret	1
+74929	Pessat-Villeneuve	1
+74930	Semécourt	1
+74931	Boulogne-Billancourt	1
+74932	Montvalezan	1
+75129	Courseulles-sur-Mer	0
+76082	Grenoble Oxford	0
+76083	Lyon Quai Jules Courmont	0
+76084	Lyon Gerland – Avenue Tony Garnier	0
+76085	Metz Gare Routière	0
+76086	Le Mans Université	0
+76087	Clermont-Ferrand Gare Routière	0
+76088	Clermont-Ferrand Avenue des Landais	0
+76089	Nantes Gare Routière – Boulevard de Berlin	0
+76090	Rennes Gare Routière	0

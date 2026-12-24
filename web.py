@@ -1,0 +1,259 @@
+"""Ce qu'elle sait faire sur Internet, d'un bout à l'autre : ouvrir le vrai site de quelqu'un, montrer des images, visiter plusieurs boutiques et comparer.
+L'IA choisit quoi faire. Ici, le programme le fait en entier, sans s'arrêter sur la page de Google."""
+import difflib
+import re
+import time
+from urllib.parse import quote, urlparse
+
+from coeur import _PRIX, colle_milliers, norm, phonetique, prix_lisible, score
+
+IMAGES = "https://www.google.com/search?udm=2&q="
+_PETITS = set("le la les l un une des du de d en a au aux et ou pour avec sans pas trop chez sur dans moins plus cher chers chere cheres prix petit petite bon marche".split())
+_AUTOUR = set("prix actuel actuels solde promo promotion ttc ht a partir de des du le la l eur euros unite piece nouveau notre vente seulement d ancien habituel initial".split())
+_BOUTON = re.compile(r"(sauvegarder|enregistrer|ajouter|ajoute|comparer|acheter|decouvrir|filtrer|trier|supprimer|resultats?|on adore|on aime|alimentee?|equipee?|compatible|fonctions?|type|capacite|contenance|voir)\b")
+_PAS_UN_PRIX = re.compile(r"\b(livraison|livre|economise[zr]?|remise|cagnotte|cumule[zr]?|par mois|mensualite|mois|port|rembourse\w*|offerte?s?|reduction|bon d achat|eco ?part\w*|des \d+|a partir de \d+ d achat|au lieu de|avant|ancien prix|prix conseille|barre)\b")
+
+
+def hote(url):
+    return (urlparse(url).hostname or "").removeprefix("www.").removeprefix("fr.")
+
+
+def pres(a, b):
+    """De 0 à 1 : ces deux noms sonnent-ils pareil ?"""
+    a, b = norm(a).replace(" ", ""), norm(b).replace(" ", "")
+    if not a or not b:
+        return 0
+    return max(difflib.SequenceMatcher(None, a, b).ratio(), difflib.SequenceMatcher(None, phonetique(a), phonetique(b)).ratio())
+
+
+def choisis(resultats, nom, adresse=lambda e: ""):
+    """Le résultat qui porte ce nom, même mal entendu : par l'adresse du site, puis par le début de son titre. Sinon le premier, que le moteur de recherche juge le meilleur."""
+    mots = [m for m in norm(nom).split() if m not in _PETITS]
+
+    def points(e):
+        h = hote(adresse(e)).rsplit(".", 1)[0]
+        if len(mots) > 1 and len(mots[0]) > 3 and pres(h, mots[0]) >= 0.88:  # « Wikipédia sur la dyslexie » : le site nommé, pas une page qui en parle
+            return 1.1 + score(e["nom"], nom)
+        debut = " ".join(norm(e["nom"]).split()[:max(1, len(norm(nom).split()))])
+        return max(1.05 * pres(h, nom), pres(debut, nom), 0.9 * score(e["nom"], nom))
+    l = resultats[:8]
+    if not l:
+        return None
+    mieux = max(l, key=points)
+    return mieux if points(mieux) >= 0.72 else l[0]
+
+
+def _resultats(mac, mots):
+    l, fin = [], time.time() + 3
+    while not l and time.time() < fin:
+        l = mac.resultats(mots)
+        if not l:
+            time.sleep(0.25)
+    return l
+
+
+def _entre(mac, e):
+    url = mac.adresse_de(e)
+    if url:
+        mac.site(url)
+    else:
+        mac.cliquer(e)
+        mac.stabilise()
+
+
+def va_sur(mac, nom):
+    """Le site lui-même, pas la page de résultats. Renvoie son titre, ou "" si rien n'a été trouvé."""
+    mac.recherche(nom)
+    e = choisis(_resultats(mac, nom), nom, mac.adresse_de)
+    if e is None:
+        return ""
+    _entre(mac, e)
+    return mac.regarder()["titre"] or e["nom"]
+
+
+def images(mac, quoi):
+    return mac.site(IMAGES + quote(quoi))
+
+
+def _cles(produit):
+    return [m[:-1] if len(m) > 4 and m[-1] in "sx" else m for m in norm(produit).split() if m not in _PETITS and len(m) > 1]
+
+
+def articles(lignes, produit, titre=""):
+    """[(prix, nom, « prix affiché », tous les mots demandés y sont)] : les produits vendus sur cette page. Un prix sans le nom du produit juste à côté ne compte pas."""
+    cles, r = _cles(produit), {}
+    if not cles:
+        return []
+    lignes = [prix_lisible(l) for l in lignes]
+    for i, l in enumerate(lignes):
+        m = _PRIX.search(l) if len(l) < 160 else None
+        if not m or _PAS_UN_PRIX.search(norm(l)):
+            continue
+        autour = set(norm(_PRIX.sub(" ", l)).split()) - _AUTOUR
+        if autour and cles[0] not in norm(l):  # « 10€ remboursés » n'est pas le prix du produit
+            continue
+        proches = [l[:m.start()].strip(" -–:·|")]
+        for x in reversed(lignes[max(0, i - 16):i]):  # au-dessus, sans dépasser le produit d'avant
+            autre = _PRIX.search(x)
+            if autre and autre[1] != m[1] and not _PAS_UN_PRIX.search(norm(x)):
+                break
+            proches.append(x)
+        nom = next((x for x in proches if 4 < len(x) < 140 and cles[0] in norm(x) and not _BOUTON.match(norm(x))), None)
+        v = float(colle_milliers(m[1]).replace(",", "."))
+        if nom and v > 0.5 and (nom not in r or v < r[nom][0]):
+            r[nom] = (v, nom, m[0].strip(), all(k in norm(nom) for k in cles))
+    accessoire = re.compile(rf"\b(pour|pr|avec|de|d|sous|support|bac|tapis|housse|filtre|piece)s? (\w+ )?{re.escape(cles[0])}")
+    vrais = [x for x in r.values() if not accessoire.search(norm(x[1]))]  # « support pour égouttoir » n'est pas un égouttoir
+    if len(r) < 2 and cles[0] in norm(titre):  # le rayon lui-même : « Samsung Jet 60 » chez les aspirateurs, sans que le mot soit répété
+        for i, l in enumerate(lignes):
+            m = _PRIX.search(l) if len(l) < 160 else None
+            if not m or _PAS_UN_PRIX.search(norm(l)) or set(norm(_PRIX.sub(" ", l)).split()) - _AUTOUR:
+                continue
+            nom = next((x for x in reversed(lignes[max(0, i - 4):i]) if 5 < len(x) < 90 and len(norm(x).split()) > 1 and re.search(r"[a-z]{3}", norm(x)) and not _PRIX.search(x) and not _BOUTON.match(norm(x)) and not _PAS_UN_PRIX.search(norm(x))), None)
+            if nom and nom not in r:
+                r[nom] = (float(colle_milliers(m[1]).replace(",", ".")), nom, m[0].strip(), len(cles) == 1)
+        vrais = [x for x in r.values() if not accessoire.search(norm(x[1]))]
+    return sorted(vrais or r.values(), key=lambda x: x[0])
+
+
+def _prix_affiches(mac, produit, delai=3):
+    """Les prix d'une boutique arrivent souvent après le reste de la page : on attend qu'ils soient là, puis que leur nombre ne bouge plus."""
+    avant, fin = [], time.time() + delai
+    titre = mac.regarder()["titre"]
+    while True:
+        lignes = mac.lire()
+        a = articles(lignes, produit, titre)
+        if not a and time.time() > fin - delai / 2 and not any("€" in x for x in lignes):
+            return []
+        if a and len(a) == len(avant) or time.time() > fin:
+            return a or avant
+        avant = a
+        time.sleep(0.35)
+
+
+def compare(mac, produit, chez=(), suivi=lambda t: None, visites=4):
+    """Visite les boutiques une par une et relève les prix. Renvoie ([(prix, nom, « prix affiché », boutique, adresse)] du moins cher au plus cher, boutiques vues)."""
+    trouves, vues, essais = [], [], 0
+    demandes = [f"{produit} {x}" for x in chez] if chez else [f"{produit} prix"]
+    pages = []
+    for q, magasin in zip(demandes, chez or [""]):
+        mac.recherche(q)
+        l = [(mac.adresse_de(e), e["nom"]) for e in _resultats(mac, produit)]
+        l = [(u, t) for u, t in l if u]
+        if magasin:
+            l = sorted(l, key=lambda x: -pres(hote(x[0]).rsplit(".", 1)[0], magasin))[:2]  # la première page n'est pas toujours une liste de produits
+        pages += l
+    fait = set()
+    for url, _ in pages:
+        h = hote(url)
+        if h in fait or len(vues) >= max(visites, len(chez)) or essais >= 7:
+            continue
+        if not chez:
+            fait.add(h)
+        essais += 1
+        suivi(f"Je regarde sur {h}")
+        mac.site(url)
+        a = _prix_affiches(mac, produit)
+        if a:
+            vues.append(h)
+            fait.add(h)
+            trouves += [(v, nom, p, h, url, tout) for v, nom, p, tout in a[:12]]
+    if any(x[5] for x in trouves):  # « en inox » : seulement ceux qui le sont
+        trouves = [x for x in trouves if x[5]]
+    return sorted((x[:5] for x in trouves), key=lambda x: x[0]), vues
+
+
+def rapport(trouves, vues, maxi=12):
+    """Ce que l'IA reçoit : les prix relevés, déjà triés."""
+    if not trouves:
+        return ""
+    un = {}
+    for x in trouves:
+        un.setdefault(x[3], x)
+    return ("Boutiques visitées : " + ", ".join(vues) + ".\nPrix relevés, du moins cher au plus cher :\n" + "\n".join(f"- {n[:90]} : {p} chez {h}" for _, n, p, h, _ in trouves[:maxi])
+            + "\nLe moins cher de chaque boutique : " + " ; ".join(f"{h} {x[2]} ({x[1][:50]})" for h, x in un.items()))
+
+
+def conclusion(trouves, vues, chez=()):
+    v, nom, p, h, _ = trouves[0]
+    autre = next((x for x in trouves if x[3] != h), None)
+    return (f"Le moins cher que j'ai trouvé : {nom.rstrip('.')}, {p} chez {h}." + (f" Ensuite {autre[1].rstrip('.')}, {autre[2]} chez {autre[3]}." if autre else "")
+            + f" J'ai regardé {len(vues)} boutique{'s' if len(vues) > 1 else ''} : {', '.join(vues)}."
+            + "".join(f" Je n'ai pas pu lire de prix chez {x}." for x in chez if not any(pres(h.rsplit('.', 1)[0], x) >= 0.6 for h in vues)))
+
+
+_VIDES = set("""trouve trouver cherche chercher site page pour leur leurs quel quelle quels quelles combien comment dans avec entre chez sur moi dis donne montre affiche compare comparer est ce que qui les des une
+numero va vas aller ouvre puis ensuite faut fait faire elle son ses mon mes""".split())
+_SANS_INTERET = re.compile(r"\b(mentions? legales?|cookies?|confidentialite|cgv|cgu|conditions|connexion|connecter|inscription|panier|facebook|instagram|linkedin|youtube|twitter|newsletter|accessibilite|accueil|aller au|passer au|langue|english)\b")
+
+
+def _racines(mots):
+    """« déclarer un arrêt » -> {decla, arret} : assez pour reconnaître « déclaration d'arrêt »."""
+    return {m[:5] for m in norm(mots).split() if (len(m) > 3 or any(c.isdigit() for c in m) and len(m) > 1) and m not in _VIDES}
+
+
+def explore(mac, mots, suivi=lambda t: None, place=2800, plafond=45):
+    """Fouille le site affiché : ouvre d'abord les rubriques dont le nom ressemble à ce qu'on cherche, et relève les lignes qui en parlent. Renvoie du texte, ou "".
+    Pas de nombre de pages fixé : elle continue tant que les pages apprennent quelque chose et que ce qu'elle a relevé tient dans `place` (ce que l'IA lira), et s'arrête dès qu'une page dit tout ou que trois de suite n'ont rien donné."""
+    depart = mac.regarder()
+    site = hote(depart.get("url") or "")
+    cles = _racines(mots) - _racines(site.replace(".", " "))
+    if not site or not cles:
+        return ""
+    bonus = {"conta", "coord", "horai", "acces"} if re.search(r"\b(telephone|adresse|horaires?|mail|joindre|contacter|ouvert\w*|ferme)\b", norm(mots)) else set()
+    vues, file, notes, au_hasard = {(depart.get("url") or "").split("#")[0].rstrip("/")}, {}, [], 0
+
+    def range_(vue):
+        for t, u in mac.liens():
+            u = u.split("#")[0]
+            if u and hote(u) == site and u.rstrip("/") not in vues and u not in file and not _SANS_INTERET.search(norm(t)) and not re.search(r"\.(pdf|docx?|xlsx?|zip|jpe?g|png|ics)($|\?)|[?&=]https?(:|%3a)", u, re.I):
+                plan = 1.5 if re.fullmatch(r"plan (du|de ce) site|sitemap", norm(t)) else 0  # il liste toutes les rubriques, même celles que le menu cache
+                file[u] = (plan or len(cles & (_racines(t) | _racines(re.sub(r"\W+|_", " ", urlparse(u).path)))) + bool(bonus & _racines(t)), -len(file), t)
+
+    def releve(titre, url):
+        lignes, pris = [l for l in mac.lire() if len(l) < 600], []
+        points = [len(cles & _racines(l)) for l in lignes]
+        tete = len(cles & _racines(titre))
+        for i in sorted((i for i, p in enumerate(points) if p), key=lambda i: (-points[i], i))[:5]:
+            pris += [j for j in (i, i + 1) if j < len(lignes) and j not in pris]
+        if tete:  # la page porte sur le sujet : son début compte, même sans répéter les mots
+            debut = max((j for j, l in enumerate(lignes) if norm(l)[:25] and norm(l)[:25] == norm(titre)[:25]), default=0)  # après les menus
+            pris += [j for j in range(debut, min(debut + 10, len(lignes))) if j not in pris]
+        if pris:
+            texte = " | ".join(lignes[j][:220] for j in sorted(pris))
+            neuf = {l[:80] for l in texte.split(" | ")} - deja
+            deja.update(neuf)
+            notes.append((2 * tete + max(points, default=0), url, f"Page « {titre[:70]} » : {texte[:700]}"))
+            return max(points, default=0) if neuf else 0
+        return 0
+    range_(depart)
+    racine = "https://" + (urlparse(depart["url"]).hostname or "") + "/"
+    if racine.rstrip("/") not in vues:
+        file[racine] = (0, 1, "accueil")  # toutes les rubriques partent de là
+    fin, deja, vide, bonnes = time.time() + plafond, set(), 0, 0
+    termes = " ".join(m for m in re.sub(r"[^\w'’-]+", " ", mots).split() if (len(norm(m)) > 3 or any(x.isdigit() for x in m)) and norm(m) not in _VIDES and norm(m) not in norm(site))
+    mac.recherche(f"site:{site} {termes}")  # le moteur connaît les pages profondes que le menu cache
+    for e in _resultats(mac, termes)[:6]:
+        u = mac.adresse_de(e).split("#")[0]
+        if u and hote(u) == site and u.rstrip("/") not in vues and not re.search(r"\.(pdf|docx?|xlsx?|zip)($|\?)", u, re.I) and sum(f[0] >= 9 for f in file.values()) < 2:
+            file[u] = (9 + len(cles & _racines(e["nom"])), -len(file), e["nom"])
+    while file and time.time() < fin and vide < 3 and bonnes < 2 and sum(len(n[2]) for n in notes) < 1.5 * place:
+        url = max(file, key=lambda u: file[u][:2])
+        note, _, nom = file.pop(url)
+        if not note:
+            au_hasard += 1
+            if au_hasard > 3:
+                break
+        suivi(f"Je regarde la rubrique {nom[:40]}")
+        vues.add(url.rstrip("/"))
+        mac.site(url)
+        vue = mac.regarder()
+        appris = releve(vue["titre"], url)
+        vide = 0 if appris else vide + 1
+        bonnes += appris >= len(cles)  # une même ligne parle de tout ce qu'elle cherche
+        range_(vue)
+    if not notes:
+        return ""
+    notes.sort(key=lambda x: -x[0])
+    mac.site(notes[0][1])  # la page la plus utile reste affichée
+    return "\n".join(n[2] for n in notes[:4])
