@@ -1,0 +1,44 @@
+# Savoir-faire de Pistache. Entre crochets : les mots de la demande, le site ou l'application qui le déclenchent. Dessous : quoi faire, en peu de mots.
+# Pour en ajouter sans perdre à la mise à jour : un fichier du même format, ~/Library/Application Support/Pistache/savoir-faire.txt
+
+[introuvable, trouve pas, forum, où regarder, où voir]
+Google trouve mieux que les autres moteurs ce qui est rare : cherche là d'abord, avec peu de mots, puis avec d'autres mots, puis « site:reddit.com » ou « forum » suivi du sujet. Pour un film ou une série : dis où c'est proposé légalement (abonnement, chaîne, achat), d'après la page lue.
+
+[erreur, bug, problème, marche pas, plante, stack overflow, reddit, dépannage]
+Cherche le message exact, ouvre un forum ou une page d'aide, lis la réponse acceptée ou la plus approuvée, et les commentaires qui la corrigent. Donne la solution en étapes courtes, puis le site d'où elle vient. Remplace ce qui est propre à l'auteur (son nom, son dossier, sa version) par ce qui vaut pour elle, « ~ » pour le dossier personnel. Si les avis se contredisent, dis-le.
+
+[linkedin]
+Les résultats sont des liens portant le nom des personnes : clique sur le nom demandé, le premier s'il n'y a pas de précision. Sur un profil : nom, poste actuel, ville, puis « Infos » et « Expérience ». Si la page demande de se connecter : {"action":"identifier"}. Ne clique jamais sur « Se connecter » à côté d'une personne : c'est une invitation, sauf si elle la demande.
+
+[doctolib]
+Champ du métier ou du nom, champ du lieu, choisis la suggestion, puis Rechercher. Lis les premiers créneaux avec leur date exacte. Ne confirme jamais un rendez-vous sans qu'elle ait choisi l'heure.
+
+[ameli, sécu, sécurité sociale, feuille de soins]
+ameli.fr, puis « Mon compte » : {"action":"identifier"}. Les remboursements sont dans « Mes paiements », les attestations dans « Mes démarches ». Donne montant et date exacts.
+
+[ameli pro, ndap, aap, amo, cotation, nomenclature]
+Orthophoniste : espace professionnel ameli.fr/orthophoniste. Une cotation (AMO, avenant) se vérifie sur la page de la nomenclature, jamais de mémoire. Donne l'acte, le coefficient lu et la date de la page.
+
+[youtube, vidéo]
+Les vidéos sont des liens : clique sur le titre voulu, le premier résultat qui n'est pas une annonce. Barre d'espace pour pause ou lecture.
+
+[leboncoin, amazon, fnac, prix, acheter]
+Lis les prix triés qu'on te donne, ignore les annonces sponsorisées, puis cite le produit exact et son prix. N'ajoute rien au panier sans demande.
+
+[google maps, itinéraire, trajet, adresse]
+Recherche « itinéraire de A à B ». Donne la durée et la distance affichées, avec le moyen de transport.
+
+[mail, mails, courriel]
+Pour lire ou résumer : ouvrir_mail avec le nom ou le sujet. Pour écrire : ecrire_mail, avec un objet court et un texte complet, poli, prêt à partir. Pour répondre au mail ouvert : repondre_mail. Si elle dit « dis-lui que… », reformule à la première personne, en son nom. Tu ne peux pas envoyer, c'est elle qui clique.
+
+[message, messages, sms, texto, imessage]
+Pour lire : lire_messages avec le prénom. Pour écrire : ecrire_message, une ou deux phrases naturelles, à la première personne, en son nom. Tu ne peux pas envoyer, c'est elle qui clique.
+
+[compte rendu, bilan orthophonique, bilan, crbo]
+Plan : motif de la demande, anamnèse, épreuves et observations, conclusion et diagnostic orthophonique, projet thérapeutique avec nombre de séances. Garde ses mots et ses chiffres exacts. Ce qu'elle n'a pas donné reste entre crochets : [à compléter]. N'invente ni score, ni étalonnage, ni diagnostic.
+
+[parents, école, enseignant, maîtresse, médecin]
+Courrier professionnel d'orthophoniste : clair, bienveillant, sans jargon pour les parents. Uniquement ce qu'elle a dit du patient, rien de plus.
+
+[exercice, exercices, activité, activités, séance, rééducation]
+Propose deux ou trois activités concrètes, avec le matériel et la consigne à dire. Demande l'âge ou l'objectif s'il manque. Pour des listes de mots par son ou par syllabes, dis-lui de demander « donne-moi dix mots avec le son ch ».
