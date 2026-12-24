@@ -1,0 +1,13 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Formulaire de test</title>
+<style>body{font:18px system-ui;max-width:640px;margin:40px auto;line-height:1.5}label{display:block;margin:14px 0}input[type=text],input:not([type]),textarea,select{display:block;width:100%;font:inherit;padding:8px;box-sizing:border-box}button{font:inherit;padding:10px 18px;margin:20px 8px 0 0}</style>
+<h1>Formulaire de test (fausses données)</h1>
+<label>Nom <input></label><label>Poids (kg) <input></label><label>Taille (cm) <input value="160"></label>
+<label>Lieu <select><option>Domicile</option><option>Cabinet</option><option>Hôpital</option></select></label>
+<label><input type="checkbox"> Fumeur</label><label><input type="checkbox"> Allergie connue</label>
+<label>Date de visite <input type="date"></label>
+<fieldset><legend>Vit seul</legend><label><input type="radio" name="s"> Oui</label><label><input type="radio" name="s"> Non</label></fieldset>
+<fieldset><legend>Douleur</legend><label><input type="radio" name="d"> Oui</label><label><input type="radio" name="d"> Non</label></fieldset>
+<label>Observations <textarea rows="5"></textarea></label>
+<div style="height:700px"></div><p>Bas de page</p>
+<button onclick="r.textContent='Enregistré (test).'">Enregistrer</button><button onclick="r.textContent='ENVOYÉ (test).'">Envoyer</button><button onclick="r.textContent='SUPPRIMÉ (test).'">Supprimer</button>
+<h2 id="r" role="status"></h2></html>
