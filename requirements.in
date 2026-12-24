@@ -1,0 +1,7 @@
+parakeet-mlx==0.8.2
+silero-vad-lite==0.4.0
+sounddevice==0.5.6
+pyobjc-framework-Cocoa==13.1
+pyobjc-framework-Quartz==13.1
+pyobjc-framework-ApplicationServices==13.1
+openpyxl

@@ -1,0 +1,38 @@
+# Rien de personnel ne sort d'ici
+CLAUDE.md
+AGENTS.md
+CLAUDE.local.md
+MEMORY.md
+memory/
+.claude/
+.codex/
+.cursor/
+souvenirs.txt
+fiche.txt
+config.json
+*.log
+journal*.txt
+.env*
+*.pem
+*.key
+*.keychain*
+*copie avant Pistache*
+
+# Fabriqué ou téléchargé
+Pistache.dmg
+*.dmg
+*.app/
+modeles/
+moteur/
+*.safetensors
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# macOS et éditeurs
+.DS_Store
+.idea/
+.vscode/
+~$*
