@@ -6,8 +6,8 @@
 # elle ne dépend d'aucun fichier du dépôt, donc un téléchargement altéré est toujours détecté.
 set -euo pipefail
 
-COMMIT="82a8980"
-SHA256_ATTENDU="f17a88ccb7db7b791bc8eda5fc22054305e9aa11ee82b9bb9a6208295667111e"
+COMMIT="a198e03"
+SHA256_ATTENDU="81360fedeff09a48e699cff8c5c17ae0b8b954ad497cf130ae706c7b70e5e7cd"
 
 main() {
   [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "arm64" ] || { echo "Pistache ne marche que sur un Mac Apple Silicon (M1 ou plus récent)."; exit 1; }
