@@ -447,7 +447,7 @@ class Interface:
 
     def _bandeau(self):
         self.bandeau = self._panneau(NSMakeRect(0, 0, 700, 64), NSColor.clearColor())
-        self.bandeau.contentView().addSubview_(self._verre(NSMakeRect(0, 0, 700, 64), 22, 0.08))
+        self.bandeau.contentView().addSubview_(self._verre(NSMakeRect(0, 0, 700, 64), 22, 0.0))
         self.croix = self._panneau(NSMakeRect(0, 0, 30, 30), NSColor.clearColor())  # à part : la carte laisse passer les clics, la croix les reçoit
         self.croix.setIgnoresMouseEvents_(False)
         b = NSButton.alloc().initWithFrame_(NSMakeRect(0, 0, 30, 30))
