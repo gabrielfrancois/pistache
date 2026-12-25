@@ -6,7 +6,7 @@ import threading
 
 import objc
 from AppKit import (NSAlert, NSApplication, NSBackingStoreBuffered, NSButton, NSColor, NSFont,
-                    NSBox, NSImage, NSImageSymbolConfiguration, NSImageView, NSMakeRect, NSMenu, NSMenuItem, NSPanel, NSScreen, NSScrollView, NSSecureTextField, NSStatusBar, NSTextField, NSTextView,
+                    NSImage, NSImageSymbolConfiguration, NSImageView, NSMakeRect, NSMenu, NSMenuItem, NSPanel, NSScreen, NSScrollView, NSSecureTextField, NSStatusBar, NSTextField, NSTextView,
                     NSVariableStatusItemLength, NSView, NSVisualEffectView, NSWindow, NSWorkspace)
 from Foundation import NSURL, NSBundle, NSFileManager, NSObject
 from PyObjCTools import AppHelper
@@ -28,6 +28,17 @@ DISCRETS = {"veille", "coupe", "pause", "demarrage"}  # pas de bandeau par-dessu
 
 TRAVAILLE = {"reflechit", "agit", "parle", "dictee", "question"}  # le bouton rond devient « arrêter »
 IDEES = ("Lis mon dernier mail", "Trouve mes derniers PDF", "Qu'est-ce que tu sais faire ?", "Faisons connaissance")
+
+
+def _transparence_reduite():
+    """« Réduire la transparence » (Accessibilité) : NSWorkspace.accessibilityDisplayShouldReduceTransparency, gardée par hasattr/try — API absente ou appel en échec = pas de réduction, jamais de crash."""
+    try:
+        ws = NSWorkspace.sharedWorkspace()
+        if ws is not None and hasattr(ws, "accessibilityDisplayShouldReduceTransparency"):
+            return bool(ws.accessibilityDisplayShouldReduceTransparency())
+    except Exception:
+        pass
+    return False
 
 
 class Pile(NSView):
@@ -258,17 +269,50 @@ class Interface:
         return i and i.imageWithSymbolConfiguration_(NSImageSymbolConfiguration.configurationWithPointSize_weight_(taille, 0.2))
 
     @staticmethod
-    def _verre(cadre, rayon, teinte=0.12):
-        """Le fond Liquid Glass de macOS, un peu teinté pour que le texte reste lisible sur n'importe quoi. Avant macOS 26, un flou classique."""
+    def _verre(cadre, rayon, teinte=0.12, couleur=None, clair=True, accent=False):
+        """Verre Liquid Glass de macOS, teinté juste assez pour le texte. `clair` : style Clear (1), qui laisse voir derrière ; Regular (0) ne servait qu'à matifier. `couleur` : base de la teinte (fond de fenêtre par défaut, accent pour l'utilisateur) ; `accent` ne sert qu'au repli < 26, sans teinte. « Réduire la transparence » : Regular + teinte ≥ 0,9. Couleurs sémantiques inchangées (clair/sombre)."""
+        if couleur is None:
+            couleur = NSColor.windowBackgroundColor()
+        reduite = _transparence_reduite()
+        if reduite:
+            teinte = max(teinte, 0.9)  # le flou s'efface, le fond reste quasi opaque
         try:
             v = objc.lookUpClass("NSGlassEffectView").alloc().initWithFrame_(cadre)
             v.setCornerRadius_(rayon)
-            v.setTintColor_(NSColor.windowBackgroundColor().colorWithAlphaComponent_(teinte))
+            v.setTintColor_(couleur.colorWithAlphaComponent_(teinte))
+            try:
+                v.setStyle_(1 if clair and not reduite else 0)  # 1 = Clear, 0 = Regular
+            except (AttributeError, objc.error):
+                pass
         except (objc.error, AttributeError):
+            # Avant macOS 26 : flou classique. NSVisualEffectView n'a pas de tintColor (constaté) : on laisse le matériau faire la transparence.
             v = NSVisualEffectView.alloc().initWithFrame_(cadre)
-            v.setMaterial_(6)
-            v.setBlendingMode_(0)  # laisse voir ce qui est derrière la fenêtre
+            v.setMaterial_(4 if accent else 12)  # 4 = Selection (accent), 12 = WindowBackground
+            v.setBlendingMode_(0)  # 0 = BehindWindow (1, c'est WithinWindow), le flou voit derrière la fenêtre
             v.setState_(1)
+            v.setCornerRadius_(rayon)
+            v.setWantsLayer_(True)
+            v.layer().setCornerRadius_(rayon)
+            v.layer().setMasksToBounds_(True)
+        v.setAutoresizingMask_(2 | 16)
+        return v
+
+    @staticmethod
+    def _fond_fenetre(cadre, rayon):
+        """Le fond plein écran, sans verre : un verre derrière des verres les mate en gris uniforme. Un flou BehindWindow laisse passer le bureau ; « réduire la transparence » retombe sur le fond de fenêtre opaque, sémantique dans les deux cas."""
+        reduite = _transparence_reduite()
+        if reduite:
+            v = NSView.alloc().initWithFrame_(cadre)
+            v.setWantsLayer_(True)
+            v.layer().setBackgroundColor_(NSColor.windowBackgroundColor().CGColor())
+            v.layer().setCornerRadius_(rayon)
+            v.layer().setMasksToBounds_(True)
+        else:
+            v = NSVisualEffectView.alloc().initWithFrame_(cadre)
+            v.setMaterial_(12)  # WindowBackground
+            v.setBlendingMode_(0)  # BehindWindow
+            v.setState_(1)
+            v.setCornerRadius_(rayon)
             v.setWantsLayer_(True)
             v.layer().setCornerRadius_(rayon)
             v.layer().setMasksToBounds_(True)
@@ -288,7 +332,7 @@ class Interface:
         f.setDelegate_(self.cible)
         f.setMinSize_((400, 360))
         v = f.contentView()
-        v.addSubview_(self._verre(NSMakeRect(0, 0, l, h + 40), 26))
+        v.addSubview_(self._fond_fenetre(NSMakeRect(0, 0, l, h + 40), 26))
         # masques : 2 largeur variable, 16 hauteur variable, 1 marge gauche variable, 8 marge basse variable, 32 marge haute variable
         self.point = NSImageView.alloc().initWithFrame_(NSMakeRect(18, h - 52, 28, 28))
         self.point.setAutoresizingMask_(8)
@@ -306,7 +350,7 @@ class Interface:
             b = self._bouton(NSMakeRect(0, 0, 200, 34), t, "idee:", 0)
             self.fil.addSubview_(b)
             self.idees.append(b)
-        pilule = self._verre(NSMakeRect(14, 64, l - 28, 44), 22, 0.25)  # le champ est une pastille de verre
+        pilule = self._verre(NSMakeRect(14, 64, l - 28, 44), 22, 0.18)  # pastille de verre Clear : le champ reste lisible sur le flou derrière
         pilule.setAutoresizingMask_(2 | 32)
         self.saisie = NSTextField.alloc().initWithFrame_(NSMakeRect(30, 75, l - 98, 22))
         self.saisie.setBordered_(False)
@@ -341,20 +385,25 @@ class Interface:
 
     # ------------------------------------------------------------ les bulles
     def _bulle(self, texte, reponse):
-        fond = NSBox.alloc().initWithFrame_(NSMakeRect(0, 0, 10, 10))
-        fond.setBoxType_(4)
-        fond.setBorderWidth_(0)
-        fond.setCornerRadius_(15)
-        fond.setFillColor_(NSColor.labelColor().colorWithAlphaComponent_(0.07) if reponse else NSColor.controlAccentColor().colorWithAlphaComponent_(0.24))
-        t = self._champ(NSMakeRect(0, 0, 10, 10), 15)
+        # Verre Clear teinté : Pistache neutre et presque transparente (0.08), utilisateur en accent perceptible (0.30) — la position à droite ne distingue plus à elle seule. Texte en labelColor 15 pt, dans le conteneur du verre (contentView si le verre en fournit un, sinon le verre lui-même).
+        fond = self._verre(NSMakeRect(0, 0, 10, 10), 15, 0.08 if reponse else 0.30, None if reponse else NSColor.controlAccentColor(), accent=not reponse)
+        fond.setAutoresizingMask_(0)  # range_bulles place la bulle à la main
+        t = self._champ(NSMakeRect(13, 9, 10, 10), 15)
         t.setUsesSingleLineMode_(False)
         t.cell().setWraps_(True)
         t.cell().setLineBreakMode_(0)
         t.setSelectable_(True)  # pour copier
         t.setStringValue_(texte)
         t.setAccessibilityLabel_("Pistache" if reponse else "Toi")
+        conteneur = fond
+        try:
+            cv = fond.contentView()
+            if cv is not None:
+                conteneur = cv
+        except (AttributeError, objc.error):
+            pass
+        conteneur.addSubview_(t)
         self.fil.addSubview_(fond)
-        self.fil.addSubview_(t)
         return [fond, t, reponse, 0, 0]  # haut et hauteur, une fois rangée
 
     def range_bulles(self, depuis=0, suit=True):
@@ -370,7 +419,7 @@ class Interface:
             x = 4 if reponse else l - larg - 34
             b[3], b[4] = y, haut + 18
             fond.setFrame_(NSMakeRect(x, y, larg + 26, haut + 18))
-            t.setFrame_(NSMakeRect(x + 13, y + 9, larg, haut))
+            t.setFrame_(NSMakeRect(13, 9, larg, haut))  # dans la bulle : 13 pt à gauche, 9 pt en bas, 9 pt en haut
             y += haut + 18 + (8 if reponse else 5)
         for i, b in enumerate(self.idees):
             b.setHidden_(not vide)
@@ -398,14 +447,7 @@ class Interface:
 
     def _bandeau(self):
         self.bandeau = self._panneau(NSMakeRect(0, 0, 700, 64), NSColor.clearColor())
-        self.bandeau.contentView().addSubview_(self._verre(NSMakeRect(0, 0, 700, 64), 22, 0.5))
-        voile = NSBox.alloc().initWithFrame_(NSMakeRect(0, 0, 700, 64))  # le verre seul est trop clair sur des photos
-        voile.setBoxType_(4)
-        voile.setBorderWidth_(0)
-        voile.setCornerRadius_(22)
-        voile.setFillColor_(NSColor.windowBackgroundColor().colorWithAlphaComponent_(0.4))
-        voile.setAutoresizingMask_(2 | 16)
-        self.bandeau.contentView().addSubview_(voile)
+        self.bandeau.contentView().addSubview_(self._verre(NSMakeRect(0, 0, 700, 64), 22, 0.08))
         self.croix = self._panneau(NSMakeRect(0, 0, 30, 30), NSColor.clearColor())  # à part : la carte laisse passer les clics, la croix les reçoit
         self.croix.setIgnoresMouseEvents_(False)
         b = NSButton.alloc().initWithFrame_(NSMakeRect(0, 0, 30, 30))

@@ -1,8 +1,13 @@
 #!/bin/bash
 # Installe ou met à jour Pistache en une commande :
 #   curl -fsSL https://raw.githubusercontent.com/gabrielfrancois/pistache/main/install.sh | bash
-# Il télécharge le dépôt dans un dossier temporaire, puis lance installer.sh, qui fait tout le reste.
+# Il télécharge une version précise du dépôt, vérifie son empreinte, puis lance installer.sh,
+# qui fait tout le reste. La version épinglée ci-dessous est mise à jour à chaque publication :
+# elle ne dépend d'aucun fichier du dépôt, donc un téléchargement altéré est toujours détecté.
 set -euo pipefail
+
+COMMIT="82a8980"
+SHA256_ATTENDU="f17a88ccb7db7b791bc8eda5fc22054305e9aa11ee82b9bb9a6208295667111e"
 
 main() {
   [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "arm64" ] || { echo "Pistache ne marche que sur un Mac Apple Silicon (M1 ou plus récent)."; exit 1; }
@@ -11,7 +16,11 @@ main() {
   DOSSIER="$(mktemp -d)"
   trap 'rm -rf "$DOSSIER"' EXIT
   echo "Pistache : téléchargement du programme"
-  curl -fsSL https://codeload.github.com/gabrielfrancois/pistache/tar.gz/refs/heads/main | tar -xz -C "$DOSSIER" --strip-components 1
+  ARCHIVE="$DOSSIER/pistache.tar.gz"
+  curl -fsSL "https://codeload.github.com/gabrielfrancois/pistache/tar.gz/$COMMIT" -o "$ARCHIVE" || { echo "Téléchargement du programme impossible. Réessaie plus tard."; exit 1; }
+  OBTENU="$(shasum -a 256 "$ARCHIVE" | cut -d' ' -f1)"
+  [ "$OBTENU" = "$SHA256_ATTENDU" ] || { echo "Vérification du programme échouée : l'empreinte ne correspond pas à la version épinglée. Installation arrêtée."; exit 1; }
+  tar -xzf "$ARCHIVE" -C "$DOSSIER" --strip-components 1
   bash "$DOSSIER/installer.sh" "$@" </dev/null
 }
 

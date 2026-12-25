@@ -395,6 +395,12 @@ class Courrier:
         champ = next((e for e in [self.attr(self.mac._racine()[1], "AXFocusedUIElement")] if self.attr(e, "AXSubrole") == "AXSearchField" or self.attr(e, "AXRole") == "AXTextField"), None)
         if champ is not None:
             AS.AXUIElementSetAttributeValue(champ, "AXValue", "")
+        # La cible est l'app Mail portée par l'instance Mac reçue au constructeur :
+        # sans elle, _frappe refuserait Échap ; avec une cible périmée, il ne partirait
+        # pas non plus (premier plan revérifié, puis poste au seul pid de Mail).
+        if not self.mac._cible_si_devant(self.mac.appli()):
+            self.mac.cible = None
+            return
         for _ in range(2):
             self.mac.touche("echap")
             time.sleep(0.15)
@@ -513,8 +519,9 @@ class Courrier:
                 raise Inconnu(getattr(self, "recents", []))
         self._ouvre("Mail", "Mail.messageList", "Mail.subjectField")
         avant = list(self.attr(self.mac._racine()[1], "AXWindows") or [])
-        adresse = a.strip() if re.fullmatch(r"[^\s@]+@[^\s@]+\.\w+", a.strip()) else ""
-        subprocess.run(["/usr/bin/open", "-a", "Mail", f"mailto:{quote(adresse)}?subject={quote(objet)}&body={quote(texte.replace(chr(10), chr(13) + chr(10)))}"], capture_output=True)
+        brut = a.strip()
+        adresse = brut if brut.count("@") == 1 and not any(c.isspace() for c in brut) and not any(c in brut for c in "&?#") and re.fullmatch(r"[^\s@&?#]+@[^\s@&?#]+\.\w+", brut) else ""
+        subprocess.run(["/usr/bin/open", "-a", "Mail", f"mailto:{quote(adresse, safe='@')}?subject={quote(objet, safe='')}&body={quote(texte.replace(chr(10), chr(13) + chr(10)), safe='')}"], capture_output=True)
         f = self._brouillon(avant)
         if a and not adresse:
             champ = self._un(f, "Mail.toField")

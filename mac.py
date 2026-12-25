@@ -163,7 +163,13 @@ class Mac:
 
     def _ferme_menu(self):
         """Un menu resté ouvert capte tous les clics : on le referme avant de commencer."""
-        ax = AS.AXUIElementCreateApplication(self.appli().processIdentifier())
+        app = self.appli()
+        if app is None:
+            return
+        if not self._cible_si_devant(app):  # borné navigateur par nouvelle_demande : Échap ne part qu'ici, et seulement si cette app est devant
+            self.cible = None
+            return
+        ax = AS.AXUIElementCreateApplication(app.processIdentifier())
         f = attr(ax, "AXFocusedUIElement")
         if attr(f, "AXRole") in ("AXMenu", "AXMenuItem") if f is not None else False:
             self._frappe(TOUCHES["echap"], ())
@@ -180,6 +186,16 @@ class Mac:
         app = app_devant()
         if app is not None and app.processIdentifier() != os.getpid():
             self.cible = self.derniere = app
+
+    def _cible_si_devant(self, app_ou_pid):
+        """Fixe `cible` sur l'application au premier plan, seulement si c'est bien celle visée. False sinon : Échap ne partira pas."""
+        pid = app_ou_pid if isinstance(app_ou_pid, int) else app_ou_pid.processIdentifier() if app_ou_pid is not None else None
+        devant = app_devant()
+        if pid is None or devant is None or pid == os.getpid() or devant.processIdentifier() != pid:
+            self.cible = None  # pas de cible périmée : _frappe refusera Échap tant qu'aucune app n'a été revalidée
+            return False
+        self.cible = self.derniere = devant
+        return True
 
     def suit(self):
         """Retient la dernière application utilisée, pour y revenir quand la fenêtre de Pistache est devant."""
@@ -347,6 +363,12 @@ class Mac:
             if not genre or d["AXEnabled"] is False or d["AXEnabled"] == 0:
                 continue
             secret = sous == "AXSecureTextField"
+            if not secret and role in ("AXTextField", "AXTextArea", "AXSearchField", "AXComboBox"):
+                try:
+                    ident = attr(el, "AXIdentifier")
+                except Exception:
+                    ident = None
+                secret = bool(re.search(r"password|mot de passe|mdp", " ".join(str(x or "") for x in (d.get("AXDescription"), d.get("AXHelp"), d.get("AXTitle"), d.get("AXPlaceholderValue"), ident)), re.I))
             nom = _texte(d["AXTitle"]) or _texte(d["AXDescription"])
             if not nom and not isinstance(d["AXTitleUIElement"], (str, int, float)):
                 try:
@@ -761,7 +783,11 @@ class Mac:
         self.cliquer(e)
         time.sleep(0.3)
         pile, items = [e["ref"]], []
-        app = AS.AXUIElementCreateApplication(self.appli().processIdentifier())
+        ns_app = self.appli()
+        echap_ok = self._cible_si_devant(ns_app)  # Échap ci-dessous ne part que si cette app est toujours devant
+        if not echap_ok:
+            self.cible = None
+        app = AS.AXUIElementCreateApplication(ns_app.processIdentifier())
         f = attr(app, "AXFocusedUIElement")
         if f is not None:
             pile.append(f)
@@ -774,7 +800,8 @@ class Mac:
         if not c:  # listes dessinées par le site : les choix apparaissent ailleurs dans la page
             c = trouve([x for x in self.regarder()["elements"] if x["genre"] in ("menu", "option", "lien", "bouton") and x["visible"]], option, seuil=0.85)
         if len(c) != 1:
-            self.touche("echap", ())
+            if echap_ok:  # _frappe revérifie le premier plan avant de poster au pid de la cible
+                self.touche("echap", ())
             return "je n'ai pas trouvé ce choix dans la liste"
         AS.AXUIElementPerformAction(c[0]["ref"], "AXPress")
         time.sleep(0.4)
@@ -847,8 +874,7 @@ class Mac:
         return len(texte), len(texte)
 
     def touche(self, nom, modifs=()):
-        self._frappe(TOUCHES[nom], modifs)
-        return "touche envoyée"
+        return "touche envoyée" if self._frappe(TOUCHES[nom], modifs) is not False else "touche non envoyée : l'application visée n'est pas devant"
 
     def raccourci(self, lettre, modifs=("cmd",)):
         if lettre.isupper():
@@ -860,6 +886,42 @@ class Mac:
         return "fait"
 
     def _frappe(self, code, modifs):
+        if code == TOUCHES["echap"]:
+            # Échap : adressé au seul pid de la cible via CGEventPostToPid, jamais au tap HID
+            # global — une autre app devant (Claude Code…) l'attraperait et quitterait sa
+            # session. Sans appli(), et seulement si la cible est vivante et au premier plan.
+            # PostToPid indisponible ou en échec : refus, aucun repli global.
+            cible = getattr(self, "cible", None)
+            if cible is None:
+                try:
+                    if not self._cible_si_devant(app_devant()):
+                        return False
+                except Exception:
+                    return False
+                cible = getattr(self, "cible", None)
+                if cible is None:
+                    return False
+            try:
+                pid = cible.processIdentifier()
+                devant = app_devant()
+                if pid is None or pid == os.getpid() or cible.isTerminated() or devant is None or devant.processIdentifier() != pid:
+                    return False
+            except Exception:
+                return False
+            drapeaux = 0
+            for m in modifs:
+                drapeaux |= MODIFS[m]
+            try:
+                poster = Q.CGEventPostToPid
+                for bas in (True, False):  # frappe puis relâche, code 53 réel : pas de chaîne Unicode
+                    ev = Q.CGEventCreateKeyboardEvent(None, code, bas)
+                    Q.CGEventSetFlags(ev, drapeaux)
+                    poster(pid, ev)
+                    time.sleep(0.015)
+            except Exception:
+                return False
+            time.sleep(0.08)
+            return True
         self.appli()  # remet la bonne application devant si besoin
         drapeaux = 0
         for m in modifs:
@@ -870,6 +932,7 @@ class Mac:
             Q.CGEventPost(Q.kCGHIDEventTap, ev)
             time.sleep(0.015)
         time.sleep(0.08)
+        return True
 
     def defiler(self, sens, pages=1):
         _, ax = self._racine()
@@ -1176,7 +1239,14 @@ class Mac:
         z = self._zone_nom()
         if z is None:
             return False
-        self._frappe(TOUCHES["echap"], ())  # quitte une cellule ouverte en édition, sans rien y changer
+        zone = getattr(self, "_zone", None)
+        envoyer = True
+        if zone:
+            envoyer = self._cible_si_devant(zone[0])  # la zone Nom vient d'être lue dans cette app : elle est la cible
+            if not envoyer:
+                self.cible = None  # Échap ne part pas ; la suite reste gardée par la relecture de la zone Nom avant Entrée
+        if envoyer:
+            self._frappe(TOUCHES["echap"], ())  # quitte une cellule ouverte en édition, sans rien y changer
         if not self._focus(z):
             return False
         lu = lambda: norm(attr(z["ref"], "AXValue"))
@@ -1239,7 +1309,14 @@ class Mac:
         pp.clearContents()  # le tableau ne reste pas dans le presse-papiers
         if ancien:
             pp.setString_forType_(ancien, "public.utf8-plain-text")
-        self._frappe(TOUCHES["echap"], ())
+        zone = getattr(self, "_zone", None)
+        envoyer = True
+        if zone:
+            envoyer = self._cible_si_devant(zone[0])
+            if not envoyer:
+                self.cible = None  # Échap ne part pas : l'app visée n'est plus devant
+        if envoyer:
+            self._frappe(TOUCHES["echap"], ())
         self.copie_faite = copie
         return str(texte or "")
 

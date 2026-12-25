@@ -55,6 +55,10 @@ if [ ! -x "$MOTEUR" ] && [ ! -x /opt/homebrew/bin/omlx ] && [ ! -x "$HOME/.omlx/
     echo "  brew install jundot/omlx/omlx"
     exit 1
   fi
+  VERSION_ATTENDUE="0.8.8"   # version utilisée au développement : un écart est signalé, jamais bloqué
+  VERSION_TROUVEE="$(omlx --version 2>/dev/null || /opt/homebrew/bin/omlx --version 2>/dev/null || true)"
+  echo "Version d'oMLX détectée : ${VERSION_TROUVEE:-inconnue} (développement : $VERSION_ATTENDUE)"
+  case "$VERSION_TROUVEE" in *"$VERSION_ATTENDUE"*) ;; *) echo "Attention : cette version d'oMLX diffère de celle du développement ($VERSION_ATTENDUE). L'installation continue, mais certains réglages peuvent ne pas être pris en charge." ;; esac
 fi
 
 mkdir -p "$BASE/modeles"
@@ -81,7 +85,7 @@ cp demarre.py icone.icns "$RES/"
 cp Info.plist "$NEUVE/Contents/Info.plist"
 clang -O2 -I"$RES/python/include/python3.12" -o "$NEUVE/Contents/MacOS/Pistache" lanceur.c
 rm -rf "$RES"/python/lib/{tcl*,tk*,libtcl*,libtk*,itcl*,thread*,pkgconfig} "$RES"/python/{share,include} "$RES"/python/lib/python3.12/{test,idlelib,tkinter}
-"$PY" -m compileall -q -j 0 --invalidation-mode unchecked-hash "$RES" >/dev/null 2>&1 || true   # ouverture plus rapide
+"$PY" -m compileall -q -f -j 0 --invalidation-mode checked-hash "$RES" >/dev/null 2>&1 || true   # ouverture plus rapide
 
 else
   echo "2/4  L'application n'a pas à changer : les autorisations sont gardées"
@@ -91,7 +95,7 @@ fi
 # Le programme, à côté de l'application. L'ancien reste en place jusqu'au dernier moment.
 mkdir -p "$CHANTIER/programme"
 cp $CODE "$CHANTIER/programme/"
-"$PY" -m compileall -q --invalidation-mode unchecked-hash "$CHANTIER/programme"
+"$PY" -m compileall -q -f --invalidation-mode checked-hash "$CHANTIER/programme"
 
 # Les bibliothèques ajoutées depuis vivent à côté : l'application scellée ne change pas, ses autorisations non plus.
 LIVRES="$(shasum -a 256 bibliotheque.txt | cut -d' ' -f1)"
@@ -122,6 +126,18 @@ def relie(source, lien):
     os.symlink(source, lien)
 
 from huggingface_hub.constants import HF_HUB_CACHE
+# Révisions épinglées : celles du cache local au développement (snapshots/<hash> = refs/main).
+# Un modèle absent d'ici (E2B, modèle conservé d'une version d'avant) n'est pas épinglé.
+REVISIONS = {
+    "mlx-community/gemma-4-E4B-it-qat-4bit": "0f35c6f6d386f7f74e628bd7c6526ce531212300",
+    "mlx-community/cohere-transcribe-2.0-6bit": "5084d9c8cb806833dbd92568fb333dfb12a4c49a",
+    "mlx-community/whisper-base-mlx": "1e3e249fb8d01c655324bd6841b1deadffd6d04c",
+    "openai/whisper-tiny": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
+}
+def telecharge(m, **kw):
+    if m in REVISIONS:
+        kw["revision"] = REVISIONS[m]
+    return snapshot_download(m, **kw)
 la = lambda m: os.path.isdir(os.path.join(HF_HUB_CACHE, "models--" + m.replace("/", "--")))
 liste = os.path.join(base, "liste.txt")  # tout ce que Pistache a téléchargé un jour, pour que la désinstallation n'oublie rien
 connus = open(liste).read().split() if os.path.exists(liste) else []
@@ -130,9 +146,9 @@ with open(liste, "w") as f:
     f.write("\n".join(dict.fromkeys([*connus, *(m for m in (ia, voix, guet, mots) if not la(m))])) + "\n")
 
 # Tout est téléchargé d'abord : si la connexion coupe, la Pistache en place marche encore.
-chemin = snapshot_download(ia, allow_patterns=["*.json", "*.safetensors", "*.jinja", "*.txt"])
-autres = [(snapshot_download(m, allow_patterns=["*.json", "*.safetensors", "*.jinja", "*.txt", "*.npz"]), nom) for m, nom in ((voix, "voix"), (guet, "guet"))]
-autres.append((snapshot_download(mots, allow_patterns=["*.json", "*.txt"]), "mots"))
+chemin = telecharge(ia, allow_patterns=["*.json", "*.safetensors", "*.jinja", "*.txt"])
+autres = [(telecharge(m, allow_patterns=["*.json", "*.safetensors", "*.jinja", "*.txt", "*.npz"]), nom) for m, nom in ((voix, "voix"), (guet, "guet"))]
+autres.append((telecharge(mots, allow_patterns=["*.json", "*.txt"]), "mots"))
 for ancien in ("ia", "voix", "guet"):  # copies faites par les versions précédentes de Pistache
     p = os.path.join(base, ancien)
     if os.path.isdir(p) and not os.path.islink(p):
@@ -176,13 +192,28 @@ pkill -f "Pistache/moteur" 2>/dev/null || true
 sleep 2
 pkill -9 -x Pistache 2>/dev/null || true
 pkill -9 -f "Pistache/assistant.py" 2>/dev/null || true
-rm -rf "$HOME/Applications/Pistache.app" "$BASE/env" "$BASE/programme" "$BASE"/*.py "$BASE/__pycache__"
+rm -rf "$HOME/Applications/Pistache.app" "$BASE/env" "$BASE"/*.py "$BASE/__pycache__"
 rm -f "$HOME/Library/LaunchAgents/local.pistache.plist"
-mv "$CHANTIER/programme" "$BASE/programme"
-if [ "$LIVRE" != "$BASE/bibliotheque" ]; then rm -rf "$BASE/bibliotheque"; mv "$LIVRE" "$BASE/bibliotheque"; fi
+# Échange par renommage : l'ancienne version part dans une sauvegarde voisine, la nouvelle prend sa place,
+# et la sauvegarde n'est retirée qu'après le nouvel emplacement en place. Un plantage ne laisse jamais zéro version.
+ANCIEN_PROG="$BASE/programme.ancien-$$"
+rm -rf "$ANCIEN_PROG"
+if [ -e "$BASE/programme" ]; then mv "$BASE/programme" "$ANCIEN_PROG"; fi
+mv "$CHANTIER/programme" "$BASE/programme" || { [ -e "$ANCIEN_PROG" ] && mv "$ANCIEN_PROG" "$BASE/programme"; exit 1; }
+rm -rf "$ANCIEN_PROG"
+if [ "$LIVRE" != "$BASE/bibliotheque" ]; then
+  ANCIEN_LIVRE="$BASE/bibliotheque.ancien-$$"
+  rm -rf "$ANCIEN_LIVRE"
+  if [ -e "$BASE/bibliotheque" ]; then mv "$BASE/bibliotheque" "$ANCIEN_LIVRE"; fi
+  mv "$LIVRE" "$BASE/bibliotheque" || { [ -e "$ANCIEN_LIVRE" ] && mv "$ANCIEN_LIVRE" "$BASE/bibliotheque"; exit 1; }
+  rm -rf "$ANCIEN_LIVRE"
+fi
 if [ "$REFAIRE" = 1 ]; then
-rm -rf "$APP"
-mv "$NEUVE" "$APP"
+ANCIEN_APP="$(dirname "$APP")/Pistache.ancien-$$.app"
+rm -rf "$ANCIEN_APP"
+if [ -d "$APP" ]; then mv "$APP" "$ANCIEN_APP"; fi
+mv "$NEUVE" "$APP" || { [ -e "$ANCIEN_APP" ] && mv "$ANCIEN_APP" "$APP"; exit 1; }
+rm -rf "$ANCIEN_APP"
 echo "$EMPREINTE" > "$BASE/enveloppe"
 # L'application a changé : macOS doit redemander ses autorisations, sinon les anciennes restent cochées sans agir.
 tccutil reset All local.pistache >/dev/null 2>&1 || true

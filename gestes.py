@@ -179,7 +179,7 @@ def dictee_precise(texte):
 
 
 _ACTE = r"(?:ecris|redige|compose|prepare|fais|mets|note)"
-_ECRIT = r"(?:mot|texte|reponse|message|phrase|paragraphe|courrier|lettre|avis|commentaire|introduction|conclusion|resume|suite|compte rendu)"
+_ECRIT = r"(?:mot|texte|reponse|message|phrase|paragraphe|courrier|lettre|avis|commentaire|introduction|conclusion|resume|suite|compte rendu|recette|recettes)"
 _COMPOSE = re.compile(rf"(?:repond|reponds|repondez)(?: lui| leur)?(?: au? (?:mail|message|sms|texto)| a (?:ce|cette|son|sa) \w+)? (?:que|qu|oui|non|ok|d accord|pour|en disant|en lui|gentiment|poliment|positivement|favorablement|de)\b"
                       rf"|(?:reponds|repond)(?: lui| leur| a (?:ce|son) (?:mail|message))$"
                       rf"|(?:dis|ecris)(?: lui| leur) (?:que|qu|de|pour|si)\b|(?:remercie|excuse moi aupres d|felicite|previens)(?: le| la| les| l)?\b"

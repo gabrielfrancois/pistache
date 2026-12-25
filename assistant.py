@@ -44,7 +44,7 @@ from verrou import EnvoiRefuse
 
 DONNEES = os.environ.get("PISTACHE_DONNEES") or os.path.expanduser("~/Library/Application Support/Pistache")
 VERSION = "4.1"
-CONF = {"nom": "Pistache", "voix": False, "fichiers": False, "silence": 0.6, "corrections": {}, "version": 6}
+CONF = {"nom": "Pistache", "voix": False, "fichiers": False, "silence": 0.6, "corrections": {}, "memoire_gb": None, "version": 6}
 REPONSE = 10  # secondes laissées pour parler après « Pistache » tout seul
 
 
@@ -1518,7 +1518,10 @@ class Pistache:
 
             def moteur():  # le moteur et les oreilles se chargent en même temps
                 try:
-                    charge["ia"] = Moteur(DONNEES, coeur.CONSIGNES)
+                    charge["ia"] = Moteur(DONNEES, coeur.CONSIGNES, plafond_memoire=CONF.get("memoire_gb"))
+                    p = getattr(charge["ia"], "protection", None)
+                    if p:  # diagnostic seulement : RAM, modèle, version, mode et plafond — jamais de secret ni de conversation
+                        note(f"moteur : RAM {p.get('ram_go')} Go, modèle {p.get('modele') or 'défaut E4B'}, oMLX {p.get('version_omlx') or 'version inconnue'}, protection {p.get('mode')}" + (f", plafond {p.get('plafond_go')} Go" if p.get('mode') == "gb" else ", sans plafond"))
                     note(f"moteur prêt en {time.time() - debut:.1f} s")
                 except Exception as e:
                     charge["erreur"] = e

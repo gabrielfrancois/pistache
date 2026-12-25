@@ -33,6 +33,28 @@ Une erreur donne son type et les trois dernières lignes de code, par exemple `K
 | Google montre un contrôle anti-robot | Normal après beaucoup d'essais. Elle passe à DuckDuckGo |
 | Très lent sur 16 Go | La mémoire est pleine. Ferme les grosses applications, ou installe avec `--leger` |
 
+## Mémoire sur un Mac de 16 Go
+
+Le moteur est lancé avec une protection mémoire choisie par le code, jamais les deux options ensemble :
+
+- RAM détectée entre 15,5 et 16,5 Go **et** modèle E4B, si cet oMLX connaît `--memory-guard-gb` : `--memory-guard-gb 9`.
+- Sinon : `--memory-guard balanced` (comportement d'origine).
+- Si l'option `--memory-guard-gb` est absente de `omlx serve --help` (ancienne version), le repli est `balanced`, même sur 16 Go avec E4B. Le démarrage ne plante pas pour cela.
+
+Le plafond de 9 Go a été validé sur un MacBook Air M4 16 Go avec Gemma 4 E4B QAT 4bit (6,65 Go) uniquement : ce n'est pas une valeur universelle pour d'autres Mac ou d'autres modèles.
+
+Si `balanced` refuse le modèle (plafond dynamique sous 6,65 Go), Pistache relance une fois E4B avec `--memory-guard-gb 9` ; autres modèles inchangés.
+
+Pour forcer un autre plafond, ajoute dans `~/Library/Application Support/Pistache/config.json` (version 6, clé absente = automatique) :
+
+```json
+"memoire_gb": 7
+```
+
+Un nombre entre 1 et 64 (décimal arrondi à l'entier) est accepté ; toute autre valeur (0, texte, `true`, plus de 64) est ignorée et le choix automatique reprend. Relance Pistache après modification.
+
+Le journal de démarrage donne le diagnostic, par exemple `moteur : RAM 16.0 Go, modèle …, oMLX …, protection gb, plafond 9 Go`. Si le moteur ne démarre pas, son erreur inclut la queue de `~/Library/Application Support/Pistache/moteur/moteur-erreurs.log` filtrée des clés, ce qui rend visible une cause mémoire (`memory`, `guard`, `limit`).
+
 ## Mesurer
 
 « Pistache, mesure ta vitesse » donne le temps avant le premier mot et le débit, sur ce Mac.

@@ -18,6 +18,7 @@ CHATS = r"^(com\.apple\.mobilesms|net\.whatsapp.*|whatsapp|org\.whispersystems.*
 NAVIGATEURS = r"safari|chrome|firefox|edge|brave|vivaldi|opera|browser|orion|company\.thebrowser"
 WEBCHATS = r"(^|\.)(linkedin|messenger|facebook|instagram|whatsapp|telegram|discord|slack|teams|x|twitter|snapchat|messages\.google|chat\.google|tiktok)\.(com|org|net|microsoft|live)"
 ENVOI = re.compile(r"^(envoyer|renvoyer|envoie\b|envoi (differe|immediat)|(programmer|planifier) l envoi|repondre et |send( now| later| message| email| mail)?$|send and |schedule send|resend)")
+_VALIDER = re.compile(r"^(valider|soumettre|submit)\b", re.I)  # envoi seulement dans mail/chat ou une page de rédaction, jamais dans ENVOI : mac.clique_vu l'applique sans garde
 _COMPOSE = re.compile(r"^(a|to|cc|cci|bcc|objet|sujet|subject|destinataires?|recipients?|(votre |ton |your )?message|(ecri\w+|redige\w*|write|type|tape\w*|saisi\w*|envoy\w+|send) .*message.*|discuter|discussion|repondre( a .*)?|reply( to .*)?)( obligatoire| requis)?$")
 _VALIDE = {"AXPress", "AXConfirm", "AXPick", "AXOpen"}
 _ENTREES, _ESPACE, _D = (36, 76), 49, 2
@@ -42,6 +43,16 @@ class CommandeRefusee(EnvoiRefuse):
         Exception.__init__(self, "Je n'exécute jamais de commande dans un terminal. Relis-la, puis appuie toi-même sur Entrée.")
 
 
+class GesteRefuse(EnvoiRefuse):
+    """Poser une valeur par l'accessibilité hors de la liste permise (mac.py, courrier.py) : refus par défaut."""
+
+    def __init__(self):
+        Exception.__init__(self, "Je ne modifie pas l'écran de cette façon.")
+
+
+GestRefuse = GesteRefuse
+
+
 TERMINAUX = r"^(com\.apple\.(terminal|scripteditor2|automator)|com\.mitchellh\.ghostty|com\.googlecode\.iterm2|dev\.warp.*|net\.kovidgoyal\.kitty|org\.alacritty|io\.alacritty|com\.github\.wez\.wezterm|co\.zeit\.hyper)$"
 
 
@@ -62,9 +73,21 @@ def permet_suppression(oui):
     _fichiers["permis"] = bool(oui)
 
 
+def _ancetres(el):
+    """L'élément, puis ses parents, jusqu'à 4 niveaux comme _bouton_envoi : un clic peut tomber sur un enfant sans nom du bouton."""
+    vus = []
+    while el is not None and len(vus) < 4 and not any(el is v for v in vus):
+        vus.append(el)
+        try:
+            el = _attr(el, "AXParent")
+        except Exception:
+            break
+    return vus
+
+
 def _jette_fichier(el):
     """Ce menu ou ce bouton du Finder supprime-t-il un fichier ?"""
-    noms = _nom(el)
+    noms = [n for e in _ancetres(el) for n in _nom(e)]
     detruit = any(re.search(r"immediatement|immediately", n) or re.match(r"(tout )?(vider|supprimer|effacer|empty|delete|erase)\b", n) for n in noms)
     if not detruit and (_fichiers["permis"] or not any(_JETTE.search(n) for n in noms)):
         return False
@@ -150,24 +173,94 @@ def _redaction(pid):
     return bool(fen is not None and _cherche(fen, champ, 3000, 1.5))
 
 
+def _separe_camel(s):
+    """sendButton -> send Button, avant la normalisation qui efface les majuscules."""
+    s = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", str(s))
+    return re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1 \2", s)
+
+
+def _normalise_nom(s):
+    return norm(_separe_camel(s))
+
+
+def _noms_bruts(el):
+    """Les attributs bruts, normalisés après séparation camelCase : _nom a déjà perdu les frontières (sendButton -> sendbutton)."""
+    r = []
+    for a in ("AXTitle", "AXDescription", "AXIdentifier", "AXHelp", "AXValue"):
+        try:
+            v = _attr(el, a)
+        except Exception:
+            continue
+        if isinstance(v, str) and v.strip():
+            t = _normalise_nom(v)
+            if t and t not in r:
+                r.append(t)
+    return r
+
+
+def _est_envoi_nom(n):
+    """Envoi dans un identifiant ou un libellé : sous-chaîne, séparateurs et camelCase compris (send_message_button, btnSend, paperplane, arrow.up)."""
+    t = _normalise_nom(n)
+    if not t:
+        return False
+    if ENVOI.search(t):
+        return True
+    mots = t.split()
+    for m in mots:
+        if m in ("sender", "senders"):
+            continue
+        if "send" in m or "envoyer" in m or m in ("envoie", "envoies", "envoyons", "envoyez", "envoient") or "envoi" in m or "paperplane" in m or "arrowup" in m:
+            return True
+    return any((a, b) in (("paper", "plane"), ("arrow", "up")) for a, b in zip(mots, mots[1:]))
+
+
+def _est_confirmant(n):
+    """Confirmer / OK / Terminer : générique, il ne bloque que dans un contexte de rédaction."""
+    t = _normalise_nom(n)
+    return t == "ok" or any(m.startswith(("confirm", "termin")) for m in t.split())
+
+
+def _contexte_redaction(el, pid=None):
+    """Champ de rédaction parmi les 4 ancêtres, sinon la page ressemble-t-elle à une fenêtre d'écriture (_redaction) ?"""
+    for e in _ancetres(el):
+        if e is None:
+            continue
+        if _attr(e, "AXRole") in ("AXTextField", "AXTextArea", "AXComboBox", "AXSearchField"):
+            return True
+        if any(_COMPOSE.match(n) for n in [*_nom(e), norm(_attr(e, "AXPlaceholderValue") or "")]):
+            return True
+    if pid is None:
+        return False
+    try:
+        return bool(_redaction(pid))
+    except Exception:
+        return False
+
+
 def _bouton_envoi(el):
     """Cet élément, ou celui qui le contient, est-il un bouton d'envoi dans une messagerie ?"""
     for _ in range(4):
         if el is None or _attr(el, "AXRole") in ("AXWindow", "AXWebArea", "AXApplication", "AXScrollArea"):
             return False
         if _attr(el, "AXRole") in ("AXButton", "AXMenuItem", "AXMenuButton", "AXLink", "AXPopUpButton", "AXImage", "AXGroup", "AXStaticText", "AXCheckBox", "AXUnknown"):
-            noms = _nom(el)
-            envoi = any(ENVOI.search(n) or n in ("send", "sendlater", "sendbutton") for n in noms)
+            noms = list(dict.fromkeys([*_nom(el), *_noms_bruts(el)]))
+            envoi = any(_est_envoi_nom(n) for n in noms)
+            valide = any(_VALIDER.search(n) for n in noms)
+            confirmer = any(_est_confirmant(n) for n in noms)
             ouvre = any(re.match(r"envoyer un (nouveau )?message( a .+)?$", n) for n in noms)  # sur un site, ce lien ouvre seulement la fenêtre d'écriture. Dans l'app Messages, ce menu envoie
             muet = not noms and _attr(el, "AXRole") == "AXButton"
-            if envoi or muet:
+            if envoi or muet or valide:
                 pid = _pid(el)
                 g, app = _genre(pid), NSRunningApplication.runningApplicationWithProcessIdentifier_(pid)
                 site = bool(re.search(NAVIGATEURS, str(app.bundleIdentifier() or "").lower())) if app is not None else False
-                if g in ("mail", "chat") and (envoi and not (site and ouvre) or muet and g == "chat" and not site):
+                if muet and g in ("mail", "chat"):
+                    return True  # bouton icône seule : mail ou chat, natif ou web (_genre renvoie déjà "chat"/"mail" pour les sites)
+                if (envoi or valide) and not (site and ouvre) and g in ("mail", "chat"):
                     return True
-                if envoi and not ouvre and g == "web" and _redaction(pid):
+                if (envoi or valide) and not ouvre and g == "web" and _redaction(pid):
                     return True
+            if confirmer and _contexte_redaction(el, _pid(el)):
+                return True
         el = _attr(el, "AXParent")
     return False
 
@@ -265,6 +358,45 @@ def noms_du_bouton(el):
     return list(dict.fromkeys(r))
 
 
+_CHAMPS_TEXTE = frozenset(("AXTextField", "AXTextArea", "AXComboBox", "AXSearchField", "AXLayoutArea", "AXWebArea"))
+_LIGNES = frozenset(("AXRow", "AXOutlineRow", "AXTableRow", "AXCell", "AXListItem", "AXGroup", "AXOutline", "AXTable", "AXList", "AXTree", "AXTreeItem", "AXUnknown"))
+# (attribut, rôles) réellement posés par mac.py et courrier.py, refus par défaut. AXFocused : rôle quelconque,
+# mettre le curseur ne presse rien (Entrée reste examinée par _touche). AXSelected : ligne à sélectionner,
+# rôle inconnu toléré (les AXRows de Mail), jamais sur un bouton.
+_ATTRIBUTS_PERMIS = {
+    "AXValue": frozenset(("AXTextField", "AXTextArea", "AXComboBox", "AXSearchField")),  # mac.py:1469 barre d'adresse, courrier.py:370/397 recherche, :627 messageBodyField
+    "AXSelectedText": _CHAMPS_TEXTE,  # mac.py:838
+    "AXSelectedTextRange": _CHAMPS_TEXTE,  # mac.py:1964
+    "AXFocused": None,  # mac.py:626/698/753/1468, courrier.py:527/626
+    "AXSelected": _LIGNES,  # courrier.py:173/198/247/442
+    "AXMain": frozenset(("AXWindow",)),  # courrier.py:155
+    "AXMinimized": frozenset(("AXWindow",)),  # mac.py:1902
+    "AXFullScreen": frozenset(("AXWindow",)),  # mac.py:1904
+    "AXManualAccessibility": frozenset(("AXApplication",)),  # mac.py:254
+    "AXEnhancedUserInterface": frozenset(("AXApplication",)),  # mac.py:257
+}
+
+
+def _pose_attribut_autorisee(el, nom):
+    if nom not in _ATTRIBUTS_PERMIS or el is None:
+        return False
+    try:
+        role = _attr(el, "AXRole")
+    except Exception:
+        return False
+    # Champ secret : jamais de valeur posée directement (mot de passe = frappes, mac.py:_remplit).
+    if nom in ("AXValue", "AXSelectedText", "AXSelectedTextRange"):
+        if role == "AXSecureTextField":
+            return False
+        try:
+            if _attr(el, "AXSubrole") == "AXSecureTextField":
+                return False
+        except Exception:
+            pass  # _attr réel ne lève pas : sous-rôle inconnu, le rôle a déjà décidé
+    roles = _ATTRIBUTS_PERMIS[nom]
+    return roles is None or role in roles or (nom == "AXSelected" and role is None)
+
+
 class _Accessibilite:
     """ApplicationServices, sauf que toute action passe par l'examen."""
 
@@ -280,6 +412,12 @@ class _Accessibilite:
         if action in _VALIDE and _terminal(_pid(el)) and any(_LANCE.match(n) for n in _nom(el)):
             raise CommandeRefusee()
         return _AS.AXUIElementPerformAction(el, action)
+
+    @staticmethod
+    def AXUIElementSetAttributeValue(el, nom, valeur):
+        if not _pose_attribut_autorisee(el, nom):
+            raise GesteRefuse()
+        return _AS.AXUIElementSetAttributeValue(el, nom, valeur)
 
 
 class _Evenements:

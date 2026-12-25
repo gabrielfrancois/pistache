@@ -41,13 +41,16 @@ def sites():
 
 
 def cherche(hote):
-    """(identifiant, mot de passe) pour cette page, ou None."""
+    """(identifiant, mot de passe) pour cette page, ou None. Le plus long correspondant d'abord ; si sa lecture échoue, on essaie les suivants."""
     s = _securite()
-    c = sorted((x for x in sites() if convient(x[0], hote)), key=lambda x: -len(x[0]))
-    if not c:
-        return None
-    err, r = s["SecItemCopyMatching"]({**_base(), s["kSecAttrServer"]: c[0][0], s["kSecAttrAccount"]: c[0][1], s["kSecReturnData"]: True, s["kSecMatchLimit"]: s["kSecMatchLimitOne"]}, None)
-    return (c[0][1], bytes(r).decode("utf-8")) if err == 0 and r is not None else None
+    for site, ident in sorted((x for x in sites() if convient(x[0], hote)), key=lambda x: -len(x[0])):
+        try:
+            err, r = s["SecItemCopyMatching"]({**_base(), s["kSecAttrServer"]: site, s["kSecAttrAccount"]: ident, s["kSecReturnData"]: True, s["kSecMatchLimit"]: s["kSecMatchLimitOne"]}, None)
+            if err == 0 and r is not None:
+                return (ident, r if isinstance(r, str) else bytes(r).decode("utf-8"))
+        except Exception:
+            continue
+    return None
 
 
 def garde(hote, identifiant, secret):
@@ -64,8 +67,9 @@ def garde(hote, identifiant, secret):
 
 
 def oublie(hote):
-    s, n = _securite(), 0
+    """Ne retire que la (les) entrée(s) stockée(s) sous exactement ce serveur, identifiants compris : ni le parent, ni les sous-domaines."""
+    s, cible, n = _securite(), domaine(hote), 0
     for h, i in sites():
-        if convient(h, hote) or convient(hote, h):
+        if h == cible:
             n += s["SecItemDelete"]({**_base(), s["kSecAttrServer"]: h, s["kSecAttrAccount"]: i}) == 0
     return n

@@ -14,20 +14,39 @@ def modeles(base):
         pass
     for lien in ("ia/pistache", "voix", "guet", "mots"):
         p = os.path.realpath(os.path.join(base, "modeles", lien))
-        depot = os.path.basename(os.path.dirname(os.path.dirname(p)))
-        if os.path.basename(os.path.dirname(p)) == "snapshots" and depot.startswith("models--"):
+        if os.path.basename(p) == "snapshots":  # lien vers le dossier snapshots lui-même, sans haché
+            depot = os.path.basename(os.path.dirname(p))
+        elif os.path.basename(os.path.dirname(p)) == "snapshots":  # lien vers snapshots/<haché>
+            depot = os.path.basename(os.path.dirname(os.path.dirname(p)))
+        else:
+            continue
+        if depot.startswith("models--"):
             noms.append(depot[8:].replace("--", "/", 1))
     return list(dict.fromkeys(noms))
+
+
+def _racine_hub(p):
+    """Le dossier hub, parent d'un « models--… » : monter jusqu'au dossier « snapshots » (le chemin se termine au haché ou au dossier snapshots), puis deux niveaux au-dessus, sans compter les dirname à l'aveugle."""
+    while True:
+        if os.path.basename(p) == "snapshots":
+            return os.path.dirname(os.path.dirname(p))
+        parent = os.path.dirname(p)
+        if parent == p:
+            return None
+        p = parent
 
 
 def retire(base):
     voulus = modeles(base)
     try:
         from huggingface_hub import scan_cache_dir
-    except ImportError:  # à défaut, au moins leurs dossiers
-        p = os.path.realpath(os.path.join(base, "modeles", "ia", "pistache"))
-        hub = os.path.dirname(os.path.dirname(os.path.dirname(p)))
-        siens = [os.path.join(hub, "models--" + v.replace("/", "--")) for v in voulus] if os.path.basename(os.path.dirname(p)) == "snapshots" else []
+    except ImportError:  # à défaut, au moins leurs dossiers : le hub se retrouve par n'importe quel lien présent, pas seulement celui de l'IA
+        hub = None
+        for lien in ("ia/pistache", "guet", "voix", "mots"):
+            hub = _racine_hub(os.path.realpath(os.path.join(base, "modeles", lien)))
+            if hub:
+                break
+        siens = list(dict.fromkeys(os.path.join(hub, "models--" + v.removeprefix("models--").replace("/", "--")) for v in voulus)) if hub else []
         for d in siens:
             shutil.rmtree(d, ignore_errors=True)
         return len(siens)
