@@ -270,16 +270,17 @@ class Interface:
 
     @staticmethod
     def _verre(cadre, rayon, teinte=0.12, couleur=None, clair=True, accent=False):
-        """Verre Liquid Glass de macOS, teinté juste assez pour le texte. `clair` : style Clear (1), qui laisse voir derrière ; Regular (0) ne servait qu'à matifier. `couleur` : base de la teinte (fond de fenêtre par défaut, accent pour l'utilisateur) ; `accent` ne sert qu'au repli < 26, sans teinte. « Réduire la transparence » : Regular + teinte ≥ 0,9. Couleurs sémantiques inchangées (clair/sombre)."""
+        """Verre Liquid Glass de macOS, teinté juste assez pour le texte. `clair` : style Clear (1), qui laisse voir derrière ; Regular (0) ne servait qu'à matifier. `couleur` : base de la teinte (fond de fenêtre par défaut, accent pour l'utilisateur) ; `accent` ne sert qu'au repli < 26, sans teinte. `teinte=None` : pas de teinte du tout, tintColor laissé à nil. « Réduire la transparence » : Regular + teinte ≥ 0,9. Couleurs sémantiques inchangées (clair/sombre)."""
         if couleur is None:
             couleur = NSColor.windowBackgroundColor()
         reduite = _transparence_reduite()
         if reduite:
-            teinte = max(teinte, 0.9)  # le flou s'efface, le fond reste quasi opaque
+            teinte = max(0.0 if teinte is None else teinte, 0.9)  # le flou s'efface, le fond reste quasi opaque
         try:
             v = objc.lookUpClass("NSGlassEffectView").alloc().initWithFrame_(cadre)
             v.setCornerRadius_(rayon)
-            v.setTintColor_(couleur.colorWithAlphaComponent_(teinte))
+            if teinte is not None:
+                v.setTintColor_(couleur.colorWithAlphaComponent_(teinte))
             try:
                 v.setStyle_(1 if clair and not reduite else 0)  # 1 = Clear, 0 = Regular
             except (AttributeError, objc.error):
@@ -447,7 +448,8 @@ class Interface:
 
     def _bandeau(self):
         self.bandeau = self._panneau(NSMakeRect(0, 0, 700, 64), NSColor.clearColor())
-        self.bandeau.contentView().addSubview_(self._verre(NSMakeRect(0, 0, 700, 64), 22, 0.0))
+        # Sans teinte du tout : sur macOS 27, toute teinte (même 0,0) devient un fond plein (cmux #5860).
+        self.bandeau.contentView().addSubview_(self._verre(NSMakeRect(0, 0, 700, 64), 22, None))
         self.croix = self._panneau(NSMakeRect(0, 0, 30, 30), NSColor.clearColor())  # à part : la carte laisse passer les clics, la croix les reçoit
         self.croix.setIgnoresMouseEvents_(False)
         b = NSButton.alloc().initWithFrame_(NSMakeRect(0, 0, 30, 30))
