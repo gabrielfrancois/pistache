@@ -63,7 +63,7 @@ Elle suit la conversation : « ce mail », « ouvre-le », « le fichier dont je
 Un petit modèle peut se tromper, et une page web peut essayer de le piéger. Les limites sont donc **dans le programme**, pas dans les consignes données à l'IA :
 
 - 🚫 **Aucun envoi.** Elle prépare mails et messages, c'est toi qui cliques sur Envoyer.
-- 🚫 **Aucun fichier supprimé.** Une case des réglages, coupée au départ, autorise la corbeille, en demandant à chaque fois.
+- 🚫 **Aucun fichier supprimé.** La mise à la corbeille est bloquée, même avec un ancien réglage actif.
 - 🚫 **Aucune commande** dans un terminal, aucun mot de passe administrateur, aucun programme téléchargé ouvert.
 - 🔑 Les mots de passe restent dans le trousseau de macOS. L'IA ne les voit pas.
 

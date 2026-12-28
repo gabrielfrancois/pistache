@@ -220,6 +220,7 @@ def noms_propres(texte, connus):
 
 # ---------------------------------------------------------------- applications
 FAMILLES = {  # ce qu'on dit -> les applications possibles. La plus utilisée sur ce Mac est choisie.
+    "codex": ("Codex", "ChatGPT"),
     "terminal": ("Ghostty", "iTerm", "Warp", "kitty", "Alacritty", "WezTerm", "Hyper", "Terminal"),
     "navigateur": ("Safari", "Google Chrome", "Firefox", "Brave Browser", "Arc", "Microsoft Edge", "Orion", "Vivaldi", "Opera"),
     "mail": ("Mail", "Microsoft Outlook", "Thunderbird", "Spark", "Airmail"),
@@ -453,13 +454,87 @@ def separe_appli(phrase, applis):
     return phrase, None
 
 
+def objectif_lien(phrase):
+    """Sépare le but de la demande du libellé à chercher, sans toucher à la dictée."""
+    n = norm(nettoie(phrase))
+    return bool(re.match(r"(clique|ouvre|suis|va sur|appuie|verifie|regarde|dis moi)\b", n)
+                and re.search(r"\blien\b", n)
+                and re.search(r"\b(pour (voir|savoir|verifier|lire|consulter|regarder)|verifie|regarde si|dis moi si)\b", n))
+
+
+def verification_signature(phrase):
+    n = norm(nettoie(phrase))
+    return objectif_lien(phrase) and bool(re.search(r"\b(signe|signee|signes|signees|signature|signer)\b", n))
+
+
+def requete_destinataire(consigne):
+    """Le destinataire doit agir. Conserver les pronoms et les négations."""
+    m = re.fullmatch(r"r[ée]ponds?[- ](lui|leur)\s+(?:de\s+|d['’])(.+)", consigne.strip(), re.I)
+    if not m or norm(m[2]).startswith(("ma part", "notre part")):
+        return ""
+    action = m[2].rstrip(" .?!…")
+    if not action:
+        return ""
+    verbe, espace, objet = action.partition(" ")
+    if verbe.casefold() == "fix":
+        action = "corriger" + espace + objet
+    action = " ".join("problèmes" if mot.casefold() in ("pb", "pbs") else mot for mot in action.split())
+    return ("Pouvez-vous " if m[1].lower() == "leur" else "Peux-tu ") + action + " ?"
+
+
 def comprends(phrase, applis=()):
     """Liste d'ordres directs [(appli ou None, commande)], ou None si l'IA doit réfléchir.
     Une phrase qui enchaîne plusieurs ordres n'est directe que si chaque morceau est compris."""
     import gestes
     p = nettoie(phrase)
-    if not norm(p):
+    p = re.sub(r"^utilise (?:ton|le) (?:curseur|pointeur) pour cliquer\b", "clique", p, flags=re.I)
+    p = re.sub(r"^clique avec (?:ton|le) (?:curseur|pointeur)\b", "clique", p, flags=re.I)
+    if not norm(p) or objectif_lien(p):
         return None
+    # Une recherche de courrier doit précéder les recherches génériques (Finder, Web).
+    if re.match(r"^(?:cherche|trouve|retrouve)\b", norm(p)):
+        voulu = _mail_voulu(norm(p))
+        if voulu:
+            return [(None, voulu)]
+    # « Tu peux lui répondre… » garde l’infinitif après le pronom.
+    # Une consigne de réponse demande une rédaction, sauf dictée littérale.
+    demande = nettoie(phrase, False).strip()
+    # « dis » peut déjà avoir été retiré comme formule d’appel par nettoie.
+    indirect = re.match(r"^(?:(?:demande|dis|[ée]cris|r[ée]ponds?)[- ](lui|leur)|-?(lui|leur)(?: (?:demander|dire|[ée]crire|r[ée]pondre))?)\s+(.+)$", demande, re.I)
+    if indirect and (re.match(r"(?:de\b|d'|que\b|qu')", indirect[3], re.I) or re.match(r"^(?:lui|leur) r[ée]pondre\b", demande, re.I)):
+        demande = f"réponds-{indirect[1] or indirect[2]} {indirect[3]}"
+    if re.match(r"^réponds?[- ](?:lui|leur) (?!juste\b|simplement\b|exactement\b|mot pour mot\b)", demande, re.I) and (requete_destinataire(demande) or gestes.a_rediger(demande)):
+        return [(None, ("rediger", demande))]
+    # Une destination explicite ne fait jamais partie de la dictée.
+    brut = nettoie(phrase, False).strip()
+    chat = r"(?:dans|sur) (?:le (?:chat|tchat)(?: de (?:codex|chatgpt))?|codex|chatgpt)"
+    frappe = r"(?:[ée]cris|tape|saisis|dicte|r[ée]dige)"
+    prefixe_chat = rf"(?:clique (?:sur|dans) le (?:chat|tchat)(?: de (?:codex|chatgpt))? (?:et|puis) {frappe}|{frappe} {chat}|{chat},? {frappe})"
+    if re.fullmatch(rf"{prefixe_chat}[.!?]?", brut, re.I):
+        return [(None, ("ecrire_chat", "", "codex" in norm(brut) or "chatgpt" in norm(brut)))]
+    m = re.fullmatch(rf"({prefixe_chat})(\s*:\s*|\s+)(.+)", brut, re.I)
+    if not m and ":" not in brut:
+        m = re.fullmatch(rf"({frappe}) (.+?) ({chat})[.!?]?", brut, re.I)
+        if m:
+            destination, contenu, litteral = m[1]+" "+m[3], m[2], False
+    elif m:
+        destination, contenu, litteral = m[1], m[3], ":" in m[2]
+    if m:
+        compose = not litteral and ("redige" in norm(destination) or gestes.a_rediger("écris " + contenu))
+        return [(None, ("rediger_chat" if compose else "ecrire_chat", contenu, bool(re.search(r"\b(codex|chatgpt)\b", norm(destination)))))]
+    if re.match(r"^(?:ecris|redige|prepare|fais)(?: moi)? un (?:mail|courriel) de reponse(?:$| (?:pour|en|qui|a ce|disant)\b)", norm(p)):
+        return [(None, ("reponse_mail", brut))]
+    if re.fullmatch(r"(cache|masque|enleve) (ton|le) (pointeur|curseur)", norm(p)):
+        return [(None, ("cache_pointeur",))]
+    if norm(p) in ("clique", "fais un clic"):
+        return [(None, ("ici",))]
+    cible = re.fullmatch(r"(?:place|mets|deplace|amene) (?:ton|le) (?:curseur|pointeur) sur (?:le bouton |le lien |la case )?(.+)", norm(p))
+    if cible and not re.search(r"\b(et|puis|ensuite)\b", cible[1]):
+        return [(None, ("pointer", cible[1]))]
+    if re.fullmatch(r"lis( moi)? (cette|la) page( web)?( en entier| entiere| jusqu en bas| jusqu au bout)?", norm(p)):
+        return [(None, ("lecture_page",))]
+    if re.fullmatch(r"(clique sur|ouvre|suis|appuie sur) (le|ce) lien( (du|dans le|dans ce|de ce) (mail|courriel|message))?", norm(p)):
+        return [(None, ("lien_courant",))]
     if gestes.a_voir(phrase):
         return [(None, ("voir", phrase))]
     if gestes.note_voulue(phrase):
@@ -611,9 +686,31 @@ def duree(texte):
     return v(m[1]) * 3600 + v(m[2]) * 60 + v(m[3])
 
 
+def nom_expediteur(mots):
+    """Retire la relative de réception, sans tronquer les noms composés."""
+    return re.sub(r"\s+(?:que\s+j['’ ]ai\s+(?:bien\s+)?re[cç]u[e]?|que\s+je\s+viens\s+de\s+recevoir|re[cç]u\s+dans\s+ma\s+bo[iî]te\s+de\s+r[ée]ception)[ .?!]*$", "", mots.strip(), flags=re.I).strip()
+
+
+def message_dans_mail(phrase, devant):
+    """« Le dernier message » désigne un mail dans Mail, pas un SMS."""
+    n = norm(nettoie(phrase))
+    if not re.search(r"\b(?:dernier|plus recent) message\b", n):
+        return None
+    lieu = r"(?:dans|sur) (?:mail|mes mails|ma boite (?:mail|de reception))"
+    if re.search(r"\b(?:messages|sms|texto|imessage|whatsapp)\b", n):
+        return None
+    if not re.search(rf"\b{lieu}\b", n) and devant != "com.apple.mail":
+        return None
+    n = re.sub(rf"^{lieu} | {lieu}$", "", n)
+    return _mail_voulu(re.sub(r"\bmessage\b", "mail", n, count=1))
+
+
 def _mail_voulu(n):
     """« est-ce que tu peux regarder mes mails et me montrer le dernier mail que j'ai reçu » -> ("mail", de qui ou de quoi, rang, montrer) ou None."""
     n = re.sub(r"\b(e mail|courriel)", "mail", n)
+    n = re.sub(r"^(?:cherche|trouve|retrouve)\b", "montre", n)
+    n = re.sub(r"\bde chez\b", "de", n)
+    n = re.sub(r"\bque (?:je viens de recevoir|j ai bien recu)\b", "que j ai recu", n)
     n = re.sub(r"\bpas (le |les )?(derniers? )?mails? (que j ai )?(envoye|ecrit)s?( ou (qui |en |le |un )?\w+)?", " ", n)  # « pas le dernier mail que j'ai envoyé »
     if not re.search(r"\bmails?\b", n) or re.search(r"\b(ecris|ecrire|redige|reponds|repondre|resume|resumer|supprime|efface|jette|ferme|transfere|traduis|combien|prepare|compose|envoie|cherche|pourquoi|brouillons?|que j ai (envoye|ecrit))\b", n):
         return None
@@ -623,7 +720,7 @@ def _mail_voulu(n):
     suite = " " + (m[3] or m[6] or "")
     de = re.search(r" (?:recu |envoye )?(?:de la part de|de|d|du|par) (?!recu)(.+?)(?= et (?:me |tu |l |le |affiche|montre|lis)| s il te| quand | dans | aujourd| ce (?:matin|soir)|$)| m a envoye (.+?)(?= et |$)", suite)
     lire = bool(re.search(r"\b(lis|lire|relis|dis|dire|dit)\b", n))
-    qui = ((de[1] or de[2]) if de else "").strip()
+    qui = re.sub(r" recu$", "", nom_expediteur((de[1] or de[2]) if de else ""))
     dit = re.search(r"\b(?:ce que|qu est ce que) (?:me |m )?(?:dit|raconte|veut|ecrit|a ecrit|demande) (.+?) (?:sur|dans|par) (?:son|le) ", n)
     qui = qui or (dit[1] if dit else "")
     reste = [x for x in (n.replace(qui, " ") if qui else n).split() if x not in _MOTS_MAIL and not x.isdigit()]
@@ -634,7 +731,7 @@ def _mail_voulu(n):
 
 _MOTS_MAIL = set("""est ce que qu qui pas rendraft demande demandes ecris tu peux pourrais veux vas va voir regarder regarde verifie verifier consulte ouvre ouvrir affiche afficher montre montrer montres montrez donne donner lis lire relis dis dire dit
 raconte ecrit me m moi te t je j ai l le la les un une des de du d a au dans sur et puis ou son mon mes ma ton c quoi quel quelle quels sont avant dernier derniere derniers plus recent deuxieme troisieme quatrieme cinquieme
-nouveau mail mails boite reception recu recus recue envoye venu arrive voix haute s il plait vient viens part y en fast quand demande hier matin soir aujourd hui vous juste non lu lus messagerie courrier""".split())
+nouveau mail mails boite reception par recu recus recue envoye venu arrive voix haute s il plait vient viens part y en fast quand demande hier matin soir aujourd hui vous juste non lu lus messagerie courrier""".split())
 
 
 def courrier(p):
@@ -659,8 +756,9 @@ def courrier(p):
         return ("fenetre", "fermer")
     if re.fullmatch(r"(va|vas|retourne|reviens|passe)( voir| sur| dans| a)+ (mes mails?|ma boite( de reception| mails?| aux lettres)?|la boite de reception)", n):
         return ("boite",)
-    if _mail_voulu(n):
-        return _mail_voulu(n)
+    voulu = _mail_voulu(n)
+    if voulu:
+        return voulu
     m = re.fullmatch(r"(?:va |vas |ouvre |affiche |montre )(?:moi )?(?:sur |voir )?(?:la |ma )?conversation (?:de |d |du |avec )(.+)", n)
     if m and not re.search(r"\b(et|puis)\b", m[1]):
         return ("conversation", m[1])
@@ -1214,7 +1312,7 @@ _CONTRATS = (  # le verbe prononcé décide de ce que l'IA a le droit de faire
 def nature(demande):
     """"etapes" si la demande enchaîne ou demande de chercher, comparer, remplir. Sinon "simple" : une action, exactement celle-là."""
     n = norm(nettoie(demande))
-    return "etapes" if _ETAPES.search(n) or len(n.split()) > 18 else "simple"
+    return "etapes" if objectif_lien(demande) or _ETAPES.search(n) or len(n.split()) > 18 else "simple"
 
 
 def contrat(demande):
@@ -2065,7 +2163,7 @@ def _agent(demande, mac, ia, demander, confirmer, etapes, memoire, souvenirs, su
     if deja:
         sujet = None
     if sujet:  # le mail, la conversation ou le fichier dont on parle : son texte est déjà là, inutile de regarder l'écran
-        ecran_utile = not sujet["texte"]
+        ecran_utile = not sujet["texte"] or objectif_lien(demande)
         etat["lecture"] = f"{sujet['titre']}\n{sujet['texte']}"[:4800]
         if sujet["genre"] == "fichier":
             etat["document"] = True
@@ -2126,6 +2224,9 @@ def _agent(demande, mac, ia, demander, confirmer, etapes, memoire, souvenirs, su
         genre = "C'est une question ou une envie de discuter, pas un ordre. Réponds tout de suite toi-même, en texte, avec ce que tu sais : la réponse n'est pas à l'écran, et rien ne manque. Deux à quatre phrases utiles et concrètes. Si tu n'es pas sûre d'un point, dis-le."
         if suite:
             genre = f"Elle continue sur ta réponse d'avant, à propos de « {suite[:200]} ». " + genre
+    if objectif_lien(demande):
+        ecran_utile, libre = True, False
+        genre += " Cherche le lien dans le contexte affiché. Après ouverture, relis la page pour répondre à la question. Si son texte manque, utilise voir."
     connus = []
 
     def savoirs(vue=None):

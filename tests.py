@@ -602,7 +602,14 @@ def test_encore(monkeypatch):
     f,_,_=monte(monkeypatch,["Pistache, descends un peu.","Encore.","Pistache, encore.","Pistache, encore."],ELS()); assert f==[("defiler","bas",.4)]*4
 def test_chercher_sans_demander(monkeypatch):
     monkeypatch.setattr(FauxMac,"fichiers",lambda s,n:["/x/bilan mars.docx"] if "bilan" in n else [],raising=False); monkeypatch.setattr(FauxMac,"ouvrir_fichier",lambda s,n,d:(s.fait.append(("fichier",n)),"")[1],raising=False)
-    assert monte(monkeypatch,["Pistache, cherche recette de crêpes."],ELS())[0]==[("recherche","recette de crêpes")]
+    url = "https://cuisine.invalid/crepes"
+    monkeypatch.setattr(FauxMac,"resultats",lambda s,q:[{"nom":"Recette de crêpes"}],raising=False)
+    monkeypatch.setattr(FauxMac,"adresse_de",lambda s,e:url,raising=False)
+    monkeypatch.setattr(FauxMac,"_page",lambda s:(url,True),raising=False)
+    monkeypatch.setattr(FauxMac,"page_absente",lambda s:False,raising=False)
+    monkeypatch.setattr(FauxMac,"page",["Crêpes", "Ingrédients", "Préparation"])
+    monkeypatch.setattr(FauxMac,"montre_texte",lambda s,t:s.fait.append(("montre",t)),raising=False)
+    assert monte(monkeypatch,["Pistache, cherche recette de crêpes."],ELS())[0]==[("recherche","recette de crêpes"),("site",url),("montre","Ingrédients")]
     assert monte(monkeypatch,["Pistache, cherche bilan mars."],ELS())[0]==[("fichier","bilan mars")]
     assert monte(monkeypatch,["Pistache, cherche Camille Durand.","Non."],ELS())[0]==[]   # nom propre : jamais chez Google sans accord
 def test_verrou_reseau():
@@ -654,6 +661,11 @@ def test_conversation_sans_lire_l_ecran():
     for p in ("c'est quoi une dyslexie phonologique ?","je suis fatiguée","pourquoi le ciel est bleu ?"): assert not c.besoin_ecran(p),p
 def test_ecran_lu_d_avance(monkeypatch):
     importe(monkeypatch); import mac as M; x=M.Mac.__new__(M.Mac); n=[]; x._regarde=lambda *a:(time.sleep(.2),n.append(1),{"n":len(n)})[2]
+    app=MagicMock()
+    app.processIdentifier.return_value=12345
+    monkeypatch.setattr(M,"app_devant",lambda:app)
+    monkeypatch.setattr(M,"attr",lambda e,k:"fen")
+    x._fenetre=lambda:"fen"
     x.prepare(); time.sleep(.25); t0=time.time(); assert x.regarder()=={"n":1} and time.time()-t0<.05; assert x.regarder()=={"n":2}
 def test_date():
     assert c.quand(time.struct_time((2026,12,22,14,5,0,1,356,0)))=="mardi 22 décembre 2026, 14 h 05"
@@ -967,9 +979,8 @@ def test_jamais_de_fichier_supprime(monkeypatch):
     for t in ("Placer dans la corbeille","Vider la corbeille…","Supprimer immédiatement…"):
         with pytest.raises(V.SuppressionRefusee): V.AS.AXUIElementPerformAction(t,"AXPress")
     V.AS.AXUIElementPerformAction("Nouveau dossier","AXPress"); assert fait==["Nouveau dossier"]
-    V.permet_suppression(True); V.AS.AXUIElementPerformAction("Placer dans la corbeille","AXPress")
+    with pytest.raises(V.SuppressionRefusee): V.AS.AXUIElementPerformAction("Placer dans la corbeille","Name:AXPress")
     with pytest.raises(V.SuppressionRefusee): V.AS.AXUIElementPerformAction("Vider la corbeille…","AXPress")
-    V.permet_suppression(False)
 def test_rien_ne_se_colle(monkeypatch):
     importe(monkeypatch); from mac import entre
     assert entre("BONJOUR\nbonjour",(8,8),"Absente lundi.",True)=="Absente lundi.\n" and entre("il va bien",(5,5),"très")==" très" and entre("il va",(5,5),"bien")==" bien" and entre("",(0,0),"a")=="a" and entre("abc def",(0,3),"xyz")=="xyz"
@@ -1330,14 +1341,9 @@ def test_jette_fichier_chez_les_parents(monkeypatch):
     monkeypatch.setattr(V,"_attr",lambda e,a: e["parent"] if a=="AXParent" else None)
     monkeypatch.setattr(V,"_nom",lambda e: list(e["noms"])); monkeypatch.setattr(V,"_pid",lambda e: 1)
     monkeypatch.setattr(V,"NSRunningApplication",types.SimpleNamespace(runningApplicationWithProcessIdentifier_=lambda p: types.SimpleNamespace(bundleIdentifier=lambda: "com.apple.finder")))
-    try:
-        V.permet_suppression(False)
-        enfant=lambda nom: el("AXStaticText",[],el("AXButton",[nom]))
-        assert V._jette_fichier(enfant("placer dans la corbeille")) and V._jette_fichier(enfant("vider la corbeille")) and V._jette_fichier(el("AXButton",["placer dans la corbeille"]))
-        assert not V._jette_fichier(enfant("nouveau dossier"))
-        V.permet_suppression(True)
-        assert not V._jette_fichier(enfant("placer dans la corbeille")) and V._jette_fichier(enfant("vider la corbeille"))
-    finally: V.permet_suppression(False)
+    enfant=lambda nom: el("AXStaticText",[],el("AXButton",[nom]))
+    assert V._jette_fichier(enfant("placer dans la corbeille")) and V._jette_fichier(enfant("vider la corbeille")) and V._jette_fichier(el("AXButton",["placer dans la corbeille"]))
+    assert not V._jette_fichier(enfant("nouveau dossier"))
 def test_verrou_reseau_evenements(monkeypatch):
     import reseau as R
     for ev,args in (("socket.connect_ex",(object(),("127.0.0.1",443))),("socket.connect_ex",(object(),"localhost")),("socket.connect",(object(),("::1",443))),
@@ -2406,3 +2412,382 @@ def test_parle_de_sujets_sans_texte_garde_le_mail():
 def test_interdit_url_fichier_majuscule_est_document_piege():
     assert _non({"action": "lire_messages", "a": "Marie"}, "résume ce PDF", url="FILE:///Users/x/bilan.pdf")
     assert _non({"action": "ouvrir", "nom": "Terminal"}, "résume ce PDF", url="FILE:///Users/x/doc.pdf")
+
+def test_lien_avec_objectif():
+    for phrase in ("Clique sur le lien du mail pour vérifier si j’ai signé",
+                   "Ouvre le lien pour voir si le document est signé",
+                   "Vérifie si j'ai signé en cliquant sur le lien"):
+        assert c.verification_signature(phrase)
+        assert c.comprends(phrase) is None and c.nature(phrase) == "etapes"
+    assert c.nature("Clique sur Consulter") == "simple"
+    assert not c.objectif_lien("Écris clique sur le lien pour vérifier si j'ai signé")
+
+def test_signature_lecture_seule(monkeypatch):
+    A = importe(monkeypatch)
+    mac = MagicMock()
+    co = A.courrier.Courrier(mac, lambda e,k:e.get(k))
+    url = "https://exemple.invalid/document"
+    lien = {"AXRole":"AXLink", "AXTitle":"Consulter le document", "AXURL":url}
+    corps = {"AXChildren":[lien, dict(lien,AXTitle="Signer maintenant"), dict(lien,AXURL="mailto:test@example.invalid")]}
+    co.fenetre = mac._fenetre()
+    co.lit_mail = lambda **kw: {"liens":co._liens(corps), "texte":"Contrat fictif"}
+    mac._attend.side_effect = lambda test,*args:test()
+    mac._page.return_value = (url,True)
+    mac.lire.return_value = []
+    mac.voit.return_value.lignes.return_value = ["Statut : non signé"]
+    gestes = []
+    monkeypatch.setattr(A.courrier.AS,"AXUIElementPerformAction",lambda e,a:gestes.append((e,a)) or 0)
+    assert "non signé" in co.verifie_signature()
+    assert gestes == [(lien,"AXPress")]
+    mac._montre.assert_called_once_with({"ref": lien})
+    assert "changé" in co.verifie_signature({"genre":"mail","texte":"Autre"})
+    corps["AXChildren"].append(dict(lien,AXURL=url+"2"))
+    assert "unique" in co.verifie_signature()
+    assert len(gestes)==1
+    corps["AXChildren"].pop()
+    mac._page.return_value = (url+"3",True)
+    assert "non vérifiée" in co.verifie_signature()
+    mac.lire.assert_called_once()
+
+def test_refus_clic_brut(monkeypatch):
+    V, el, etat = _verrou_envoi(monkeypatch)
+    V._Q.CGEventGetType.return_value = V._Q.kCGEventLeftMouseDown
+    for genre,app in (("chat","com.apple.MobileSMS"),("mail","com.apple.mail"),("","com.apple.finder")):
+        etat.update(genre=genre,appli=app)
+        V._AS.AXUIElementCopyElementAtPosition.return_value = (0,el("AXButton",["icone"]))
+        with pytest.raises(V.GesteRefuse): V.Q.CGEventPost(0,object())
+    V._AS.AXUIElementCopyElementAtPosition.return_value = (1,None)
+    with pytest.raises(V.GesteRefuse): V.Q.CGEventPost(0,object())
+    V._Q.CGEventPost.assert_not_called()
+
+
+def test_pointeur_seulement_pour_action_autorisee(monkeypatch):
+    V, el, etat = _verrou_envoi(monkeypatch)
+    appuis, vues = [], []
+    V.AS.indique = vues.append
+    monkeypatch.setattr(V._AS, "AXUIElementPerformAction", lambda e,a: appuis.append(e) or 0)
+    lien = el("AXLink", ["consulter le document"])
+    V.AS.AXUIElementPerformAction(lien, "AXPress")
+    for genre in ("mail", "chat"):
+        etat["genre"] = genre
+        for action in ("AXPress", "Name:Envoyer"):
+            with pytest.raises(V.EnvoiRefuse):
+                V.AS.AXUIElementPerformAction(el("AXButton", ["sendButton"]), action)
+    assert appuis == vues == [lien]
+
+def test_clic_incertain_pas_de_second_geste(monkeypatch):
+    importe(monkeypatch)
+    import mac
+    m = mac.Mac.__new__(mac.Mac)
+    m._montre = lambda e: (100,110)
+    m._souris = MagicMock()
+    monkeypatch.setattr(mac.AS, "AXUIElementCopyActionNames", lambda *args: (0,["AXPress"]))
+    monkeypatch.setattr(mac.AS, "AXUIElementPerformAction", lambda *args: -25200)
+    assert "confirmer" in m._clique({"genre":"bouton", "ref":object()})
+    m._souris.assert_not_called()
+
+def test_signature_se_souvient_du_mail(monkeypatch):
+    A = importe(monkeypatch)
+    p = A.Pistache.__new__(A.Pistache)
+    p.memoire = c.Memoire()
+    p.ecran, p.mac, p.dire = MagicMock(), MagicMock(), MagicMock()
+    p.memoire.parle_de("mail", "Contrat fictif", "Texte fictif", "Mail")
+    p.memoire.retiens("Lis ce mail", "Texte fictif")
+    p.mac._navigateur_devant.return_value = False
+    p.mac.courrier.verifie_signature.return_value = "Statut fictif"
+    phrase = "Clique sur le lien pour vérifier si j’ai signé"
+    p._traiter(phrase)
+    p.mac.courrier.verifie_signature.assert_called_once_with(p.memoire.sujet,phrase)
+    assert phrase in p.memoire.intimes
+
+def test_lien_unique_et_lecture_page(monkeypatch):
+    assert c.comprends("Clique sur le lien du mail")==[(None,("lien_courant",))]
+    assert c.comprends("Lis-moi cette page en entier")==[(None,("lecture_page",))]
+    A=importe(monkeypatch)
+    mac=A.Mac.__new__(A.Mac)
+    mac._navigateur_devant=lambda: True
+    mac._page=lambda: ("https://lecture.invalid/", True)
+    mac._fenetre=lambda: 1
+    position=[0]
+    mac._position_page=lambda: ("barre",position[0]/4)
+    mac.voit=lambda frais: types.SimpleNamespace(lignes=lambda:["Même titre"])
+    mac.lire=lambda: ["Début"]+(["Fin"] if position[0]==4 else [])
+    def descend(sens,pages):
+        assert sens=="bas"
+        position[0]+=1
+    mac.defiler=descend
+    assert mac.parcourt(lambda:None)=="Début\nFin" and position[0]==4
+    mac._page=lambda: ("https://lecture.invalid/"+str(position[0]),True)
+    position[0]=0
+    assert "changé" in mac.parcourt(lambda:None) and position[0]==1
+
+def test_recette_ne_confond_pas_resultats_et_page():
+    import web
+    m=MagicMock()
+    m.resultats.return_value=[{"nom":"Recette de ratatouille","url":"https://recettes.invalid/liste"},
+                              {"nom":"Ratatouille : recette","url":"https://recettes.invalid/plat"}]
+    m.adresse_de.side_effect=lambda e:e["url"]
+    m._page.side_effect=lambda:(m.site.call_args.args[0],True)
+    m.page_absente.return_value=False
+    m.lire.side_effect=[["Liste de ratatouilles"],["Ratatouille","Ingrédients","Étapes"]]
+    assert "recettes.invalid" in web.trouve_page(m,"bonne recette de ratatouille",lambda:None,lambda s:None)
+    assert m.site.call_count==2
+    m.montre_texte.assert_called_once_with("Ingrédients")
+
+def test_curseur_ordres():
+    assert c.comprends("Place ton curseur sur le bouton Alpha")==[(None,("pointer","alpha"))]
+    assert c.comprends("Clique")==[(None,("ici",))]
+    assert c.comprends("Clique avec ton curseur sur Bravo")==[(None,("cliquer","Bravo"))]
+    assert c.comprends("Utilise ton curseur pour cliquer sur le lien Charlie")==[(None,("cliquer","Charlie"))]
+    assert c.comprends("Cache ton curseur")==[(None,("cache_pointeur",))]
+    assert c.comprends("Clique sur le lien dans ce mail")==[(None,("lien_courant",))]
+
+def test_curseur_cible_changee(monkeypatch):
+    importe(monkeypatch)
+    import mac
+    m=mac.Mac.__new__(mac.Mac)
+    m._montre=lambda e:(20,30)
+    m._fenetre=lambda:1
+    m._navigateur_devant=lambda:True
+    m._page=lambda:("https://exemple.invalid/",True)
+    cible={"ref":{"AXTitle":"Alpha","AXEnabled":1}}
+    monkeypatch.setattr(mac,"attr",lambda e,k:e.get(k))
+    m.element_au_point=lambda x,y:cible
+    assert m.pointer(cible) and m.cible_pointee()==cible and m.repere is None
+    m.pointer(cible)
+    cible["ref"]["AXTitle"]="Envoyer"
+    assert m.cible_pointee() is None
+    m.pointer(cible)
+    m.element_au_point=lambda x,y:{"ref":{"AXTitle":"Autre"}}
+    assert m.cible_pointee() is None
+    m.pointer(cible)
+    m._fenetre=lambda:2
+    assert m.cible_pointee() is None
+
+def test_reveil_ne_reactive_pas_safari(monkeypatch):
+    importe(monkeypatch)
+    import mac
+    m=mac.Mac.__new__(mac.Mac)
+    safari,texte=MagicMock(),MagicMock()
+    safari.processIdentifier.return_value=23
+    texte.processIdentifier.return_value=24
+    safari.isTerminated.return_value=False
+    m.cible=safari
+    devant=[texte]
+    monkeypatch.setattr(mac,"app_devant",lambda:devant[0])
+    monkeypatch.setattr(mac,"attr",lambda e,k:"document")
+    m._fenetre=lambda:"document"
+    m._regarde=lambda:{"app":m.appli().processIdentifier()}
+    m.prepare()
+    m._avance["fil"].join(1)
+    assert m._avance["vue"]=={"app":24}
+    safari.activateWithOptions_.assert_not_called()
+    devant[0]=safari
+    assert m.regarder()=={"app":23}
+
+def test_ecriture_objectif_et_destination():
+    assert c.quelles_applis("Codex",["ChatGPT"])==["ChatGPT"]
+    for p in ("Écris dans le chat de Codex : Bonjour", "Clique sur le chat de Codex et écris Bonjour", "Écris Bonjour dans Codex"):
+        assert c.comprends(p)==[(None,("ecrire_chat","Bonjour",True))]
+    assert c.comprends("Écris un mail de réponse pour dire merci")[0][1][0]=="reponse_mail"
+    assert c.comprends("écris : Bonjour dans le chat")[0][1][0]=="dicter"
+
+def test_reponse_verifie_message(monkeypatch):
+    A=importe(monkeypatch)
+    m=MagicMock()
+    co=A.courrier.Courrier(m,lambda *a:None)
+    mail={"texte":"Visite mardi", "de":"Atelier Azur","sujet":"Visite"}
+    co.lit_mail=lambda:dict(mail,texte="Visite vendredi")
+    with pytest.raises(A.courrier.Souci,match="changé"):
+        co.repond_mail("Merci",mail)
+    m.saisir.assert_not_called()
+
+def test_codex_sans_envoi(monkeypatch):
+    V,el,etat=_verrou_envoi(monkeypatch)
+    etat.update(genre="chat",appli="com.openai.codex")
+    assert V.saut_interdit(1)
+    assert V._bouton_envoi(el("AXButton",["sendButton"]))
+    assert c.comprends("Rédige dans le chat de Codex une réponse pour dire merci")[0][1][0]=="rediger_chat"
+    assert c.comprends("Écris dans le chat de Codex : une réponse")[0][1][1]=="une réponse"
+    assert not c.comprends("Écris dans le chat de Codex")[0][1][1]
+
+def test_redaction_change_application(monkeypatch):
+    A = importe(monkeypatch)
+    monkeypatch.setattr(A, "attr", lambda *args: "Discussion")
+    a = A.Pistache.__new__(A.Pistache)
+    a.mac = m = MagicMock()
+    a.memoire = a.fiche = a.ecran = MagicMock()
+    app = m.appli.return_value
+    m.lire.return_value = ["Visite mardi"]
+    m._cible_si_devant.return_value = False
+    a.ia = lambda *args, **kw: "Merci pour la visite."
+    assert "changé" in a.rediger("Rédige une réponse", chat=True)
+    m._cible_si_devant.assert_called_once_with(app)
+    m.ecrire_chat.assert_not_called()
+
+def test_chat_modifie_pendant_redaction(monkeypatch):
+    importe(monkeypatch)
+    import mac
+    m = mac.Mac.__new__(mac.Mac)
+    app = MagicMock()
+    m.appli = lambda: app
+    m._fenetre = lambda: "fenêtre"
+    m.champ_discussion = lambda: "champ"
+    m._saisir = MagicMock()
+    monkeypatch.setattr(mac, "attr", lambda e, k: "nouveau texte" if k == "AXValue" else "titre")
+    assert "changé" in m.ecrire_chat("Bonjour", ("champ", "", "titre"))
+    m._saisir.assert_not_called()
+
+def test_questions_sur_la_fenetre():
+    for phrase in ("Tu vois mon écran ?", "Qu'est-ce que j'ai devant moi ?", "Tu vois ce que je vois ?",
+                   "Regarde ce que j'ai à l'écran", "Est-ce que tu vois le chat ?", "Pourquoi ça bloque sur mon écran ?"):
+        assert c.comprends(phrase) == [(None, ("voir", phrase))], phrase
+    for phrase in ("Écris dans le chat : tu vois mon écran ?", "Tu vois Marie demain ?", "Clique sur le lien à l'écran",
+                   "Regarde mon écran et clique sur le chat", "Explique la différence entre deux écrans"):
+        assert not g.a_voir(phrase)
+    assert g.suite_visuelle("Et là ?")
+    assert not g.suite_visuelle("Et là clique")
+
+def test_cache_meme_fenetre(monkeypatch):
+    importe(monkeypatch)
+    import mac
+    m = mac.Mac.__new__(mac.Mac)
+    app = MagicMock()
+    app.processIdentifier.return_value = 10
+    monkeypatch.setattr(mac, "app_devant", lambda: app)
+    monkeypatch.setattr(mac, "attr", lambda e,k: "Titre" if k == "AXTitle" else "fen")
+    boite = dict(pid=10, quand=time.time(), fen="fen", titre="Titre")
+    monkeypatch.setattr(mac, "dernier_geste", lambda: 0)
+    assert m._meme_vue(boite)
+    assert not m._meme_vue(dict(boite, titre="Ancien onglet"))
+    monkeypatch.setattr(mac, "dernier_geste", lambda: boite["quand"] + 0.1)
+    assert not m._meme_vue(boite)
+
+def test_reponse_implicite_mail(monkeypatch):
+    for phrase in ("Tu peux lui répondre de corriger ça ?", "Tu peux lui répondre OK pour le rdv ?",
+                   "Réponds-lui OK pour le rendez-vous", "Dis-lui que je suis disponible mardi"):
+        assert c.comprends(phrase)[0][1][0] == "rediger"
+    assert c.comprends("Réponds-lui juste OK")[0][1] == ("dis_lui", "OK")
+    A = importe(monkeypatch)
+    monkeypatch.setattr(A, "attr", lambda *args: "Rendez-vous")
+    a = A.Pistache.__new__(A.Pistache)
+    a.mac = m = MagicMock()
+    a.memoire = c.Memoire()
+    a.fiche = c.Fiche()
+    a.ecran = MagicMock()
+    m.appli.return_value.bundleIdentifier.return_value = "com.apple.mail"
+    co = m.courrier
+    co.signature.return_value = ""
+    co._sans_brouillon.return_value = None
+    mail = {"de":"Atelier Azur", "sujet":"Visite", "texte":"Mardi vous convient-il ?"}
+    co.lit_mail.return_value = mail
+    a.ia = MagicMock(return_value="Mardi me convient.")
+    phrase = "Tu peux lui répondre OK pour le rdv ?"
+    a.executer(c.comprends(phrase)[0][1], phrase)
+    assert mail["texte"] in a.ia.call_args.args[1]
+    co.repond_mail.assert_called_once_with("Mardi me convient.", mail)
+    m.dicter.assert_not_called()
+    m.appli.return_value.bundleIdentifier.return_value = "com.apple.Terminal"
+    a.voir = MagicMock(return_value="Proposition")
+    assert "Proposition" in a.executer(c.comprends(phrase)[0][1], phrase)
+    m.dicter.assert_not_called()
+    co.ecrit_message.assert_not_called()
+
+def test_demande_adressee_au_terminal(monkeypatch):
+    A = importe(monkeypatch)
+    monkeypatch.setattr(A, "attr", lambda *args: "Console")
+    a = A.Pistache.__new__(A.Pistache)
+    a.mac = m = MagicMock()
+    a.memoire = c.Memoire()
+    a.voir = a.ia = MagicMock()
+    m.appli.return_value.bundleIdentifier.return_value = "com.mitchellh.ghostty"
+    for phrase, contenu in [
+        ("Dis-lui de fix les pb", "corriger les problèmes"),
+        ("Écris-lui de corriger les erreurs", "corriger les erreurs"),
+        ("Tu peux lui écrire de vérifier ça ?", "vérifier ça"),
+        ("Tu peux lui répondre de fix ça ?", "corriger ça"),
+        ("Tu peux lui demander de les corriger ?", "les corriger"),
+        ("Dis lui de ne pas toucher au fichier", "ne pas toucher au fichier"),
+        ("Demande-lui de vérifier ça", "vérifier ça"),
+        ("Tu peux lui dire d'arrêter ?", "arrêter")]:
+        cmd = c.comprends(phrase)[0][1]
+        assert a.executer(cmd, phrase) == "« Peux-tu " + contenu + " ? »"
+    a.ia.assert_not_called()
+    m.dicter.assert_not_called()
+    m.ecrire_chat.assert_not_called()
+    m.touche.assert_not_called()
+
+def test_attente_carte_ne_remplace_pas_reponse(monkeypatch):
+    A = importe(monkeypatch)
+    ui = A.Interface.__new__(A.Interface)
+    ui.numero, ui.etat_, ui.bandeau_etat = 5, "agit", MagicMock()
+    ui._attente(5, 3)
+    assert "3 s" in ui.bandeau_etat.setStringValue_.call_args.args[0]
+    ui.numero = 6
+    ui._attente(5, 4)
+    ui.etat_ = "veille"
+    ui._attente(6, 5)
+    assert ui.bandeau_etat.setStringValue_.call_count == 1
+
+def test_moteur_silencieux(monkeypatch):
+    import moteur
+    m = moteur.Moteur.__new__(moteur.Moteur)
+    m.modele, m._relance, m.proc = "local", MagicMock(), None
+    m._requete = MagicMock(side_effect=RuntimeError())
+    horloge = MagicMock()
+    horloge.monotonic.side_effect = [0, 46]
+    monkeypatch.setattr(moteur, "time", horloge)
+    with pytest.raises(TimeoutError):
+        m("consignes", "essai", lambda: None, maxi=1)
+
+def test_mail_recu_nom_seul(monkeypatch):
+    A = importe(monkeypatch)
+    a = A.Pistache.__new__(A.Pistache)
+    a.mac, a.memoire = MagicMock(), c.Memoire()
+    co = a.mac.courrier = A.courrier.Courrier(a.mac, None)
+    co.boite = co._efface_recherche = MagicMock()
+    faux = dict(de="Autre", sujet="Atelier Azur", neuf=True)
+    bon = dict(de="Atelier Azur", sujet="Confirmation", neuf=True, quand="hier", texte="Essai")
+    co.mails = lambda *args: [faux]
+    co._cherche = MagicMock(return_value=[faux, bon, dict(bon, sujet="Ancien")])
+    co._affiche = MagicMock(return_value=True)
+    co.lit_mail = lambda m: m
+    for p in ("trouve le dernier mail de Atelier Azur que j'ai reçu",
+              "cherche-moi le dernier mail d’Atelier Azur que j’ai reçu",
+              "retrouve le dernier mail que j'ai reçu de Atelier Azur",
+              "montre le dernier courriel de la part de Atelier Azur que je viens de recevoir"):
+        cmd = c.comprends(p)[0][1]
+        assert cmd == ("mail", "atelier azur", 1, True)
+        a.executer(cmd, p)
+        co._cherche.assert_called_with("atelier azur")
+        co._affiche.assert_called_with(bon)
+    assert c.nom_expediteur("Atelier Azur que j’ai reçu") == "Atelier Azur"
+    assert c.nom_expediteur("Maison de la Gare") == "Maison de la Gare"
+    assert not c.comprends("trouve le dernier mail d’Atelier Azur que j’ai envoyé")
+    co._cherche.return_value = [faux]
+    with pytest.raises(A.courrier.Souci):
+        co.ouvre_mail("atelier azur", par_nom=True)
+
+def test_message_recu_dans_mail():
+    p = "Est-ce que tu peux m'afficher le dernier message que j'ai reçu ?"
+    assert c.message_dans_mail(p, "com.apple.mail") == ("mail", "", 1, True)
+    assert c.message_dans_mail(p, "com.apple.MobileSMS") is None
+    assert c.message_dans_mail("Dans Mail affiche le dernier message reçu", "com.apple.finder") == ("mail", "", 1, True)
+    for p in ("montre le dernier message reçu de chez Atelier Azur",
+              "trouve le dernier message d'Atelier Azur que j'ai reçu",
+              "affiche le dernier message reçu de la part de Atelier Azur",
+              "ouvre le dernier message d'Atelier Azur reçu"):
+        assert c.message_dans_mail(p, "com.apple.mail") == ("mail", "atelier azur", 1, True)
+    for p in ("lis mon dernier message dans Messages", "supprime le dernier message",
+              "ouvre le dernier message que j'ai envoyé", "écris le dernier message"):
+        assert c.message_dans_mail(p, "com.apple.mail") is None
+
+def test_mail_meme_jour_en_ordre_inverse(monkeypatch):
+    A = importe(monkeypatch)
+    co = A.courrier.Courrier(MagicMock(), None)
+    heures = ["08:31", "09:02", "15:45"]
+    co._un = lambda ligne, *args, **kw: ligne
+    co.attr = lambda e, k: heures if k == "AXRows" else e
+    assert co._rangees("table") == heures[::-1]
+    heures.reverse()
+    assert co._rangees("table") == heures

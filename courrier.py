@@ -5,9 +5,9 @@ import re
 import subprocess
 import time
 from collections import deque
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
-from coeur import norm, phonetique, score
+from coeur import nom_expediteur, norm, phonetique, score
 from verrou import AS
 
 ENVOI = "C'est prêt. Relis, puis clique sur Envoyer : je n'envoie jamais à ta place."
@@ -319,9 +319,13 @@ class Courrier:
         """Les lignes de la liste, la plus récente d'abord, même si Mail les trie dans l'autre sens."""
         l = list(self.attr(table, "AXRows") or [])
         if len(l) > 1:
-            date = lambda x: jour(str(self.attr(self._un(x, _CELLULE + "dateLabel", maxi=60), "AXValue") or ""))
+            def date(x):
+                valeur = str(self.attr(self._un(x, _CELLULE + "dateLabel", maxi=60), "AXValue") or "")
+                d = jour(valeur)
+                heure = re.search(r"\b(\d{1,2})\s*[:h]\s*(\d{2})\b", valeur)
+                return (*d, int(heure[1]), int(heure[2])) if d and heure else d
             premier, dernier = next((d for d in map(date, l[:3]) if d), None), next((d for d in map(date, l[:-4:-1]) if d), None)
-            if premier and dernier and premier < dernier:
+            if premier and dernier and (premier[:3] < dernier[:3] or len(premier) == len(dernier) and premier < dernier):
                 l.reverse()
         return l
 
@@ -405,21 +409,30 @@ class Courrier:
             self.mac.touche("echap")
             time.sleep(0.15)
 
-    def ouvre_mail(self, mots="", rang=1):
+    def ouvre_mail(self, mots="", rang=1, par_nom=False):
         """Sélectionne un mail et le lit. Sans précision : le plus récent."""
+        # Le modèle peut aussi proposer un expéditeur avec la relative entière.
+        mots = nom_expediteur(mots)
         self.boite()
         l = self.mails(12 if not mots else 25, bool(mots))
         if mots:
             cle = lambda m: (m["de"], m["sujet"], f"{m['de']} {m['sujet']}")
             def choix(l):  # « le mail du cabinet Morel » : celui qu'il a écrit, avant un mail qui ne fait que parler de lui
-                return [m for m in l if ressemble(mots, m["de"]) >= 0.95] or meilleur(l, mots, cle)
+                noms = [m for m in l if ressemble(mots, m["de"]) >= 0.95]
+                return noms if par_nom or noms else meilleur(l, mots, cle)
             def expediteur(l):  # pour une conversation, Mail n'affiche qu'un bout du nom : l'en-tête d'un mail déjà lu le donne en entier
                 for m in [m for m in l if not m["neuf"] and 0.4 <= ressemble(mots, m["de"]) < 0.95][:3]:
                     nom, adresse = (self._entete(m) or [("", "")])[0]
                     if ressemble(mots, f"{nom} {re.sub(r'[^a-zA-Z]+', ' ', adresse)}") >= 0.95:
                         return [m]
                 return []
-            l = choix(l) or choix(self.mails(110, True)) or (lambda t: [m for m in t if ressemble(mots, m["de"]) >= 0.95] or expediteur(t) or choix(t))(self._cherche(mots))
+            l = choix(l)
+            if len(l) < rang:
+                l = choix(self.mails(110, True)) or l
+            if len(l) < rang:
+                resultats = self._cherche(mots)
+                noms = [m for m in resultats if ressemble(mots, m["de"]) >= 0.95]
+                l = noms or expediteur(resultats) or choix(resultats)
             if not l:
                 self._efface_recherche()
                 raise Souci(f"Je ne trouve pas de mail pour « {mots} ».")
@@ -445,11 +458,21 @@ class Courrier:
 
         def bon():
             vu = entete()
-            return debut in norm(vu[0]) and (deja or vu != avant or ressemble(m["de"], re.sub(r"\s*<.*", "", vu[1])) >= 0.8)
+            if debut not in norm(vu[0]) or not vu[0].strip():
+                return False
+            meme_expediteur = ressemble(m["de"], re.sub(r"\s*<.*", "", vu[1])) >= 0.8
+            return meme_expediteur or ((deja or vu != avant) and self.attr(m["ref"], "AXSelected") in (True, 1))
         return self.mac._attend(bon, 3, 0.15)
 
     def _fenetre_lue(self):
         """La fenêtre du mail qu'elle a sous les yeux : la sienne s'il est ouvert à part, sinon celle de la liste."""
+        # Le message au premier plan est déjà la bonne fenêtre, y compris
+        # lorsque plusieurs fenêtres de Mail sont ouvertes.
+        if self.mac.appli().bundleIdentifier() == "com.apple.mail":
+            f = self.mac._fenetre()
+            if f is not None and self._un(f, "message_view", "_MAIL_MESSAGE_CONTENT", limite=0.5) is not None and self._un(f, "Mail.subjectField", limite=0.2) is None:
+                self.fenetre = f
+                return
         self._ouvre("Mail", "Mail.messageList", "message_view", "_MAIL_MESSAGE_CONTENT")
         f = self.mac._fenetre()
         if f is not None and self._un(f, "Mail.subjectField", "Mail.messageList", limite=0.6) is None and self._un(f, "message_view", "_MAIL_MESSAGE_CONTENT", limite=0.6) is not None:
@@ -457,7 +480,7 @@ class Courrier:
         else:
             self.fenetre, _ = self._ouvre("Mail", "Mail.messageList")
 
-    def lit_mail(self, m=None):
+    def lit_mail(self, m=None, avec_liens=False):
         """Le mail affiché : expéditeur, sujet, texte."""
         if m is None:
             self._fenetre_lue()
@@ -477,9 +500,90 @@ class Courrier:
         corps = self._un(vue, "_MAIL_MESSAGE_BODY")
         self.mac._attend(lambda: bool(self._textes(corps, 200, 0.5)), 2.5, 0.2)
         r = {"de": de or (m["de"] if m else ""), "quand": m["quand"] if m else "", "sujet": m["sujet"] if m else "", "texte": self._corps(corps)}
+        if avec_liens:
+            r["liens"] = self._liens(corps)
         if len(fil) > 1:
             r["fil"] = "".join(f"\n\nAutre message de la même conversation, écrit par {a} :\n{t[:1200]}" for v, a in fil[1:4] for t in [self._corps(self._un(v, "_MAIL_MESSAGE_BODY"), 1200, 0.6)] if t)
         return r
+
+    def _liens(self, corps):
+        """Seulement les liens du corps choisi, jamais la barre d’outils ni le reste du fil."""
+        pile, liens, fin = [corps], {}, time.monotonic() + 2
+        for _ in range(2500):
+            if not pile:
+                return list(liens.items())
+            if time.monotonic() >= fin:
+                break
+            e = pile.pop()
+            if e is None:
+                continue
+            if self.attr(e, "AXRole") != "AXLink":
+                pile.extend(self.attr(e, "AXChildren") or [])
+                continue
+            url = str(self.attr(e, "AXURL") or "")
+            try:
+                u = urlsplit(url)
+                if u.scheme != "https" or not u.hostname or u.username is not None:
+                    continue
+            except ValueError:
+                continue
+            nom = norm(" ".join(str(self.attr(e, k) or "") for k in ("AXTitle", "AXDescription", "AXValue"))
+                       + " " + " ".join(self._textes(e, 40, 0.1)))
+            if re.search(r"\b(signer|sign now|confirmer|valider|accepter|envoyer|payer|supprimer|desabonner|unsubscribe)\b", nom):
+                continue
+            if re.search(r"\b(consulter|voir|afficher|ouvrir|acceder|suivre|view|review|open|statut|status|telecharger)\b", nom):
+                liens[url] = e
+        return []  # parcours incomplet, impossible de garantir un choix unique
+
+    def verifie_signature(self, sujet=None, phrase="", ouvrir_seul=False):
+        """Un seul AXPress, puis lecture seule. Aucun clic par coordonnées en cas d'échec."""
+        nomme = re.search(r"\b(?:mail|courriel) (?:de |d |du )(.+?)(?: pour | et | afin |$)", norm(phrase))
+        if re.search(r"\b(dernier|premier|deuxieme|autre) (mail|courriel)\b", norm(phrase)):
+            return "Affiche d’abord le mail concerné pour que je puisse vérifier son lien."
+        m = self.lit_mail(avec_liens=True)
+        if nomme and nomme[1] not in norm(m["de"]):
+            return "Le nom indiqué ne correspond pas à l’expéditeur. Je n’ai rien ouvert."
+        if sujet and sujet.get("genre") == "mail" and sujet.get("texte"):
+            if not m["texte"].strip() or not sujet["texte"].startswith(m["texte"][:6000]):
+                return "Le mail affiché a changé. Je n’ai ouvert aucun lien."
+        if len(m["liens"]) != 1:
+            return "Je ne trouve pas de lien de consultation unique dans ce mail. Je n’ai rien ouvert."
+        url, ref = m["liens"][0]
+        mac = self.mac
+        mac._montre({"ref": ref})
+        if (self.fenetre != mac._fenetre() or self.attr(ref, "AXRole") != "AXLink"
+                or str(self.attr(ref, "AXURL") or "") != url):
+            return "Le lien ou la fenêtre a changé. Je n’ai rien ouvert."
+        if AS.AXUIElementPerformAction(ref, "AXPress") not in (0, -25204, -25200):
+            return "Mail n’a pas pu ouvrir ce lien."
+
+        def page():
+            if not mac._navigateur_devant():
+                return False
+            mac._vise()
+            adresse, chargee = mac._page()
+            return chargee and adresse == url
+
+        if ouvrir_seul:
+            return "" if mac._attend(page, 5, 0.2) else "J’ai activé le lien, mais je ne peux pas confirmer la page d’arrivée."
+        if not mac._attend(page, 8, 0.2):
+            return "Je ne peux pas confirmer que la bonne page est ouverte. Signature non vérifiée."
+        lignes = mac.lire()
+
+        def indices(lignes):
+            return [l.strip() for l in lignes if len(l) <= 180 and re.search(
+                r"\b(signe[es]*|signature[s]?|a signer|signed|awaiting signature)\b", norm(l))]
+
+        preuves = indices(lignes)
+        if not preuves and page():
+            vue = mac.voit(0)
+            preuves = indices(vue.lignes()) if vue else []
+        if not page() or not preuves:
+            return "Je n’ai pas pu vérifier ta signature sur cette page."
+        citation = "La page indique « " + " » · « ".join(preuves[:4]) + " »."
+        if len(preuves) == 1 and re.search(r"\b(vous avez (deja )?signe|votre signature a ete (enregistree|recue)|you have signed)\b", norm(preuves[0])):
+            return citation
+        return citation + " Je ne peux pas confirmer ta signature personnelle."
 
     def _corps(self, corps, maxi=3500, limite=2.5):
         """Le texte d'un message, sans l'ancien message cité dessous ni les boutons de Mail."""
@@ -541,17 +645,31 @@ class Courrier:
             return f"Le mail pour {nom} est prêt, à l'adresse {adresse}. Relis, puis clique sur Envoyer : je n'envoie jamais à ta place."
         return f"Le mail pour {re.sub(r' *<.*', '', adresse)} est prêt. Vérifie l'adresse, puis clique sur Envoyer : je n'envoie jamais à ta place."
 
-    def repond_mail(self, texte):
+    def repond_mail(self, texte, attendu=None):
         """Répond au mail affiché, sans envoyer."""
-        self._fenetre_lue()
+        if attendu is not None:
+            actuel = self.lit_mail()
+            if not attendu["texte"].strip() or any(actuel[k] != attendu[k] for k in ("de", "sujet", "texte")):
+                raise Souci("Le mail a changé. Je n’ai pas ouvert de réponse.")
+        else:
+            self._fenetre_lue()
         qui = re.sub(r"\s*<.*", "", str(self.attr(self._un(self.fenetre, "message.from.0"), "AXValue") or "")).strip()
         avant = list(self.attr(self.mac._racine()[1], "AXWindows") or [])
         b = self._un(self.fenetre, "reply")
         if b is None or AS.AXUIElementPerformAction(b, "AXPress") not in (0, -25204):
             raise Souci("Ouvre d'abord le mail auquel répondre.")
         f = self._brouillon(avant)
-        time.sleep(0.4)
-        self.mac.saisir(texte)
+        app, ax = self.mac._racine()
+        def corps_actif():
+            if not self.mac._cible_si_devant(app) or self.mac._fenetre() != f:
+                return False
+            actif = self.attr(ax, "AXFocusedUIElement")
+            return actif is not None and self.attr(actif, "AXRole") in ("AXWebArea", "AXTextArea", "AXLayoutArea")
+        if not self.mac._attend(corps_actif, 1.5, 0.05):
+            raise Souci("Le brouillon est ouvert, mais le corps du mail n’est pas actif. Je n’ai rien écrit.")
+        self.mac._saisir(texte, corps_actif)
+        if not corps_actif() or norm(texte) not in norm(" ".join(self.mac.lire())):
+            raise Souci("Le brouillon est ouvert, mais je ne peux pas vérifier toute la réponse. Je ne la répète pas.")
         vers = re.sub(r"[\u200b-\u206f\ufffc]", "", str(self.attr(self._un(f, "Mail.toField"), "AXValue") or ""))  # dans une conversation, le premier message affiché peut être le sien : c'est le brouillon qui dit à qui on répond
         qui = re.sub(r"\s*<.*", "", vers).strip() or qui
         self.prepare = ("mail", "")

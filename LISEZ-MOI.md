@@ -204,7 +204,7 @@ Un nombre que personne n'a dit et qui n'est affiché nulle part n'est jamais éc
 
 Une page web ou un mail peut contenir des ordres cachés pour piéger une IA. Ces limites sont dans le programme, l'IA ne peut pas les lever :
 
-- **Aucun fichier supprimé.** Ni corbeille, ni « supprimer immédiatement ». Une case des réglages autorise la corbeille, en demandant à chaque fois ; vider la corbeille reste impossible.
+- **Aucun fichier supprimé.** Ni corbeille, ni « supprimer immédiatement ». Vider la corbeille reste impossible.
 - **Aucune commande** lancée dans un Terminal, aucun mot de passe d'administrateur, aucun programme ni installateur ouvert.
 - **Aucun envoi** de mail ou de message.
 - Ce qu'elle a lu dans tes mails, tes messages ou tes documents n'est pas glissé dans une adresse ou une recherche. Cette dernière barrière reconnaît les mots tels quels : un texte codé pourrait lui échapper.
@@ -242,7 +242,9 @@ Le bouton **Réglages** de sa fenêtre (ou « ouvre tes réglages ») permet de 
 - voir, corriger ou effacer ce dont elle se souvient, et relire votre échange en cours ;
 - la faire répondre à voix haute (coupé au départ) ;
 - l'ouvrir au démarrage du Mac ;
-- l'autoriser à mettre des fichiers à la corbeille (coupé au départ).
+- afficher ou masquer le pointeur vert de Pistache.
+
+Dis « Pistache, place ton curseur sur le bouton Continuer », puis « Pistache, clique dessus ». Elle vérifie que le même bouton est toujours sous sa flèche. « Clique ici » utilise la souris du Mac. La flèche verte disparaît automatiquement 1,25 seconde après le dernier geste. La cible désignée reste disponible pour la demande suivante.
 
 Les mots mal entendus se corrigent dans `~/Library/Application Support/Pistache/config.json` (fichier créé dès qu'un réglage change, ou à créer) : `{"version": 6, "corrections": {"cardégique": "Kardégic"}}`. On peut aussi y mettre `silence` (0.6 seconde pour finir une phrase). Relance-la ensuite.
 
@@ -254,3 +256,8 @@ Les mots mal entendus se corrigent dans `~/Library/Application Support/Pistache/
 - **Mac lent :** `curl -fsSL https://raw.githubusercontent.com/gabrielfrancois/pistache/main/install.sh | bash -s -- --leger`.
 
 Licences : oMLX, Gemma 4 et Cohere Transcribe 2 sous Apache 2.0, Whisper sous MIT. Liste des gares (`gares.tsv`) : trainline-eu/stations, sous licence ODbL. Mots (`lexique.tsv`) : tirés de Lexique 3.83 (lexique.org), sous licence CC BY-SA 4.0. Le code de Pistache peut être utilisé et modifié librement.
+
+### Écrire sans envoyer
+
+- « Pistache, écris dans le chat de Codex : Bonjour » place « Bonjour » dans le champ de discussion.
+- Dans Mail, affiche le message reçu puis dis « Pistache, écris un mail de réponse pour dire que je suis disponible mardi ». Relis le brouillon avant de l’envoyer toi-même.

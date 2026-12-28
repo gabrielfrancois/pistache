@@ -43,7 +43,7 @@ if ! command -v brew >/dev/null && { ! command -v uv >/dev/null || [ ! -x "$MOTE
   exit 1
 fi
 command -v uv >/dev/null || brew install uv
-if [ ! -x "$MOTEUR" ] && [ ! -x /opt/homebrew/bin/omlx ] && [ ! -x "$HOME/.omlx/bin/omlx" ]; then
+if [ ! -x "$MOTEUR" ] && [ ! -x /opt/homebrew/bin/omlx ] && [ ! -x /opt/homebrew/opt/omlx/bin/omlx ] && [ ! -x "$HOME/.omlx/bin/omlx" ]; then
   echo "1/4  Moteur oMLX (peut prendre plusieurs minutes)"
   brew tap jundot/omlx https://github.com/jundot/omlx
   # D'abord ses dépendances, sans rien leur donner à lire : l'une d'elles avalait la réponse prévue pour oMLX.

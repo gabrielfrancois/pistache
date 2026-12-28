@@ -71,6 +71,42 @@ def va_sur(mac, nom):
     return mac.regarder()["titre"] or e["nom"]
 
 
+def trouve_page(mac, mots, veille, suivi):
+    """Sélectionne un résultat pertinent puis vérifie la destination et son contenu."""
+    recette = bool(re.search(r"\brecettes?\b", norm(mots)))
+    ignores = _PETITS | {"bonne", "bonnes", "meilleure", "meilleur", "recette", "recettes", "facile"}
+    cles = {m for m in norm(mots).split() if len(m) > 2 and m not in ignores}
+    candidats = {}
+    for e in _resultats(mac, mots):
+        url = mac.adresse_de(e)
+        if not url.startswith("https://") or not hote(url) or re.search(r"google\.[^/]+/|duckduckgo\.com/|/aclk\?", url):
+            continue
+        titre = norm(e["nom"])
+        points = sum(m in titre for m in cles)
+        if cles and not points:
+            continue
+        candidats.setdefault(url, points + int(recette and "recette" in titre))
+    for url in sorted(candidats, key=candidats.get, reverse=True)[:3]:
+        veille()
+        suivi("Je consulte " + hote(url))
+        mac.site(url)
+        destination, chargee = mac._page()
+        if not chargee or hote(destination) != hote(url) or mac.page_absente():
+            continue
+        lignes = mac.lire()
+        texte = norm(" ".join(lignes))
+        if not texte or cles and not any(m in texte for m in cles):
+            continue
+        if recette:
+            ingredients = next((l for l in lignes if re.match(r"^ingredients?\b", norm(l))), None)
+            if not ingredients or not re.search(r"\b(preparation|etapes?|instructions|realisation)\b", texte):
+                continue
+            mac.montre_texte(ingredients)
+            return f"J’ai ouvert la recette sur {hote(destination)}. J’y ai trouvé les ingrédients et la préparation."
+        return f"J’ai ouvert la page sur {hote(destination)}."
+    return "Je n’ai pas pu vérifier de page pertinente parmi les résultats."
+
+
 def images(mac, quoi):
     return mac.site(IMAGES + quote(quoi))
 

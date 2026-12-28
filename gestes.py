@@ -261,4 +261,18 @@ _VOIR = re.compile(r"(?:qu est ce que (?:tu vois|c est (?:que )?(?:ca|cette \w+|
 
 def a_voir(phrase):
     """Une question sur ce qui se voit : il faut l'image, pas seulement le texte."""
-    return bool(_VOIR.fullmatch(norm(nettoie(phrase))) or _VOIR.fullmatch(norm(phrase)))
+    n = norm(nettoie(phrase))
+    if re.search(r"\b(?:et|puis|ensuite) (?:tu |de )?(?:clique|ouvre|ecris|tape|cherche|remplis|envoie|reponds|descends|monte)\w*\b", n):
+        return False
+    if _VOIR.fullmatch(n) or _VOIR.fullmatch(norm(phrase)):
+        return True
+    cible = r"(?:l |mon |ton |cet |ce |la |le |cette |ma |une? )?(?:ecran|fenetre|application|appli|chat|conversation|discussion|onglet|page|bouton|image|photo|icone|message|erreur|texte|tableau|document|formulaire|lien|champ)s?"
+    if re.fullmatch(rf"(?:(?:est ce que )?(?:tu )?(?:vois|vois tu|arrives a voir|peux voir)|regarde|decris)(?: bien| la| maintenant)? (?:{cible}\b.*|ce que (?:je vois|j ai|je fais|je regarde).*|ca|quelque chose)", n):
+        return True
+    return bool(re.match(r"^(?:qu |que |quoi |quel|ou |comment |pourquoi |c est |il y a |y a |lis |regarde |explique |decris |dis moi |tu vois |vois |je suis ou|je fais quoi)", n)
+                and re.search(r"\b(?:(?:a|sur|dans) (?:l |mon |cette |la )?(?:ecran|fenetre)|devant moi|ce que je vois|affichee? (?:ici|la|en ce moment)|sous les yeux)\b", n))
+
+
+def suite_visuelle(phrase):
+    """Seulement après une question visuelle, sur une nouvelle image."""
+    return bool(re.fullmatch(r"(?:et )?(?:la|maintenant|ici|cette fois|en haut|en bas|a droite|a gauche|tu vois|tu le vois|tu la vois|regarde encore|regarde mieux|celui la|celle la)(?: maintenant)?", norm(phrase)))

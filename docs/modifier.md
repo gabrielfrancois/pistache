@@ -46,6 +46,20 @@ Ouvre « Mes démarches », puis « Arrêt de travail ».
 
 Entre crochets, les mots de la demande ou le site qui déclenchent. Deux fiches au plus sont données à l'IA. Pour la personne elle-même, le même fichier dans `~/Library/Application Support/Pistache` n'est jamais remplacé par une mise à jour.
 
+## Vérifier une navigation
+
+- Pour « trouve-moi une… », `Pistache.executer` passe les résultats à `web.trouve_page`. Cette fonction essaie jusqu’à trois pages HTTPS et vérifie leur contenu. Une recette doit comporter des ingrédients et une préparation. Ce contrôle ne compare pas les avis.
+- « Clique sur le lien » vise le lien visible de la page. Pour un mail dans Mail, `Courrier.verifie_signature` en mode `ouvrir_seul` limite le choix aux liens de consultation du corps du message.
+- « Lis cette page » appelle `Mac.parcourt`. Le code suit la barre de défilement, ou les positions des éléments et la lecture optique, et relit le contenu à la fin. Il s’arrête si la fenêtre ou l’adresse change, au bout de deux vues immobiles ou après 18 déplacements. Les pages à défilement infini peuvent donc être incomplètes.
+
+## Réveil
+
+`Mac.prepare` lit passivement l’application au premier plan sur un fil distinct. La vue préparée ne sert que si la fenêtre et le processus correspondent toujours. `Pistache.traiter` libère la cible à la fin de chaque demande.
+
+## Pointeur
+
+`Interface._pointe` déplace un panneau transparent aux clics sur le fil principal. `Mac.pointer` conserve une référence pour la demande suivante. `cible_pointee` vérifie la fenêtre, la page, la référence et les attributs avant de remettre la cible au circuit normal de clic. Pour tester, viser deux boutons successifs et vérifier à la fois la position du panneau et le changement obtenu dans la page.
+
 ## Changer la fenêtre
 
 Tout est dans `interface.py`, en AppKit, sans fichier de mise en page.
@@ -53,7 +67,7 @@ Tout est dans `interface.py`, en AppKit, sans fichier de mise en page.
 - **Seulement depuis le fil principal**, sinon macOS ferme l'application sans prévenir. Depuis la boucle vocale, n'appelle que les méthodes qui passent par `AppHelper.callAfter` : `message`, `etat`, `reponse`, `progres`, `numeros`, `visible`, `ouvre_fiche`, `ouvre_reglages`. Les autres (`presente`, `montre`, `montre_reglages`, `range_bulles`, et tout ce qui commence par `_`) supposent qu'on y est déjà.
 - États, symboles et couleurs : `ETATS`. Idées de départ : `IDEES`.
 - Les bulles : `_bulle` les crée, `range_bulles` les place. Elles sont limitées à soixante.
-- La carte du bas : `_bandeau` et `_ajuste`. Un texte trop long renvoie à la conversation.
+- La carte du bas : `_bandeau` et `_ajuste`. Le bandeau partage `_fond_fenetre` avec la conversation. Le texte reste opaque sur le fond translucide. Un texte trop long renvoie à la conversation.
 - Les couleurs viennent de macOS (`labelColor`, `controlAccentColor`), donc le mode sombre suit tout seul.
 - Grands boutons, et tout doit pouvoir se faire à la voix : on vise d'une seule main.
 
@@ -78,3 +92,21 @@ Puis recopie dans `bibliotheque.txt` seulement les paquets absents de `requireme
 ## Publier
 
 `git push` sur `main` suffit : `install.sh` télécharge cette branche. Le numéro de version est dans `assistant.py` (`VERSION`) et en tête de `LISEZ-MOI.md`. Après le commit et avant de pousser, relis `git diff origin/main HEAD` : dans les tests et les exemples, seulement des noms inventés.
+
+### Écrire dans une discussion
+
+Dans `coeur.comprends`, une dictée avec destination explicite passe par `ecrire_chat` sans appel au modèle. Pour `rediger_chat`, Pistache prend la fin du texte lu dans la fenêtre et réutilise le préfixe de consignes de Gemma. Elle vérifie l’application, la fenêtre, son titre, l’éditeur et son contenu avant insertion. Deux conversations qui réutilisent le même éditeur vide et le même titre restent difficiles à distinguer.
+
+Dans Mail, `Courrier.repond_mail` relit l’expéditeur, le sujet et le texte du message avant d’ouvrir la réponse. Pendant la frappe, le contrôle du focus interrompt la saisie si le corps du brouillon perd le focus. Une vérification incomplète ne déclenche jamais une seconde insertion.
+
+### Questions sur la fenêtre active
+
+Pour une question visuelle reconnue par `gestes.a_voir`, `Pistache.voir` demande une nouvelle capture de la fenêtre au premier plan et lit aussi son texte avec Vision. La réponse est marquée privée. Pendant deux minutes, « et là ? » reprend la question visuelle précédente avec une image neuve si aucun autre sujet ne s’est intercalé. La prélecture d’accessibilité est invalidée après un geste ou un changement de titre, même si la fenêtre est restée la même. Le cache des consignes du modèle reste indépendant.
+
+« Tu peux lui répondre OK pour le rendez-vous ? » passe par la rédaction dans Mail. « Réponds-lui juste OK » conserve le texte littéral. Une ancienne conversation Messages ne sert plus de destinataire par défaut. Pour une demande de rédaction avec « réponds-lui » dans un terminal reconnu, seule une proposition à relire est affichée.
+
+Dans un terminal reconnu, « demande-lui de… » produit une proposition interrogative à l’écran sans saisie et sans appel au modèle. Le bandeau indique l’attente après trois secondes. Un appel de génération sans nouveau texte pendant 45 secondes est interrompu. Ce délai ne limite pas la durée totale d’une tâche qui progresse.
+
+Pour une recherche du dernier mail reçu, `_mail_voulu` extrait le nom avant le routage vers la recherche générale. `nom_expediteur` retire aussi « que j’ai reçu » à l’entrée de `Courrier.ouvre_mail`. Si l’expéditeur est explicitement demandé, un mot présent seulement dans l’objet ne suffit pas à sélectionner le message.
+
+Dans Mail, « affiche le dernier message que j’ai reçu » suit le même chemin que « affiche le dernier mail ». La mention « dans Mail » permet aussi de le demander depuis une autre application. Si Messages est au premier plan, la formulation sans application explicite garde son sens habituel. Quand les deux extrémités de la liste de Mail portent une heure le même jour, Pistache compare les heures pour reconnaître un tri inversé.

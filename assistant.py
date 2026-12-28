@@ -36,7 +36,7 @@ import web
 import voyages
 from coeur import Interrompu, norm
 from interface import Interface, lance_application
-from mac import Mac
+from mac import Mac, attr
 from moteur import Moteur
 from oreille import FENETRE, TRAME, Decoupeur
 from tableau import Souci
@@ -44,7 +44,7 @@ from verrou import EnvoiRefuse
 
 DONNEES = os.environ.get("PISTACHE_DONNEES") or os.path.expanduser("~/Library/Application Support/Pistache")
 VERSION = "4.1"
-CONF = {"nom": "Pistache", "voix": False, "fichiers": False, "silence": 0.6, "corrections": {}, "memoire_gb": None, "version": 6}
+CONF = {"nom": "Pistache", "voix": False, "pointeur": True, "silence": 0.6, "corrections": {}, "memoire_gb": None, "version": 6}
 REPONSE = 10  # secondes laissées pour parler après « Pistache » tout seul
 
 
@@ -54,6 +54,7 @@ def charge_config():
             lu = json.load(f)
         if lu.get("version") != 6:  # réglages d'une version précédente : on ne garde que ses mots à elle
             lu = {k: lu[k] for k in ("corrections",) if k in lu}
+        lu.pop("fichiers", None)
         CONF.update(lu)
     except (FileNotFoundError, ValueError):
         pass
@@ -358,6 +359,7 @@ class Pistache:
 
     # ------------------------------------------------------------ voir, rédiger, faire défiler
     def voir(self, question):
+        self.memoire.sensible = True
         yeux = self.mac.voit(0)
         if yeux is None:
             if not vue.permise():
@@ -365,31 +367,62 @@ class Pistache:
                 return "Pour voir l'écran, il me faut une autorisation de macOS : Réglages Système, Confidentialité et sécurité, Enregistrement de l'écran, puis active Pistache. L'image reste sur ce Mac, et je ne la garde pas."
             return "Je ne vois pas de fenêtre devant."
         self.ecran.etat("reflechit")
-        lu = " | ".join(yeux.lignes())[:1500]
+        lignes = " | ".join(yeux.lignes())
+        lu = lignes if len(lignes) <= 2000 else lignes[:950] + " … " + lignes[-1050:]
         return self.mac.oeil(yeux, f"Application devant : {self.mac.appli().localizedName()}.\nTexte lu exactement par macOS dans cette image : {lu}\n\nElle demande : {question}")
 
-    def rediger(self, consigne):
+    def rediger(self, consigne, chat=False):
         """Compose un texte à sa place, d'après ce qu'elle a devant elle, et le pose là où elle travaille. Rien n'est jamais envoyé."""
         m, c = self.mac, self.mac.courrier
-        devant = str(m.appli().bundleIdentifier())
+        app = m.appli()
+        devant = str(app.bundleIdentifier())
+        self.memoire.sensible = True
+        fenetre = m._fenetre()
         pose, source, reponse = m.dicter, "", bool(re.match(r"(repond|dis|ecris) ?(lui|leur|s)?\b", norm(consigne)))
-        if devant == "com.apple.mail":
+        titre = attr(fenetre, "AXTitle") or ""
+        if re.match(r"^reponds? (?:lui|leur)\b", norm(consigne)):
+            reponse = True
+            if re.search(verrou.TERMINAUX, devant.lower()):
+                requete = coeur.requete_destinataire(consigne)
+                if requete:
+                    return "« " + requete + " »"
+                proposition = self.voir("Rédige uniquement le message adressé par l’utilisateur à son interlocuteur. Ne joue pas le rôle de cet interlocuteur. Consigne : " + consigne)
+                return "Je n’ai rien saisi dans le terminal. " + proposition
+            chat = chat or (devant != "com.apple.MobileSMS" and bool(re.search(verrou.CHATS, devant.lower())))
+            if not chat and devant not in ("com.apple.mail", "com.apple.MobileSMS"):
+                return "Affiche le mail ou la discussion à laquelle répondre."
+            if devant == "com.apple.mail" and c._sans_brouillon() is not None:
+                return "Un brouillon est déjà ouvert. Affiche le message reçu pour que je prépare sa réponse."
+        if chat:
+            champ = m.champ_discussion()
+            if champ is None:
+                return "Je ne trouve pas la zone de discussion."
+            initial = attr(champ, "AXValue")
+            reponse = reponse or "reponse" in norm(consigne).split()
+            pose = lambda t: m.ecrire_chat(t, (champ, initial, titre))
+        elif devant == "com.apple.mail":
             if c._sans_brouillon() is None:
                 l = c.lit_mail()
-                source, pose = f"Mail reçu de {l['de']}, sujet : {l['sujet']}\n{l['texte'][:3000]}", c.repond_mail
+                source = f"Mail reçu de {l['de']}, sujet : {l['sujet']}\n{l['texte'][:3000]}"
+                reponse = True
+                pose = lambda t: c.repond_mail(t, l)
         elif devant == "com.apple.MobileSMS":
             qui, l = c.lit_messages("")
             source = f"Conversation avec {qui} :\n" + "\n".join(f"{'Elle (la personne que tu aides)' if x['qui'] == 'toi' else x['qui']} : {x['texte']}" for x in l)
             pose = lambda t: c.ecrit_message("", t)
         if not source:
-            source = f"{m.regarder()['titre']}\n" + coeur.extrait(m.lire(), consigne, 3000)
+            lignes = m.lire()
+            source = f"{titre}\n" + ("\n".join(lignes)[-3000:] if chat else coeur.extrait(lignes, consigne, 3000))
         elle = self.fiche.texte("mail signature " + consigne)
-        message = (f"{elle}\n\n" if elle else "") + (f"Ce qu'elle a devant elle ({m.appli().localizedName()}) :\n{source}\n\n" if source.strip() else "") + \
+        message = (f"{elle}\n\n" if elle else "") + (f"Ce qu'elle a devant elle ({app.localizedName()}) :\n{source}\n\n" if source.strip() else "") + \
             (f"Nous sommes {coeur.quand()}.\nElle dit : {consigne}\n\nÉcris ce texte à sa place, à la première personne, prêt à être relu. "
              + ("C'est une réponse à ce qui est devant elle : adresse-toi à cette personne, sur le même ton qu'elle (tu ou vous), et reprends seulement les faits utiles. " if reponse else "Tiens compte de ce qui est déjà écrit. ")
              + "Dis tout ce qu'elle demande, et rien de plus : n'invente ni excuse, ni date, ni promesse. "
              + ("Une ou deux phrases, sans formule de politesse. " if devant == "com.apple.MobileSMS" else "")
              + "Réponds SEULEMENT par le texte à écrire, sans action JSON, sans commentaire, sans guillemets.")
+        requete = coeur.requete_destinataire(consigne)
+        if requete:
+            message += "\nDemande au destinataire de faire ce travail, sans promettre de le faire toi-même. Sens à conserver : " + requete
         self.ecran.progres("J'écris")
         self.ecran.etat("reflechit")
         for essai in range(2):
@@ -403,6 +436,8 @@ class Pistache:
             return "Je n'arrive pas à l'écrire sans inventer. Dis-moi ce qu'il faut y mettre."
         if devant == "com.apple.mail":
             t = courrier.presentable(t, c.signature())
+        if not m._cible_si_devant(app) or m._fenetre() != fenetre or (attr(fenetre, "AXTitle") or "") != titre:
+            return "La fenêtre a changé. Je n’ai rien écrit."
         r = pose(t)
         return "C'est écrit. Relis-le." if r == "Noté." else r
 
@@ -734,6 +769,31 @@ class Pistache:
         if quoi == "verrouiller":
             m.verrouiller()
             return ""
+        if quoi == "lecture_page":
+            if not m._navigateur_devant():
+                return None
+            self.memoire.sensible = True
+            self.ecran.progres("Je lis la page")
+            return m.parcourt(self.veille)
+        if quoi == "lien_courant" and getattr(m, "repere", None) and "ce lien" in norm(phrase):
+            quoi = "ici"
+        if quoi == "lien_courant":
+            if m.appli().bundleIdentifier() == "com.apple.mail" or re.search(r"\b(mail|courriel)\b", norm(phrase)):
+                if m._navigateur_devant() and m._fenetre_privee():
+                    return "Je ne peux pas garantir une ouverture privée depuis Mail."
+                try:
+                    return m.courrier.verifie_signature(self.memoire.sujet_de(phrase), phrase, ouvrir_seul=True)
+                except courrier.Souci as err:
+                    return str(err)
+            navigateur = m._navigateur_devant()
+            liens = [e for e in m.elements_clic() if e["genre"] == "lien" and e.get("visible")
+                     and (not navigateur or e.get("page"))]
+            if not liens:
+                return "Je ne vois aucun lien identifiable dans cette fenêtre."
+            if len(liens) > 10:
+                return "Je vois plusieurs liens. Quel est le texte du lien ?"
+            choix = self.choisir(liens, "le lien")
+            return self.cliquer(choix, phrase) if choix else "Je n’ai pas identifié le lien."
         if quoi == "page_suivante":
             c = [e for e in coeur.trouve(m.regarder()["elements"], "page suivante", {"lien", "bouton"}, 0.8) or coeur.trouve(m.regarder()["elements"], "suivant", {"lien", "bouton"}, 0.9)]
             if c:
@@ -838,7 +898,21 @@ class Pistache:
             return self.defile()
         if quoi == "voir":
             return self.voir(a[0])
-        if quoi == "rediger":
+        if quoi in ("ecrire_chat", "rediger_chat"):
+            if not a[0]:
+                return "Que veux-tu que j’écrive dans le chat ?"
+            if a[1] and m.appli().bundleIdentifier() != "com.openai.codex":
+                if not m.ouvrir("Codex") or m.appli().bundleIdentifier() != "com.openai.codex":
+                    return "Je ne trouve pas la fenêtre de Codex."
+            self.memoire.sensible = True
+            if quoi == "rediger_chat":
+                return self.rediger("Rédige " + a[0], chat=True)
+            r = m.ecrire_chat(a[0])
+            return "" if r == "Noté." else r
+        if quoi in ("rediger", "reponse_mail"):
+            if quoi == "reponse_mail" and m.appli().bundleIdentifier() != "com.apple.mail":
+                if not m.ouvrir("Mail") or m.appli().bundleIdentifier() != "com.apple.mail":
+                    return "Je ne trouve pas Mail."
             try:
                 return self.rediger(a[0])
             except Exception as e:
@@ -850,10 +924,7 @@ class Pistache:
                 return ""
             return "" if coeur.quelles_applis(a[0], m.noms_applis()) and m.ouvrir(a[0]) else self.aller(a[0])
         if quoi == "jette_fichier":
-            try:
-                return m.jette_fichier(a[0], self.demander, self.confirmer)
-            except Souci as e:
-                return str(e)
+            raise verrou.SuppressionRefusee()
         if quoi == "profil":
             nom = re.split(r",|\s(?:qui|professeure?|prof|à|chez|directeur|directrice|médecin|orthophoniste)\s", a[0])[0].strip()
             if a[0]:
@@ -878,7 +949,24 @@ class Pistache:
             r = self.cliquer(l[a[0] - 1], phrase)
             m.stabilise()
             return r
+        if quoi == "cache_pointeur":
+            m.repere = None
+            self.ecran.cache_pointeur()
+            return ""
+        if quoi == "pointer":
+            m.repere = None
+            if not CONF.get("pointeur", True):
+                return "Le pointeur est désactivé dans mes réglages."
+            elements = [e for e in m.regarder()["elements"] if e["genre"] in ("bouton", "lien", "case", "option", "champ", "onglet")]
+            choix = self.choisir(coeur.trouve(elements, a[0], seuil=0.78), a[0])
+            return "" if choix and m.pointer(choix) else "Je ne trouve pas cette cible."
         if quoi == "ici":
+            if getattr(m, "repere", None) and norm(coeur.nettoie(phrase)) not in ("clique ici", "clique la"):
+                e = m.cible_pointee()
+                if not e or not CONF.get("pointeur", True):
+                    return "La cible a changé, je n’ai pas cliqué."
+                return self.cliquer(e, phrase)
+            m.repere = None
             e = m.sous_souris()
             if e is None:
                 vus = [x for x in m.regarder()["elements"] if x["visible"]][:60]
@@ -893,7 +981,8 @@ class Pistache:
             return self.minuteur(a[0])
         if quoi in ("envoyes", "mails", "mail", "mail_ouvert", "conversations", "messages", "conversation", "boite", "jette_mail", "dis_lui", "adresse_de"):
             try:
-                return self.courrier(quoi, *a)
+                par_nom = quoi == "mail" and bool(a[0]) and bool(re.search(r"\b(?:mail|courriel|message) (?:que j ai recu |recu |que je viens de recevoir )?(?:de|d|du|par)\b", norm(phrase)))
+                return self.courrier(quoi, *a, par_nom=par_nom)
             except Exception as e:
                 if type(e).__name__ != "Souci":
                     raise
@@ -927,7 +1016,11 @@ class Pistache:
             return m.fenetre(a[0])
         if quoi == "recherche":
             self.cherche_ = a[0]
-            m.recherche(a[0])
+            resultat = m.recherche(a[0])
+            if coeur.rate(resultat):
+                return resultat
+            if coeur.a_chercher(phrase) or re.search(r"\brecettes?\b", norm(a[0])):
+                return web.trouve_page(m, a[0], self.veille, self.ecran.progres)
             return ""
         if quoi == "cherche_page":
             m.commande("rechercher_page")
@@ -1039,7 +1132,7 @@ class Pistache:
                 return str(e)
         if quoi == "cellule":
             return "" if m.regarder().get("en_ligne") and m.aller_cellule(a[0]) else "Je n'ai pas pu aller dans cette cellule."
-        els = m.regarder()["elements"]
+        els = m.elements_clic() if quoi == "cliquer" and hasattr(m, "elements_clic") else m.regarder()["elements"]
         if quoi == "repondre":
             c = [e for e in els if e["genre"] in ("case", "option") and coeur.score(e["nom"], a[0]) >= 0.8 and coeur.score(e.get("groupe"), a[1]) >= 0.62]
             if len(c) != 1:
@@ -1047,9 +1140,12 @@ class Pistache:
             return f"{c[0]['groupe']}, {c[0]['nom']} : {m.cocher(c[0], True)}."
         if quoi == "cliquer":
             va = bool(re.match(r"(va|vas) sur ", norm(coeur.nettoie(phrase))))  # « va sur Carpimko » : un bouton de ce nom, sinon une application, sinon le web
-            c = coeur.trouve(els, a[0], None, 0.9) if va else coeur.trouve(els, a[0])
+            lien = re.search(r"\b(lien|hyperlien)\b", norm(phrase))
+            c = coeur.trouve(els, a[0], {"lien"}) if lien else []
+            if not c:
+                c = coeur.trouve(els, a[0], None, 0.9) if va else coeur.trouve(els, a[0])
             c = c or next((x for s in coeur.SYNONYMES.get(norm(a[0]), ()) for x in [coeur.trouve(els, s, None, 0.85)] if x), [])
-            if len(c or ()) != 1 and "/search" in (m.regarder().get("url") or ""):  # sur une page de résultats : celui qui sonne comme ce nom
+            if len(c or ()) != 1 and "/search" in (m._page()[0] if hasattr(m, "_page") else m.regarder().get("url") or ""):  # sur une page de résultats : celui qui sonne comme ce nom
                 l = m.resultats(a[0])
                 e = web.choisis(l, a[0], m.adresse_de)
                 if e and (web.pres(web.hote(m.adresse_de(e)).rsplit(".", 1)[0], a[0]) >= 0.7 or coeur.score(e["nom"], a[0]) >= 0.7):
@@ -1324,7 +1420,7 @@ class Pistache:
             date = ""
         return f"{nom}, rangé dans {ou}{date}."
 
-    def courrier(self, quoi, *a):
+    def courrier(self, quoi, *a, par_nom=False):
         """Lire mails et messages sans IA."""
         self.memoire.sensible = True
         c = self.mac.courrier
@@ -1343,7 +1439,9 @@ class Pistache:
                 return c.repond_mail(texte)
             if devant == "com.apple.MobileSMS":
                 return c.ecrit_message("", texte)
-            return c.ecrit_message(c.dernier[0], texte) if time.time() - c.dernier[1] < 900 else None
+            if re.search(verrou.CHATS, devant.lower()):
+                return self.mac.ecrire_chat(texte)
+            return "Je ne vois pas la conversation à laquelle répondre. Affiche-la pour que je prépare le brouillon."
         if quoi == "adresse_de":
             l = c.trouve_adresse(a[0])
             return " ; ".join(f"{n} : {x}" for n, x in l) + "." if l else f"Je ne trouve pas {a[0]} dans tes mails."
@@ -1353,7 +1451,7 @@ class Pistache:
         if quoi == "jette_mail":
             return c.jette()
         if quoi in ("mail", "mail_ouvert"):
-            m = c.ouvre_mail(*a[:2]) if quoi == "mail" else c.lit_mail()
+            m = c.ouvre_mail(*a[:2], par_nom=par_nom) if quoi == "mail" else c.lit_mail()
             self.memoire.parle_de("mail", f"Mail de {m['de']}, {m['quand']}, sujet : {m['sujet']}", m["texte"] + m.get("fil", ""), str(self.mac.appli().localizedName()))
             if quoi == "mail" and a[2]:  # « montre-moi » : il est à l'écran, inutile de tout lire à voix haute
                 return f"Voilà. De {m['de']}, {m['quand']} : {m['sujet'].rstrip('.')}. Dis « lis ce mail » pour l'écouter."
@@ -1387,6 +1485,7 @@ class Pistache:
         try:
             self._une_demande(phrase)
         finally:
+            self.mac.cible = None
             c = compte or {}
             if c.get("appels"):
                 note(f"demande : {time.time() - debut:.1f} s, écran {self.mac.temps_ecran:.1f}, IA {c['appels']} fois {c['temps']:.1f}, premier mot {c['premier']:.2f}, lus {c['lus']} dont {c['cache']} déjà en mémoire")
@@ -1417,6 +1516,37 @@ class Pistache:
         return self.mac.trace() == avant and (avant[2] is not None or time.time() - quand < 60)
 
     def _traiter(self, phrase):
+        # Une désignation ne vaut que pour la demande de clic qui suit.
+        if getattr(self.mac, "repere", None):
+            suite = coeur.comprends(phrase)
+            if suite != [(None, ("ici",))] and not (suite == [(None, ("lien_courant",))] and "ce lien" in norm(phrase)):
+                self.mac.repere = None
+        if coeur.verification_signature(phrase):
+            self.ecran.progres("Je vérifie le lien du mail")
+            self.memoire.sensible = True
+            try:
+                sujet = self.memoire.sujet_de(phrase)
+                recent = self.memoire.sujet
+                if not sujet and recent and recent["genre"] == "mail" and self.memoire.tours - recent["tour"] <= 1:
+                    sujet = recent
+                if self.mac._navigateur_devant() and self.mac._fenetre_privee():
+                    rep = "Je ne peux pas garantir que Mail ouvrira le lien dans cette fenêtre privée."
+                elif (not sujet or sujet["genre"] != "mail") and self.mac.appli().bundleIdentifier() != "com.apple.mail" and not re.search(r"\b(mail|courriel)\b", norm(phrase)):
+                    rep = "Je ne sais pas de quel lien il s’agit. Affiche le mail concerné."
+                else:
+                    rep = self.mac.courrier.verifie_signature(sujet, phrase)
+            except courrier.Souci as err:
+                rep = str(err)
+            self.memoire.retiens(phrase, rep)
+            return self.dire(rep)
+        if gestes.suite_visuelle(phrase) and self.memoire.horloge() - self.memoire.quand < 120:
+            for precedente, _ in reversed(self.memoire.echanges):
+                if gestes.a_voir(precedente):
+                    rep = self.voir("Regarde la nouvelle image. " + precedente + " " + phrase)
+                    self.memoire.retiens(phrase, rep)
+                    return self.dire(rep)
+                if not gestes.suite_visuelle(precedente):
+                    break
         rep = self.traite_trains(phrase) or self.traite_mots(phrase)
         if rep:
             self.memoire.rafraichit()
@@ -1427,7 +1557,10 @@ class Pistache:
             self.memoire.rafraichit()
             self.memoire.retiens(phrase, trouve[0])
             return self.dire(trouve[0])
-        ordres = coeur.comprends(phrase, self.mac.noms_applis()) if not trouve else None
+        mail = None
+        if not trouve and re.search(r"\b(?:dernier|plus recent) message\b", norm(phrase)):
+            mail = coeur.message_dans_mail(phrase, str(self.mac.appli().bundleIdentifier()))
+        ordres = [(None, mail)] if mail else coeur.comprends(phrase, self.mac.noms_applis()) if not trouve else None
         origine = coeur.reprise(phrase, self.memoire)
         if origine and not ordres:  # elle insiste : si sa première demande était un ordre direct, on le refait
             avant = coeur.comprends(origine, self.mac.noms_applis())
@@ -1456,7 +1589,7 @@ class Pistache:
             self.memoire.retiens(phrase, rep)
             return self.dire(rep)
         deja = ["site de recherche ouvert, les résultats sont affichés"] if trouve else []
-        if ordres is None and not trouve and " (déjà fait" not in phrase and coeur.nature(phrase) == "etapes" and not coeur.depart(phrase):
+        if ordres is None and not trouve and not coeur.objectif_lien(phrase) and " (déjà fait" not in phrase and coeur.nature(phrase) == "etapes" and not coeur.depart(phrase):
             for appli, cmd in coeur.debut_direct(phrase, self.mac.noms_applis()):  # le début évident n'attend pas l'IA
                 if appli and norm(self.mac.appli().localizedName()) != norm(appli):
                     self.mac.ouvrir(appli)
@@ -1483,7 +1616,10 @@ class Pistache:
                 if voulu:
                     self.memoire.retiens(phrase, str(err))
                     return self.dire(str(err))
+        debut_agent = time.monotonic()
         rep = coeur.agent(phrase, self.mac, self.reflechit, self.demander, self.confirmer, memoire=self.memoire, souvenirs=self.souvenirs, suivi=self.ecran.progres, deja=deja, fiche=self.fiche)
+        if not str(rep or "").strip() and time.monotonic() - debut_agent >= 4:
+            rep = "Je n’ai pas pu vérifier le résultat. Regarde où j’en suis avant de recommencer."
         if getattr(rep, "dite", False):
             self.ecran.message(str(rep), True)  # version définitive : le message suivant ne la remplacera pas
             self.attend_la_fin()
@@ -1534,7 +1670,6 @@ class Pistache:
                 self.oreille.micro(False)
             self.oreille.a_l_avance, self.oreille.appelle = self.mac.prepare, self._appelee
             self.mac.noms_applis()  # liste des apps préparée d'avance
-            verrou.permet_suppression(CONF["fichiers"])
             if CONF.get("dossiers"):  # accès déjà donné : la carte des fichiers se prépare d'avance, sans rien demander
                 threading.Thread(target=self.mac.carte.tient_a_jour, daemon=True).start()
             threading.Thread(target=vue.echauffe, daemon=True).start()
@@ -1734,6 +1869,8 @@ def principal():
     charge_config()
     ecran = Interface(CONF, sauve_config)
     p = Pistache(ecran, Mac())
+    p.mac.pointe = ecran.pointe
+    verrou.AS.indique = p.mac.indique_element
     ecran.a_texte = p.tapees.put
     p.mac.demande_secret = ecran.demande_identifiants
     ecran.a_desinstaller = desinstalle

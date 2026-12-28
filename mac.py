@@ -35,6 +35,8 @@ NOMS_FR = {"calendrier": "Calendar", "agenda": "Calendar", "reglages": "System S
 
 
 def attr(el, nom):
+    if el is None:
+        return None
     err, v = AS.AXUIElementCopyAttributeValue(el, nom, None)
     return v if err == 0 else None
 
@@ -71,6 +73,8 @@ def autre_moteur(url):
 
 
 class Mac:
+    _lecture = threading.local()
+
     def __init__(self):
         """À créer sur le fil principal : la lecture du clavier l'exige."""
         self.codes, self.prepares = {}, set()
@@ -138,6 +142,12 @@ class Mac:
         from verrou import ENVOI, EnvoiRefuse
         if any(ENVOI.search(norm(n)) for n in noms):
             raise EnvoiRefuse()
+        # Une cible repérée visuellement peut être le texte enfant d’un vrai bouton.
+        # Utiliser sa référence vérifiée plutôt qu’un clic brut sur le pixel.
+        cible = self.element_au_point(*centre)
+        if cible and cible["genre"] in ("lien", "bouton", "case", "option") and cible["nom"]:
+            if norm(cible["nom"]) in [norm(n) for n in noms]:
+                return self.cliquer(cible)
         self._clic = time.time()
         self._regard = None
         self._souris(*centre)
@@ -209,6 +219,10 @@ class Mac:
 
     def appli(self):
         """L'application sur laquelle on travaille : jamais Pistache elle-même."""
+        # Le fil de prélecture ne doit jamais activer une fenêtre, même si
+        # une autre demande possède encore une cible verrouillée.
+        if getattr(self._lecture, "app", None) is not None:
+            return self._lecture.app
         ws = NSWorkspace.sharedWorkspace()
         app, cible = app_devant(), getattr(self, "cible", None)
         if cible is not None and not cible.isTerminated():  # une demande est en cours dans cette application
@@ -253,25 +267,48 @@ class Mac:
         if pid not in self.prepares:  # Chrome, Edge et Electron ne montrent leurs pages qu'à la demande
             AS.AXUIElementSetAttributeValue(ax, "AXManualAccessibility", True)
             self.prepares.add(pid)
-            if re.search(r"chrom|edge|brave|vivaldi|opera|electron|slack|teams|arc", (app.bundleIdentifier() or "") + (app.localizedName() or ""), re.I):
+            if re.search(r"chrom|edge|brave|vivaldi|opera|electron|slack|teams|arc|com\.openai\.codex", (app.bundleIdentifier() or "") + (app.localizedName() or ""), re.I):
                 AS.AXUIElementSetAttributeValue(ax, "AXEnhancedUserInterface", True)
-                time.sleep(0.8)
+                if app.bundleIdentifier() != "com.openai.codex" or attr(attr(ax, "AXFocusedUIElement"), "AXRole") != "AXTextArea":
+                    time.sleep(0.8)
         return app, ax
 
     def prepare(self):
         """Lit l'écran d'avance, pendant qu'elle finit sa phrase."""
-        if getattr(self, "_avance", None) and self._avance["fil"].is_alive():
+        app = app_devant()
+        if app is None or app.processIdentifier() == os.getpid():
+            self._avance = None
             return
-        boite = {"quand": time.time()}
+        ancienne = getattr(self, "_avance", None)
+        if ancienne and ancienne["pid"] == app.processIdentifier() and ancienne["fil"].is_alive():
+            return
+        boite = {"quand": time.time(), "pid": app.processIdentifier()}
 
         def lit():
+            self._lecture.app = app
             try:
+                boite["fen"] = self._fenetre()
+                boite["titre"] = attr(boite["fen"], "AXTitle")
                 boite["vue"] = self._regarde()
             except Exception:
                 pass
+            finally:
+                del self._lecture.app
         boite["fil"] = threading.Thread(target=lit, daemon=True)
         self._avance = boite
         boite["fil"].start()
+
+    def _meme_vue(self, boite):
+        app = app_devant()
+        if app is None or app.processIdentifier() != boite["pid"] or time.time() - boite["quand"] >= 4:
+            return False
+        geste = dernier_geste()
+        if isinstance(geste, (int, float)) and geste > boite["quand"]:
+            return False
+        if boite.get("fen") is None or attr(boite["fen"], "AXTitle") != boite.get("titre"):
+            return False
+        ax = AS.AXUIElementCreateApplication(boite["pid"])
+        return boite.get("fen") is not None and boite["fen"] == (attr(ax, "AXFocusedWindow") or attr(ax, "AXMainWindow"))
 
     def noms_affiches(self):
         """Les noms propres visibles à l'écran (un patient dans un tableau, un contact) : la transcription les écrira bien. En mémoire vive seulement."""
@@ -279,6 +316,8 @@ class Mac:
         if not boite:
             return []
         boite["fil"].join(0.25)
+        if not self._meme_vue(boite):
+            return []
         vue = boite.get("vue") or {}
         textes = [*vue.get("textes", []), *[str(e["valeur"] or e["nom"]) for e in vue.get("elements", []) if e["visible"] and not e.get("secret")]]
         noms = [m for t in textes[:400] for m in re.findall(r"\b[A-ZÀ-Ý][a-zà-ÿ]{2,}(?:[ -][A-ZÀ-Ý][a-zà-ÿ]{2,})+", t[:200])]
@@ -290,15 +329,21 @@ class Mac:
         boite, self._avance = getattr(self, "_avance", None), None  # ne sert qu'une fois : après une action, l'écran a changé
         debut = time.time()
         try:
-            if boite and debut - boite["quand"] < 4:
-                boite["fil"].join(2.5)
-                if boite.get("vue"):
+            if boite and self._meme_vue(boite):
+                boite["fil"].join(1.7)
+                if boite.get("vue") and self._meme_vue(boite):
                     return boite["vue"]
             return self._regarde()
         finally:
             self.temps_ecran += time.time() - debut
 
-    def _regarde(self, limite=1.6, maxi=2500):
+    def elements_clic(self):
+        """Un clic nommé ne nécessite ni inventaire des menus ni OCR préalable."""
+        if getattr(self, "_avance", None) and self._meme_vue(self._avance):
+            return self.regarder()["elements"]
+        return self._regarde(clic=True)["elements"]
+
+    def _regarde(self, limite=1.6, maxi=2500, clic=False):
         app, ax = self._racine()
         vue = {"app": app.localizedName() or "", "titre": "", "focus": "", "elements": [], "textes": [], "cadre": None, "menus": []}
         if app.bundleIdentifier() in INTERDITES:
@@ -318,7 +363,8 @@ class Mac:
         focus = attr(ax, "AXFocusedUIElement")
         if focus is not None:
             vue["selection"] = _texte(attr(focus, "AXSelectedText"))[:400]
-        vue["menus"] = list(self.menus())
+        if not clic:
+            vue["menus"] = list(self.menus())
         zone = self._zone_web() if re.search(NAVIGATEURS, app.bundleIdentifier() or "", re.I) else None
         fin, pile, vus = time.time() + limite, [(fen, "")] + ([(zone, "")] if zone is not None else []), 0  # la page d'abord, la barre du navigateur ensuite
         dans_page = zone is not None
@@ -404,7 +450,7 @@ class Mac:
         elif re.search(r"sharepoint\.com|onedrive\.live\.com|excel\.cloud\.microsoft|officeapps\.live\.com|office\.com", vue.get("url", "")) \
                 and re.search(r"\.xls|excel", vue["titre"] + vue.get("url", ""), re.I):
             vue["en_ligne"] = "Excel en ligne"
-        if not vue.get("en_ligne") and sum(map(len, vue["textes"])) + sum(len(e["nom"]) for e in vue["elements"] if e["page"]) < 200 and (vue.get("url") or not vue["elements"]):
+        if not clic and not vue.get("en_ligne") and sum(map(len, vue["textes"])) + sum(len(e["nom"]) for e in vue["elements"] if e["page"]) < 200 and (vue.get("url") or not vue["elements"]):
             yeux = self.voit()  # la page ne donne presque rien à lire (document dessiné, PDF scanné, image) : on lit l'image
             if yeux is not None:
                 vue["textes"] += [l for l in yeux.lignes() if l not in vue["textes"]][:80]
@@ -424,18 +470,33 @@ class Mac:
 
     # ------------------------------------------------------------ agir
     def _montre(self, e):
-        AS.AXUIElementPerformAction(e["ref"], "AXScrollToVisible")
-        time.sleep(0.15)
-        p, t = _point(attr(e["ref"], "AXPosition"), 1), _point(attr(e["ref"], "AXSize"), 2)
+        if not e.get("visible"):
+            AS.AXUIElementPerformAction(e["ref"], "AXScrollToVisible")
+            time.sleep(0.15)
+        return self._centre(e["ref"])
+
+    @staticmethod
+    def _centre(ref):
+        p, t = _point(attr(ref, "AXPosition"), 1), _point(attr(ref, "AXSize"), 2)
         return (p[0] + t[0] / 2, p[1] + t[1] / 2) if p and t else None
 
+    def indique_element(self, ref):
+        centre = self._centre(ref)
+        if centre:
+            self.pointe(*centre)
+
+    def pointe(self, x, y):
+        """Sans interface graphique (tests). L’interface installe son indicateur au démarrage."""
+
     def _souris(self, x, y):
+        self.pointe(x, y)
         for genre in (Q.kCGEventMouseMoved, Q.kCGEventLeftMouseDown, Q.kCGEventLeftMouseUp):
             Q.CGEventPost(Q.kCGHIDEventTap, Q.CGEventCreateMouseEvent(None, genre, (x, y), Q.kCGMouseButtonLeft))
             time.sleep(0.04)
 
     def clic_point(self, x, y, genre="simple"):
         """Clic à un endroit précis : simple, double ou droit."""
+        self.pointe(x, y)
         if genre == "droit":
             suite, bouton, nombres = (Q.kCGEventRightMouseDown, Q.kCGEventRightMouseUp), Q.kCGMouseButtonRight, (1,)
         else:
@@ -595,12 +656,20 @@ class Mac:
         self._clic = time.time()
         centre = self._montre(e)
         if e["genre"] in GENRES_CHAMP - {"liste"}:
+            if centre:
+                self.pointe(*centre)
             return "curseur placé" if self._focus(e) else "je n'ai pas réussi à placer le curseur"
         err, actions = AS.AXUIElementCopyActionNames(e["ref"], None)
         actions = list(actions or []) if err == 0 else []
         for a in ("AXPress", "AXShowMenu") if e["genre"] in ("menu", "liste") else ("AXPress",):  # sur un lien, AXShowMenu ouvrirait le menu du clic droit, qui bloque tout
-            # -25204 : la page est déjà en train de changer. Le clic est bien parti, le refaire cliquerait ailleurs.
-            if a in actions and AS.AXUIElementPerformAction(e["ref"], a) in (0, -25204):
+            if a not in actions:
+                continue
+            resultat = AS.AXUIElementPerformAction(e["ref"], a)
+            # Une case peut déjà avoir basculé malgré kAXErrorFailure.
+            # Ne jamais doubler cet appui par un clic aux coordonnées.
+            if resultat == -25200:
+                return "Je ne peux pas confirmer le clic. Je ne le répète pas."
+            if resultat in (0, -25204):
                 time.sleep(0.25)
                 return "clic envoyé"
         if centre:
@@ -642,16 +711,20 @@ class Mac:
     def saisir(self, texte):
         self._saisir(texte)
 
-    def _saisir(self, texte):
+    def _saisir(self, texte, controle=None):
         """Frappe directe : rien ne passe par le presse-papiers (qui se synchronise avec l'iPhone)."""
         texte = re.sub(r"\r\n?|[\u2028\u2029\x03\x0b\x0c\x85]", "\n", texte)
         pid = self.appli().processIdentifier()  # chaque lettre est adressée à cette application, même si une autre passe devant
         for ligne_n, ligne in enumerate(texte.split("\n")):
+            if ligne_n and controle and not controle():
+                return
             if ligne_n and saut_interdit(pid):
                 ligne = " " + ligne  # ici, aller à la ligne enverrait le message
             elif ligne_n:
                 self.touche("entree", ())
             for i in range(0, len(ligne), 12):
+                if controle and not controle():
+                    return
                 bout = ligne[i:i + 12]
                 for bas in (True, False):
                     ev = Q.CGEventCreateKeyboardEvent(None, 0, bas)
@@ -678,6 +751,82 @@ class Mac:
             time.sleep(0.004)
         time.sleep(0.2)
 
+    def champ_discussion(self):
+        """Un seul éditeur visible, jamais le champ de recherche ni une zone secrète."""
+        from verrou import CHATS
+        app, ax = self._racine()
+        if not re.search(CHATS, str(app.bundleIdentifier()).lower()) and not self._navigateur():
+            return None
+        fen = self._fenetre()
+        cadre = self._cadre(fen) if fen is not None else None
+        if not cadre:
+            return None
+        x, y, l, h = cadre
+        def admissible(e):
+            if e is None or attr(e, "AXRole") != "AXTextArea" or attr(e, "AXEnabled") == 0:
+                return False
+            if attr(e, "AXSubrole") in ("AXSearchField", "AXSecureTextField") or not self._modifiable(e):
+                return False
+            c = self._cadre(e)
+            return c and c[2] > 40 and c[3] > 10 and x <= c[0]+c[2]/2 < x+l and y <= c[1]+c[3]/2 < y+h
+
+        actif = attr(ax, "AXFocusedUIElement")
+        if admissible(actif):
+            return actif
+        pile, choix, fin = [fen], [], time.monotonic() + 1.5
+        while pile and time.monotonic() < fin:
+            e = pile.pop()
+            if admissible(e):
+                choix.append(e)
+                if len(choix) > 1:
+                    return None
+            else:
+                pile.extend(attr(e, "AXChildren") or [])
+        if pile or not choix or fen != self._fenetre():
+            return None
+        ref = choix[0]
+        self.indique_element(ref)
+        AS.AXUIElementSetAttributeValue(ref, "AXFocused", True)
+        if self._attend(lambda: attr(ax, "AXFocusedUIElement") == ref, 0.35):
+            return ref
+        return None
+
+    def ecrire_chat(self, texte, attendu_champ=None):
+        """La frappe vise seulement l’éditeur validé et ne produit jamais de touche Entrée."""
+        app = self.appli()
+        pid = app.processIdentifier()
+        fen = self._fenetre()
+        f = self.champ_discussion()
+        if f is None:
+            return "Je ne trouve pas de zone de discussion unique dans cette fenêtre."
+        ax = AS.AXUIElementCreateApplication(pid)
+        def ici():
+            devant = app_devant()
+            return (devant is not None and devant.processIdentifier() == pid and self._fenetre() == fen
+                    and attr(ax, "AXFocusedUIElement") == f)
+        avant = attr(f, "AXValue")
+        if attendu_champ and attendu_champ != (f, avant, attr(fen, "AXTitle") or ""):
+            return "La discussion a changé. Je n’ai rien écrit."
+        if not isinstance(avant, str) or not ici() or attr(f, "AXSelectedText"):
+            return "Je ne peux pas écrire ici sans risquer de remplacer du texte."
+        if avant.strip():
+            texte = entre(avant, self._curseur(f, avant), texte, False)
+        attendu = norm(texte)
+        def insere():
+            lu = attr(f, "AXValue")
+            return isinstance(lu, str) and lu != avant and (attendu in norm(lu) if attendu else texte in lu)
+        if not ici():
+            return "La discussion a changé. Je n’ai rien écrit."
+        # Electron peut accepter AXSelectedText sans mettre à jour le brouillon.
+        # Une seule méthode par insertion, même si la relecture échoue.
+        if app.bundleIdentifier() == "com.openai.codex" or self._navigateur():
+            self._saisir(" ".join(texte.splitlines()), ici)
+        else:
+            AS.AXUIElementSetAttributeValue(f, "AXSelectedText", texte)
+        if self._attend(insere, 0.7) and ici():
+            return "Noté."
+        return "Je ne peux pas vérifier l’insertion. Je ne la répète pas."
+
     def _zone_ecriture(self):
         """Là où elle écrit : le curseur s'il est dans un texte, sinon le plus grand champ de texte de la fenêtre. None s'il n'y en a pas."""
         app = self.appli()
@@ -701,9 +850,10 @@ class Mac:
         if not zones:
             return None
         e = max(zones)[2]
+        self.indique_element(e)
         AS.AXUIElementSetAttributeValue(e, "AXFocused", True)
-        time.sleep(0.12)
-        return e
+        ax = AS.AXUIElementCreateApplication(app.processIdentifier())
+        return e if self._attend(lambda: attr(ax, "AXFocusedUIElement") == e, 0.4) else None
 
     @staticmethod
     def _dans_page(e):
@@ -813,6 +963,8 @@ class Mac:
         app = self.appli()
         if app.bundleIdentifier() in INTERDITES:
             return "Je n'écris pas dans cette application."
+        if app.bundleIdentifier() == "com.openai.codex" and not ou:
+            return self.ecrire_chat(texte)
         f = self._zone_ecriture()
         if f is None and app.bundleIdentifier() in ("com.apple.TextEdit", "com.apple.Notes", "com.apple.iWork.Pages"):  # l'application est là, sans document ouvert : on lui en ouvre un
             self.commande("nouveau")
@@ -933,6 +1085,61 @@ class Mac:
             time.sleep(0.015)
         time.sleep(0.08)
         return True
+
+    def _position_page(self):
+        """Le curseur de la barre de défilement, sinon la hauteur d’un repère dans la page."""
+        zone = self._zone_web()
+        el = zone
+        for _ in range(5):
+            if el is None:
+                break
+            barre = attr(el, "AXVerticalScrollBar")
+            if barre is not None:
+                valeur = attr(barre, "AXValue")
+                if isinstance(valeur, (int, float)):
+                    return ("barre", float(valeur))
+            el = attr(el, "AXParent")
+        if zone is not None:
+            positions = [_point(attr(e, "AXPosition"), 1) for e in list(attr(zone, "AXChildren") or [])[:12]]
+            return ("repères", tuple(round(p[1]) for p in positions if p))
+        return None
+
+    def parcourt(self, veille, maximum=18):
+        """Suit le déplacement réel. Deux vues immobiles ou une autre page arrêtent la lecture."""
+        adresse = self._page()[0]
+        fenetre = self._fenetre()
+
+        def meme_page():
+            return self._navigateur_devant() and self._fenetre() == fenetre and self._page()[0] == adresse
+
+        if not adresse or not meme_page():
+            return "Je ne trouve pas la page à lire."
+        lignes = self.lire()
+        precedent, immobile = None, 0
+        for tour in range(maximum + 1):
+            veille()
+            if not meme_page():
+                return "La page a changé, j’ai arrêté la lecture."
+            position = self._position_page()
+            vue = self.voit(0)
+            visibles = vue.lignes() if vue else self._regarde()["textes"]
+            etat = (position, visibles)
+            immobile = immobile + 1 if etat == precedent else 0
+            precedent = etat
+            if immobile >= 2 or position == ("barre", 1.0) or tour == maximum:
+                break
+            if not meme_page():
+                return "La page a changé, j’ai arrêté la lecture."
+            self.defiler("bas", 0.80)
+        if not meme_page():
+            return "La page a changé, j’ai arrêté la lecture."
+        # Relire les blocs chargés en chemin sans recopier la barre du navigateur.
+        suite = self.lire()
+        deja = set(lignes)
+        lignes.extend(l for l in suite if l not in deja)
+        if tour == maximum:
+            lignes.append("La page est longue. Je me suis arrêtée ici.")
+        return "\n".join(lignes) or "Je n’ai pas trouvé de texte lisible."
 
     def defiler(self, sens, pages=1):
         _, ax = self._racine()
@@ -1150,18 +1357,6 @@ class Mac:
             return False
         self._attend(la, 4, 0.25)
         return lu[-1].strip() if lu else ""
-
-    def jette_fichier(self, nom, demander, confirmer):
-        """À la corbeille, d'où il peut revenir. Seulement si le réglage est activé, et toujours après confirmation."""
-        import verrou
-        if not verrou._fichiers["permis"]:
-            raise verrou.SuppressionRefusee()
-        p = self.choisir_fichier(nom, None, demander)
-        if not confirmer(f"Je mets {os.path.basename(p)} à la corbeille ?"):
-            return "D'accord, je le garde."
-        from Foundation import NSURL, NSFileManager
-        ok = NSFileManager.defaultManager().trashItemAtURL_resultingItemURL_error_(NSURL.fileURLWithPath_(p), None, None)[0]
-        return "Il est à la corbeille. Tu peux encore l'y reprendre." if ok else "macOS a refusé."
 
     def choisir_fichier(self, nom, extensions, demander):
         r = self.fichiers(nom, extensions, contenu=True)
@@ -1751,10 +1946,33 @@ class Mac:
         u = unquote(m[1]) if m else u
         return u if u.startswith("http") and not re.match(r"https?://([\w.]*google\.[a-z.]+/(search|aclk|imgres)|duckduckgo\.com/)", u) else ""
 
+    def pointer(self, e):
+        centre = self._montre(e)
+        if not centre:
+            return False
+        self.pointe(*centre)
+        self.repere = (e["ref"], centre, self._fenetre(), self._page()[0] if self._navigateur_devant() else None,
+                       attr(e["ref"], "AXTitle"), attr(e["ref"], "AXDescription"), str(attr(e["ref"], "AXURL") or ""))
+        return True
+
+    def cible_pointee(self):
+        ref, centre, fen, url, titre, description, lien = self.repere
+        self.repere = None
+        if self._fenetre() != fen or url is not None and (not self._navigateur_devant() or self._page()[0] != url):
+            return None
+        e = self.element_au_point(*centre)
+        if (e and e["ref"] == ref and attr(ref, "AXTitle") == titre and attr(ref, "AXDescription") == description
+                and str(attr(ref, "AXURL") or "") == lien and attr(ref, "AXEnabled") != 0):
+            return e
+        return None
+
     def sous_souris(self):
         """Ce que montre le pointeur : le lien ou le bouton qui est dessous, ou None."""
         p = Q.CGEventGetLocation(Q.CGEventCreate(None))
-        err, e = AS.AXUIElementCopyElementAtPosition(AS.AXUIElementCreateApplication(self.appli().processIdentifier()), p.x, p.y, None)
+        return self.element_au_point(p.x, p.y)
+
+    def element_au_point(self, x, y):
+        err, e = AS.AXUIElementCopyElementAtPosition(AS.AXUIElementCreateApplication(self.appli().processIdentifier()), x, y, None)
         for _ in range(6):
             if err != 0 or e is None:
                 return None

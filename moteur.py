@@ -41,7 +41,7 @@ class Moteur:
         self.dossier = os.path.join(base, "moteur")
         os.makedirs(self.dossier, exist_ok=True)
         self.cle = self._cle()
-        self.omlx = omlx or next((p for p in (os.path.join(base, "omlx", "bin", "omlx"), "/opt/homebrew/bin/omlx", os.path.expanduser("~/.omlx/bin/omlx")) if os.path.exists(p)), "omlx")
+        self.omlx = omlx or next((p for p in (os.path.join(base, "omlx", "bin", "omlx"), "/opt/homebrew/bin/omlx", "/opt/homebrew/opt/omlx/bin/omlx", os.path.expanduser("~/.omlx/bin/omlx")) if os.path.exists(p)), "omlx")
         self._plafond_memoire = self._plafond_valide(plafond_memoire)
         self.protection = self._calcule_protection()  # avant le premier _lance : la sonde --help n'y est faite qu'une fois
         self._orphelins()
@@ -568,9 +568,12 @@ class Moteur:
 
         threading.Thread(target=lit, daemon=True).start()
         texte = ""
+        dernier_texte = time.monotonic()
         try:
             while True:
                 veille()
+                if time.monotonic() - dernier_texte > 45:
+                    raise TimeoutError("moteur silencieux")
                 try:
                     m = file.get(timeout=0.1)
                 except queue.Empty:
@@ -582,6 +585,8 @@ class Moteur:
                     return texte
                 if isinstance(m, Exception):
                     raise RuntimeError("moteur") from None
+                if m:
+                    dernier_texte = time.monotonic()
                 texte += m
                 if flux:
                     flux(texte)

@@ -5,7 +5,7 @@ Deux dangers : le modèle se trompe, ou une page, un mail, un document contient 
 | Interdit | Où |
 |---|---|
 | Envoyer un mail ou un message | `verrou.py` : chaque clic, touche ou action est examiné. Un geste qui enverrait lève `EnvoiRefuse` |
-| Supprimer un fichier | `verrou.py`, `SuppressionRefusee`. Un réglage, coupé au départ, permet la corbeille, en demandant à chaque fois |
+| Supprimer un fichier | `verrou.py`, `SuppressionRefusee`. La corbeille reste interdite même après une mise à jour depuis une version qui la permettait |
 | Lancer une commande dans un terminal | `verrou.py`, `CommandeRefusee` |
 | Ouvrir un programme ou un installateur | `fichiers.DOCUMENTS` : seulement des documents |
 | Faire sortir quelque chose de privé dans une adresse ou une recherche | `coeur._fuite` compare avec `etat["prive"]` |
@@ -21,7 +21,7 @@ Deux dangers : le modèle se trompe, ou une page, un mail, un document contient 
 - **Quitter ferme le micro et le moteur, toujours.** Un petit gardien arrête aussi le moteur si Pistache s'arrête brutalement.
 - **Le contrôle « je ne suis pas un robot » n'est jamais touché.** Pistache cherche ailleurs pendant une demi-heure.
 - **Les onglets de l'utilisatrice ne sont jamais fermés.** Seulement ceux ouverts pendant la demande, et aucun au moindre doute (`Mac.range_onglets`).
-- **Peu de confirmations.** Pour ce que l'IA veut faire, une seule : `coeur.grave` (envoyer, payer, supprimer, signer ou publier sans que ce soit demandé). Le programme demande aussi avant de chercher un nom propre sur Internet, couper le micro, effacer des souvenirs, mettre un fichier à la corbeille, enregistrer un tableau modifié, ou cliquer quand le nom ne correspond pas. En ajouter d'autres apprendrait à dire oui sans lire.
+- **Peu de confirmations.** Pour ce que l'IA veut faire, une seule : `coeur.grave` (envoyer, payer, supprimer, signer ou publier sans que ce soit demandé). Le programme demande aussi avant de chercher un nom propre sur Internet, couper le micro, effacer des souvenirs, enregistrer un tableau modifié, ou cliquer quand le nom ne correspond pas. En ajouter d'autres apprendrait à dire oui sans lire.
 
 ## Ce qui est privé
 
@@ -44,3 +44,9 @@ git diff origin/main HEAD | grep -E '^\+' | grep -nE '[[:alnum:]._-]+@|/Users/|(
 ```
 
 Cette commande trouve adresses, chemins et numéros. Les noms de personnes, eux, ne se trouvent qu'en relisant.
+
+### Pointeur et vérification de signature
+
+Le pointeur de Pistache est un panneau AppKit qui ignore les clics. Il indique une cible sans octroyer de droits. Les clics gauches par coordonnées sont refusés si macOS ne trouve pas la cible, dans le Finder, dans les messageries reconnues et sur les pages de rédaction détectées. Les actions d’accessibilité restent contrôlées par `verrou.py`. La détection repose sur les informations fournies par les applications, qui peuvent être incomplètes.
+
+« Clique sur le lien du mail pour vérifier si j’ai signé » utilise le message affiché dans Mail. `Courrier.verifie_signature` cherche un unique lien HTTPS de consultation et limite l’action à une activation par accessibilité. Le navigateur doit afficher l’adresse attendue. La réponse cite les mentions de signature de la page ou de sa lecture optique locale. Elle ne constitue pas une preuve d’identité. Le programme ne peut pas garantir les effets d’une ouverture sur le serveur distant.

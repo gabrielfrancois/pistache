@@ -14,7 +14,7 @@ from coeur import WEBMAILS, norm
 
 REFUS = "Je n'envoie jamais à ta place. Relis, puis clique toi-même sur Envoyer."
 MAILS = r"^(com\.apple\.mail|com\.microsoft\.outlook|com\.readdle\..*|org\.mozilla\.thunderbird|it\.bloop\.airmail.*|ch\.protonmail.*|com\.mimestream.*|com\.superhuman.*|com\.canarymail.*|com\.edisonmail.*)$"
-CHATS = r"^(com\.apple\.mobilesms|net\.whatsapp.*|whatsapp|org\.whispersystems.*|ru\.keepcoder\.telegram|com\.tdesktop\.telegram|org\.telegram.*|com\.tinyspeck.*|com\.microsoft\.teams.*|com\.facebook\.archon.*|com\.hnc\.discord|com\.viber.*|com\.skype.*|us\.zoom.*|com\.apple\.facetime|im\.riot.*)$"
+CHATS = r"^(com\.openai\.codex|com\.apple\.mobilesms|net\.whatsapp.*|whatsapp|org\.whispersystems.*|ru\.keepcoder\.telegram|com\.tdesktop\.telegram|org\.telegram.*|com\.tinyspeck.*|com\.microsoft\.teams.*|com\.facebook\.archon.*|com\.hnc\.discord|com\.viber.*|com\.skype.*|us\.zoom.*|com\.apple\.facetime|im\.riot.*)$"
 NAVIGATEURS = r"safari|chrome|firefox|edge|brave|vivaldi|opera|browser|orion|company\.thebrowser"
 WEBCHATS = r"(^|\.)(linkedin|messenger|facebook|instagram|whatsapp|telegram|discord|slack|teams|x|twitter|snapchat|messages\.google|chat\.google|tiktok)\.(com|org|net|microsoft|live)"
 ENVOI = re.compile(r"^(envoyer|renvoyer|envoie\b|envoi (differe|immediat)|(programmer|planifier) l envoi|repondre et |send( now| later| message| email| mail)?$|send and |schedule send|resend)")
@@ -30,10 +30,8 @@ class EnvoiRefuse(Exception):
 
 
 class SuppressionRefusee(EnvoiRefuse):
-    """Mettre un fichier à la corbeille : interdit, sauf si le réglage a été activé à la main dans la fenêtre de Pistache."""
-
     def __init__(self):
-        Exception.__init__(self, "Je ne supprime pas de fichiers. Si tu veux que je puisse les mettre à la corbeille, active-le dans mes réglages.")
+        Exception.__init__(self, "Je ne supprime pas de fichiers.")
 
 
 class CommandeRefusee(EnvoiRefuse):
@@ -64,13 +62,7 @@ def _terminal(pid=None):
     return app is not None and bool(re.search(TERMINAUX, str(app.bundleIdentifier() or "").lower()))
 
 
-_fichiers = {"permis": False}
 _JETTE = re.compile(r"(placer|mettre|deplacer).* corbeille|vider la corbeille|supprimer immediatement|effacer (le|les|les donnees)|move to (trash|bin)|empty (trash|bin)|delete immediately")
-
-
-def permet_suppression(oui):
-    """Appelé seulement par la case des réglages."""
-    _fichiers["permis"] = bool(oui)
 
 
 def _ancetres(el):
@@ -89,7 +81,7 @@ def _jette_fichier(el):
     """Ce menu ou ce bouton du Finder supprime-t-il un fichier ?"""
     noms = [n for e in _ancetres(el) for n in _nom(e)]
     detruit = any(re.search(r"immediatement|immediately", n) or re.match(r"(tout )?(vider|supprimer|effacer|empty|delete|erase)\b", n) for n in noms)
-    if not detruit and (_fichiers["permis"] or not any(_JETTE.search(n) for n in noms)):
+    if not detruit and not any(_JETTE.search(n) for n in noms):
         return False
     app = NSRunningApplication.runningApplicationWithProcessIdentifier_(_pid(el) or 0)
     return str(app.bundleIdentifier() if app is not None else "") == "com.apple.finder"
@@ -270,6 +262,10 @@ def saut_interdit(pid=None):
     if _terminal(pid):
         return True
     g = _genre(pid)
+    if g == "chat" and pid:
+        cible = NSRunningApplication.runningApplicationWithProcessIdentifier_(pid)
+        if cible is not None and cible.bundleIdentifier() == "com.openai.codex":
+            return True
     if g not in ("chat", "web"):
         return False
     app = app_devant()
@@ -281,7 +277,8 @@ def saut_interdit(pid=None):
         return False
     if g == "web":  # un site qui n'est pas dans la liste : s'il y a là de quoi écrire à quelqu'un, Entrée pourrait envoyer
         return _attr(f, "AXRole") in ("AXTextField", "AXTextArea", "AXWebArea") and _redaction(pid or app.processIdentifier())
-    natif = re.search(CHATS, str(app.bundleIdentifier() or "").lower())
+    cible = NSRunningApplication.runningApplicationWithProcessIdentifier_(pid) if pid else app
+    natif = cible is None or re.search(CHATS, str(cible.bundleIdentifier() or "").lower())
     return bool(natif) or _attr(f, "AXRole") not in ("AXTextField", "AXComboBox", "AXLink", "AXWebArea") or "message" in noms
 
 
@@ -289,9 +286,9 @@ def _touche(ev, pid):
     code = _Q.CGEventGetIntegerValueField(ev, _Q.kCGKeyboardEventKeycode)
     n, texte = _Q.CGEventKeyboardGetUnicodeString(ev, 20, None, None)
     saut = code in _ENTREES or code == 0 and any(c in "\r\n\x03\x0b\x0c\x85\u2028\u2029" for c in (texte or ""))
-    if code in (51, 117) and _Q.CGEventGetFlags(ev) & _Q.kCGEventFlagMaskCommand and not _fichiers["permis"]:  # ⌘⌫ dans le Finder
+    if code in (51, 117) and _Q.CGEventGetFlags(ev) & _Q.kCGEventFlagMaskCommand:  # ⌘⌫ dans le Finder
         app = NSRunningApplication.runningApplicationWithProcessIdentifier_(pid) if pid else app_devant()
-        if app is not None and str(app.bundleIdentifier()) == "com.apple.finder":
+        if app is None or str(app.bundleIdentifier()) == "com.apple.finder":
             raise SuppressionRefusee()
     if (saut or code not in (8, 48) and _Q.CGEventGetFlags(ev) & _Q.kCGEventFlagMaskControl or code == 15 and _Q.CGEventGetFlags(ev) & _Q.kCGEventFlagMaskCommand) and _terminal(pid):  # Entrée, ⌘R, et ctrl avec n'importe quelle lettre : selon le clavier, ctrl M ou ctrl J valide. Restent ctrl C et ctrl Tab
         raise CommandeRefusee()
@@ -331,12 +328,23 @@ def _examine(ev, pid=None):
     elif genre == _Q.kCGEventLeftMouseDown:
         p = _Q.CGEventGetLocation(ev)
         err, el = _AS.AXUIElementCopyElementAtPosition(_AS.AXUIElementCreateSystemWide(), p.x, p.y, None)
-        if err != 0 or el is None:
-            return
+        if err != 0 or el is None or not _pid(el):
+            raise GesteRefuse()
         if _bouton_envoi(el):
             raise EnvoiRefuse()
         if _jette_fichier(el):
             raise SuppressionRefusee()
+        # Un clic brut peut tomber ailleurs après la capture. Dans ces apps,
+        # seules les actions sur une référence d’accessibilité sont permises.
+        cible = _pid(el)
+        app = NSRunningApplication.runningApplicationWithProcessIdentifier_(cible)
+        if app is None or str(app.bundleIdentifier()) == "com.apple.finder":
+            raise GesteRefuse()
+        genre_app = _genre(cible)
+        if genre_app in ("mail", "chat") or genre_app == "web" and _redaction(cible):
+            raise GesteRefuse()
+        if not noms_du_bouton(el) and _attr(el, "AXRole") not in ("AXTextField", "AXTextArea", "AXComboBox"):
+            raise GesteRefuse()
         if _terminal(_pid(el)) and any(_LANCE.match(n) for n in _nom(el)):
             raise CommandeRefusee()
 
@@ -403,14 +411,23 @@ class _Accessibilite:
     def __getattr__(self, nom):
         return getattr(_AS, nom)
 
-    @staticmethod
-    def AXUIElementPerformAction(el, action):
+    indique = None
+
+    def AXUIElementPerformAction(self, el, action):
+        if str(action).startswith("Name:"):
+            nom = norm(str(action)[5:].splitlines()[0] if str(action)[5:] else "")
+            if _est_envoi_nom(nom):
+                raise EnvoiRefuse()
+            if _JETTE.search(nom) or re.match(r"(delete|supprimer|effacer|erase)\b", nom):
+                raise SuppressionRefusee()
         if (action in _VALIDE or str(action).startswith("Name:")) and _bouton_envoi(el):
             raise EnvoiRefuse()
-        if action in _VALIDE and _jette_fichier(el):
+        if (action in _VALIDE or str(action).startswith("Name:")) and _jette_fichier(el):
             raise SuppressionRefusee()
         if action in _VALIDE and _terminal(_pid(el)) and any(_LANCE.match(n) for n in _nom(el)):
             raise CommandeRefusee()
+        if self.indique and action in ("AXPress", "AXPick", "AXShowMenu", "AXOpen"):
+            self.indique(el)
         return _AS.AXUIElementPerformAction(el, action)
 
     @staticmethod

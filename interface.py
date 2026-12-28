@@ -134,8 +134,8 @@ class Delegue(NSObject):
         self.ui._efface()
         self.ui.texte_conversation.setString_("Rien pour l'instant.")  # ses corrections en cours, juste au-dessus, restent
 
-    def fichiers_(self, x):
-        self.ui.bascule_fichiers()
+    def pointeur_(self, x):
+        self.ui.bascule_pointeur()
 
     def garderFiche_(self, x):
         self.ui.garde_fiche()
@@ -230,7 +230,7 @@ class Interface:
         actif = self._connexion_active()
         for e in self.reglages["connexion"]:
             e.setState_(1 if actif else 0)
-        for nom, oui in (("voix", self.conf["voix"]), ("fichiers", self.conf.get("fichiers")), ("connexion", actif)):
+        for nom, oui in (("voix", self.conf["voix"]), ("pointeur", self.conf.get("pointeur", True)), ("connexion", actif)):
             if getattr(self, "cases", {}).get(nom) is not None:
                 self.cases[nom].setState_(1 if oui else 0)
 
@@ -311,6 +311,7 @@ class Interface:
         else:
             v = NSVisualEffectView.alloc().initWithFrame_(cadre)
             v.setMaterial_(12)  # WindowBackground
+            v.setAlphaValue_(0.78)
             v.setBlendingMode_(0)  # BehindWindow
             v.setState_(1)
             v.setCornerRadius_(rayon)
@@ -351,7 +352,7 @@ class Interface:
             b = self._bouton(NSMakeRect(0, 0, 200, 34), t, "idee:", 0)
             self.fil.addSubview_(b)
             self.idees.append(b)
-        pilule = self._verre(NSMakeRect(14, 64, l - 28, 44), 22, 0.18)  # pastille de verre Clear : le champ reste lisible sur le flou derrière
+        pilule = self._verre(NSMakeRect(14, 64, l - 28, 44), 22, None)
         pilule.setAutoresizingMask_(2 | 32)
         self.saisie = NSTextField.alloc().initWithFrame_(NSMakeRect(30, 75, l - 98, 22))
         self.saisie.setBordered_(False)
@@ -386,8 +387,8 @@ class Interface:
 
     # ------------------------------------------------------------ les bulles
     def _bulle(self, texte, reponse):
-        # Verre Clear teinté : Pistache neutre et presque transparente (0.08), utilisateur en accent perceptible (0.30) — la position à droite ne distingue plus à elle seule. Texte en labelColor 15 pt, dans le conteneur du verre (contentView si le verre en fournit un, sinon le verre lui-même).
-        fond = self._verre(NSMakeRect(0, 0, 10, 10), 15, 0.08 if reponse else 0.30, None if reponse else NSColor.controlAccentColor(), accent=not reponse)
+        # Sans teinte pour Pistache, accent pour la personne.
+        fond = self._verre(NSMakeRect(0, 0, 10, 10), 15, None if reponse else 0.30, None if reponse else NSColor.controlAccentColor(), accent=not reponse)
         fond.setAutoresizingMask_(0)  # range_bulles place la bulle à la main
         t = self._champ(NSMakeRect(13, 9, 10, 10), 15)
         t.setUsesSingleLineMode_(False)
@@ -396,14 +397,7 @@ class Interface:
         t.setSelectable_(True)  # pour copier
         t.setStringValue_(texte)
         t.setAccessibilityLabel_("Pistache" if reponse else "Toi")
-        conteneur = fond
-        try:
-            cv = fond.contentView()
-            if cv is not None:
-                conteneur = cv
-        except (AttributeError, objc.error):
-            pass
-        conteneur.addSubview_(t)
+        self._contenu_verre(fond).addSubview_(t)
         self.fil.addSubview_(fond)
         return [fond, t, reponse, 0, 0]  # haut et hauteur, une fois rangée
 
@@ -446,17 +440,67 @@ class Interface:
         p.contentView().layer().setBackgroundColor_(couleur.CGColor())
         return p
 
+    @staticmethod
+    def _contenu_verre(verre):
+        # AppKit garantit la composition du verre uniquement pour sa contentView.
+        if not hasattr(verre, "setContentView_"):
+            return verre
+        contenu = NSView.alloc().initWithFrame_(verre.bounds())
+        contenu.setAutoresizingMask_(2 | 16)
+        verre.setContentView_(contenu)
+        return contenu
+
+    def pointe(self, x, y):
+        AppHelper.callAfter(self._pointe, x, y)
+
+    def _pointe(self, x, y):
+        """Panneau purement visuel, sans focus ni réception des clics."""
+        if not self.conf.get("pointeur", True):
+            return
+        if not hasattr(self, "_fleche"):
+            self._fleche = self._panneau(NSMakeRect(0, 0, 38, 38), NSColor.clearColor())
+            self._fleche.setLevel_(26)
+            for taille, couleur in ((36, NSColor.blackColor()), (29, NSColor.whiteColor()),
+                                    (25, NSColor.colorWithSRGBRed_green_blue_alpha_(0.52, 0.94, 0.19, 1))):
+                image = NSImageView.alloc().initWithFrame_(NSMakeRect(0, 38 - taille, taille, taille))
+                symbole = NSImage.imageWithSystemSymbolName_accessibilityDescription_("cursorarrow", None)
+                image.setImage_(symbole.imageWithSymbolConfiguration_(NSImageSymbolConfiguration.configurationWithPointSize_weight_(taille, 0.5)))
+                image.setContentTintColor_(couleur)
+                self._fleche.contentView().addSubview_(image)
+        panneau = self._fleche
+        destination = (x - 4, hauteur_principale() - y - 34)
+        # NSPanel.animator().setFrameOrigin_ peut laisser la flèche à son ancienne
+        # position malgré le changement de cible. Placer directement sa pointe.
+        panneau.setFrameOrigin_(destination)
+        panneau.setAlphaValue_(1)
+        panneau.orderFrontRegardless()
+        self._dernier_point = jeton = object()
+
+        def retire():
+            if self._dernier_point is jeton:
+                panneau.orderOut_(None)
+
+        # Un nouveau geste prolonge la présence de la flèche sans clignotement.
+        AppHelper.callLater(1.25, retire)
+
+    def cache_pointeur(self):
+        if hasattr(self, "_fleche"):
+            AppHelper.callAfter(self._fleche.orderOut_, None)
+
     def _bandeau(self):
         self.bandeau = self._panneau(NSMakeRect(0, 0, 700, 64), NSColor.clearColor())
-        # Sans teinte du tout : sur macOS 27, toute teinte (même 0,0) devient un fond plein (cmux #5860).
-        self.bandeau.contentView().addSubview_(self._verre(NSMakeRect(0, 0, 700, 64), 22, None))
+        # Même flou derrière la fenêtre que dans la conversation. Le texte,
+        # placé à côté du fond, conserve toute son opacité.
+        contenu = self.bandeau.contentView()
+        contenu.addSubview_(self._fond_fenetre(NSMakeRect(0, 0, 700, 64), 22))
+        self.encre_carte = NSColor.labelColor()
         self.croix = self._panneau(NSMakeRect(0, 0, 30, 30), NSColor.clearColor())  # à part : la carte laisse passer les clics, la croix les reçoit
         self.croix.setIgnoresMouseEvents_(False)
         b = NSButton.alloc().initWithFrame_(NSMakeRect(0, 0, 30, 30))
         b.setBordered_(False)
         b.setImage_(NSImage.imageWithSystemSymbolName_accessibilityDescription_("xmark.circle.fill", "Fermer la réponse"))
         b.setSymbolConfiguration_(NSImageSymbolConfiguration.configurationWithPointSize_weight_(19, 0.2))
-        b.setContentTintColor_(NSColor.secondaryLabelColor())
+        b.setContentTintColor_(self.encre_carte)
         b.setTarget_(self.cible)
         b.setAction_("fermerCarte:")
         self.croix.contentView().addSubview_(b)
@@ -466,7 +510,8 @@ class Interface:
         self.bandeau_texte.cell().setWraps_(True)
         self.bandeau_texte.cell().setLineBreakMode_(0)  # à la ligne entre les mots
         for t in (self.bandeau_etat, self.bandeau_texte):
-            self.bandeau.contentView().addSubview_(t)
+            t.setTextColor_(self.encre_carte)
+            contenu.addSubview_(t)
         self._ajuste("")
 
     def _ajuste(self, texte):
@@ -501,6 +546,12 @@ class Interface:
             self.etat_ = nom
             AppHelper.callAfter(self._etat, nom)
 
+    def _attente(self, numero, secondes):
+        if self.numero != numero or self.etat_ not in ("agit", "reflechit"):
+            return
+        self.bandeau_etat.setStringValue_(f"En cours depuis {secondes} s · Dis « stop » pour arrêter")
+        AppHelper.callLater(1, self._attente, numero, secondes + 1)
+
     def _etat(self, nom):
         if not self.micro_actif and nom in ("ecoute", "veille", "coupe"):
             nom = "coupe"
@@ -515,7 +566,7 @@ class Interface:
         self.rond.setImage_(self._symbole("stop.circle.fill" if arret else "arrow.up.circle.fill", 30, "Arrêter" if arret else "Envoyer"))
         self.rond.setToolTip_("Arrêter" if arret else "Envoyer")
         self.bandeau_etat.setStringValue_(texte + ("   ·   « cache la réponse » pour fermer" if self.a_lire and nom in DISCRETS | {"ecoute"} else ""))
-        self.bandeau_etat.setTextColor_(NSColor.labelColor())
+        self.bandeau_etat.setTextColor_(self.encre_carte)
         image = NSImage.imageWithSystemSymbolName_accessibilityDescription_(symbole, "Pistache : " + texte)
         if image is not None:
             self.barre.button().setImage_(image)
@@ -548,6 +599,8 @@ class Interface:
         self.a_lire = reponse and bool(texte)  # une vraie réponse reste affichée jusqu'à la demande suivante
         self.numero += 1
         self._ajuste(texte)
+        if not reponse:
+            AppHelper.callLater(3, self._attente, self.numero, 3)
         if self.a_lire:  # aussi pendant l'écriture : une réponse arrêtée au milieu finit par s'effacer
             AppHelper.callLater(240 if len(texte) > 80 or en_cours else 12, self._oubli_reponse, self.numero)
         if getattr(self, "fen_reglages", None) is not None and self.fen_reglages.isVisible() and not en_cours:
@@ -684,7 +737,7 @@ class Interface:
             f.setMinSize_((440, 480))
             v, self.cases = f.contentView(), {}
             for i, (nom, titre, action) in enumerate((("voix", "Me répondre à voix haute", "voix:"), ("connexion", "S'ouvrir au démarrage du Mac", "connexion:"),
-                                                      ("fichiers", "Mettre des fichiers à la corbeille, en demandant avant", "fichiers:"))):
+                                                      ("pointeur", "Afficher le pointeur de Pistache", "pointeur:"))):
                 c = NSButton.alloc().initWithFrame_(NSMakeRect(20, h - 46 - 32 * i, l - 40, 26))
                 c.setButtonType_(3)  # case à cocher
                 c.setTitle_(titre)
@@ -741,10 +794,10 @@ class Interface:
     def ouvre_reglages(self):
         AppHelper.callAfter(self.montre_reglages)
 
-    def bascule_fichiers(self):
-        from verrou import permet_suppression
-        self.conf["fichiers"] = not self.conf.get("fichiers")
-        permet_suppression(self.conf["fichiers"])
+    def bascule_pointeur(self):
+        self.conf["pointeur"] = not self.conf.get("pointeur", True)
+        if not self.conf["pointeur"] and hasattr(self, "_fleche"):
+            self._fleche.orderOut_(None)
         self.sauve()
         self._coche_reglages()
 
