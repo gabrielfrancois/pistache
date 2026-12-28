@@ -491,6 +491,9 @@ def comprends(phrase, applis=()):
     p = re.sub(r"^clique avec (?:ton|le) (?:curseur|pointeur)\b", "clique", p, flags=re.I)
     if not norm(p) or objectif_lien(p):
         return None
+    message = dernier_message(norm(p))
+    if message:
+        return [(None, message)]
     # Une recherche de courrier doit précéder les recherches génériques (Finder, Web).
     if re.match(r"^(?:cherche|trouve|retrouve)\b", norm(p)):
         voulu = _mail_voulu(norm(p))
@@ -691,18 +694,19 @@ def nom_expediteur(mots):
     return re.sub(r"\s+(?:que\s+j['’ ]ai\s+(?:bien\s+)?re[cç]u[e]?|que\s+je\s+viens\s+de\s+recevoir|re[cç]u\s+dans\s+ma\s+bo[iî]te\s+de\s+r[ée]ception)[ .?!]*$", "", mots.strip(), flags=re.I).strip()
 
 
-def message_dans_mail(phrase, devant):
-    """« Le dernier message » désigne un mail dans Mail, pas un SMS."""
-    n = norm(nettoie(phrase))
-    if not re.search(r"\b(?:dernier|plus recent) message\b", n):
+def dernier_message(n):
+    """Le dernier message reçu est dans Messages, sauf mention explicite de Mail."""
+    if not re.search(r"\b(?:dernier|plus recent) (?:message|sms|texto|imessage)\b", n):
         return None
     lieu = r"(?:dans|sur) (?:mail|mes mails|ma boite (?:mail|de reception))"
-    if re.search(r"\b(?:messages|sms|texto|imessage|whatsapp)\b", n):
+    if re.search(rf"^{lieu} | {lieu}$", n) and "message" in n.split():
+        return _mail_voulu(re.sub(rf"^{lieu} | {lieu}$", "", n).replace("message", "mail", 1))
+    n = re.sub(r"^(?:dans|sur) messages | (?:dans|sur) messages$", "", n)
+    m = re.fullmatch(r"(?:(?:affiche|ouvre|montre|lis|relis|donne|cherche|trouve|retrouve|regarde|dis|quel est|c est quoi)(?: moi)? )?(?:(?:mon|le) )?(?:dernier|plus recent) (?:message|sms|texto|imessage)(?: (?:recu|que j ai recu|que je viens de recevoir))?(?: (?:de la part de|de|du|d) (.+))?", n)
+    if not m or re.search(r"\b(?:et|puis|envoye|supprime|efface)\b", m[1] or ""):
         return None
-    if not re.search(rf"\b{lieu}\b", n) and devant != "com.apple.mail":
-        return None
-    n = re.sub(rf"^{lieu} | {lieu}$", "", n)
-    return _mail_voulu(re.sub(r"\bmessage\b", "mail", n, count=1))
+    qui = nom_expediteur(m[1] or "")
+    return ("messages", qui, 1) if qui else ("dernier_message",)
 
 
 def _mail_voulu(n):

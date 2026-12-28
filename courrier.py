@@ -95,6 +95,28 @@ def moment(entete):
     return (0, 0, 0, 0, 0)
 
 
+def heure_message(description):
+    """Date de l’aperçu macOS. Ne pas interpréter les chiffres du texte du message."""
+    date = description.rsplit(",", 1)[-1].strip()
+    n = norm(date)
+    jours = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()
+    if n in jours:
+        return (-((time.localtime().tm_wday - jours.index(n)) % 7 or 7), 0)
+    if n in ("hier", "yesterday"):
+        return (-1, 0)
+    h = re.fullmatch(r"(\d{1,2})[:h](\d{2})", date)
+    if h:
+        return (0, int(h[1])*60 + int(h[2]))
+    d = jour(date)
+    if d:
+        import datetime
+        try:
+            return ((datetime.date(2000+d[0], d[1], d[2]) - datetime.date.today()).days, 0)
+        except ValueError:
+            pass
+    return None
+
+
 class Courrier:
     def __init__(self, mac, attr):
         self.mac, self.attr, self.prepare = mac, attr, None
@@ -725,8 +747,48 @@ class Courrier:
         for b in self._tous(zone, "CKBalloonTextView")[-maxi:]:
             c, t = self.mac._cadre(b), " ".join(self._textes(b, 20))
             if t and c and cadre:
-                r.append({"qui": "toi" if c[0] + c[2] > cadre[0] + cadre[2] - 60 else nom, "texte": t[:600]})
+                description = str(self.attr(self.attr(b, "AXParent"), "AXDescription") or "")
+                r.append({"qui": "toi" if c[0] + c[2] > cadre[0] + cadre[2] - 60 else nom, "texte": t[:600],
+                          "heure": heure_message(description)})
         return nom, r
+
+    def dernier_recu(self):
+        """Le dernier texte entrant visible. L’aperçu doit correspondre au fil ouvert."""
+        lignes = self.conversations(30)
+        dates = [heure_message(c["dernier"]) for c in lignes]
+        if all(d is not None for d in dates):
+            lignes.sort(key=lambda c: heure_message(c["dernier"]), reverse=True)
+        meilleur_recu = None
+        for c in lignes[:5]:
+            date = heure_message(c["dernier"])
+            if meilleur_recu and date and date < meilleur_recu[0]:
+                break
+            nom, bulles = self.lit_messages(c["qui"], maxi=30)
+            if not bulles or norm(nom) != norm(c["qui"]):
+                raise Souci("J’ai ouvert Messages, mais je ne peux pas vérifier la dernière bulle.")
+            extrait = norm(c["dernier"].rsplit(",", 1)[0])
+            dernier = norm(bulles[-1]["texte"])
+            if not extrait or not dernier or not (dernier in extrait or extrait in dernier):
+                raise Souci("La conversation est ouverte, mais la dernière bulle ne correspond pas à l’aperçu.")
+            recu = next((b for b in reversed(bulles) if b["qui"] != "toi"), None)
+            if not recu:
+                continue
+            if recu is bulles[-1]:
+                if not meilleur_recu or not date or date > meilleur_recu[0]:
+                    return nom, recu["texte"]
+                break
+            # Une réponse envoyée peut avoir fait remonter ce fil devant un autre.
+            heure = recu.get("heure")
+            if date and heure and heure[1] <= date[1]:
+                instant = (date[0], heure[1])
+                if not meilleur_recu or instant > meilleur_recu[0]:
+                    meilleur_recu = instant, nom, recu["texte"]
+        if meilleur_recu:
+            _, nom, texte = meilleur_recu
+            if norm(self._nom_ouvert()) != norm(nom):
+                self.ouvre_conversation(nom)
+            return nom, texte
+        raise Souci("Je ne peux pas identifier avec certitude le dernier message reçu dans Messages.")
 
     def ecrit_message(self, qui, texte):
         """Pose le texte dans le champ de la bonne conversation. La touche Entrée enverrait : elle n'est jamais utilisée."""

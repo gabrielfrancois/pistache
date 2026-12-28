@@ -109,4 +109,6 @@ Dans un terminal reconnu, « demande-lui de… » produit une proposition interr
 
 Pour une recherche du dernier mail reçu, `_mail_voulu` extrait le nom avant le routage vers la recherche générale. `nom_expediteur` retire aussi « que j’ai reçu » à l’entrée de `Courrier.ouvre_mail`. Si l’expéditeur est explicitement demandé, un mot présent seulement dans l’objet ne suffit pas à sélectionner le message.
 
-Dans Mail, « affiche le dernier message que j’ai reçu » suit le même chemin que « affiche le dernier mail ». La mention « dans Mail » permet aussi de le demander depuis une autre application. Si Messages est au premier plan, la formulation sans application explicite garde son sens habituel. Quand les deux extrémités de la liste de Mail portent une heure le même jour, Pistache compare les heures pour reconnaître un tri inversé.
+« Dernier message » ouvre Messages, même si Mail est devant. « Dernier mail » ou « dernier message dans Mail » ouvre Mail. Dans Messages, Pistache compare l’aperçu au texte de la dernière bulle et cherche une bulle reçue. Si la dernière bulle vient de l’utilisateur, elle peut ouvrir jusqu’à cinq conversations et comparer les horaires visibles. Cette lecture peut marquer les conversations comme lues. Les pièces jointes sans texte et les fils qui ne montrent pas leurs dates restent des limites.
+
+Quand les deux extrémités de la liste de Mail portent une heure le même jour, Pistache compare les heures pour reconnaître un tri inversé.

@@ -2768,19 +2768,31 @@ def test_mail_recu_nom_seul(monkeypatch):
     with pytest.raises(A.courrier.Souci):
         co.ouvre_mail("atelier azur", par_nom=True)
 
-def test_message_recu_dans_mail():
-    p = "Est-ce que tu peux m'afficher le dernier message que j'ai reçu ?"
-    assert c.message_dans_mail(p, "com.apple.mail") == ("mail", "", 1, True)
-    assert c.message_dans_mail(p, "com.apple.MobileSMS") is None
-    assert c.message_dans_mail("Dans Mail affiche le dernier message reçu", "com.apple.finder") == ("mail", "", 1, True)
-    for p in ("montre le dernier message reçu de chez Atelier Azur",
-              "trouve le dernier message d'Atelier Azur que j'ai reçu",
-              "affiche le dernier message reçu de la part de Atelier Azur",
-              "ouvre le dernier message d'Atelier Azur reçu"):
-        assert c.message_dans_mail(p, "com.apple.mail") == ("mail", "atelier azur", 1, True)
-    for p in ("lis mon dernier message dans Messages", "supprime le dernier message",
-              "ouvre le dernier message que j'ai envoyé", "écris le dernier message"):
-        assert c.message_dans_mail(p, "com.apple.mail") is None
+def test_message_recu_dans_messages():
+    for phrase in ("dernier message", "Est-ce que tu peux m'afficher le dernier message que j'ai reçu ?",
+                   "lis mon dernier message dans Messages", "montre-moi le dernier SMS", "Quel est le dernier texto reçu ?"):
+        assert c.comprends(phrase, ["Mail","Messages"]) == [(None, ("dernier_message",))]
+    assert c.comprends("Dans Mail affiche le dernier message reçu")[0][1] == ("mail", "", 1, True)
+    assert c.comprends("ouvre le dernier message de Camille que j'ai reçu")[0][1] == ("messages", "camille", 1)
+    for p in ("supprime le dernier message", "ouvre le dernier message que j'ai envoyé", "écris le dernier message"):
+        assert c.dernier_message(c.norm(c.nettoie(p))) is None
+
+
+def test_recu_apres_reponse(monkeypatch):
+    A = importe(monkeypatch)
+    co = A.courrier.Courrier(MagicMock(), None)
+    co.conversations = lambda n: [{"qui":"Zoé", "dernier":"Oui, 11:15"}, {"qui":"Alix", "dernier":"Salut, 11:05"}]
+    bulles = {"Zoé":[dict(qui="Zoé", texte="Tu viens ?", heure=(0, 660)), dict(qui="toi", texte="Oui")],
+              "Alix":[dict(qui="Alix", texte="Salut")]}
+    co.lit_messages = lambda nom, maxi: (nom, bulles[nom])
+    assert co.dernier_recu() == ("Alix", "Salut")
+    bulles["Zoé"][0]["heure"] = (0, 670)
+    co._nom_ouvert = lambda: "Zoé"
+    assert co.dernier_recu() == ("Zoé", "Tu viens ?")
+    bulles["Zoé"][-1]["texte"] = "autre conversation"
+    with pytest.raises(A.courrier.Souci):
+        co.dernier_recu()
+
 
 def test_mail_meme_jour_en_ordre_inverse(monkeypatch):
     A = importe(monkeypatch)

@@ -979,7 +979,7 @@ class Pistache:
             return self.aller(a[0], True)
         if quoi == "minuteur":
             return self.minuteur(a[0])
-        if quoi in ("envoyes", "mails", "mail", "mail_ouvert", "conversations", "messages", "conversation", "boite", "jette_mail", "dis_lui", "adresse_de"):
+        if quoi in ("dernier_message", "envoyes", "mails", "mail", "mail_ouvert", "conversations", "messages", "conversation", "boite", "jette_mail", "dis_lui", "adresse_de"):
             try:
                 par_nom = quoi == "mail" and bool(a[0]) and bool(re.search(r"\b(?:mail|courriel|message) (?:que j ai recu |recu |que je viens de recevoir )?(?:de|d|du|par)\b", norm(phrase)))
                 return self.courrier(quoi, *a, par_nom=par_nom)
@@ -1458,6 +1458,10 @@ class Pistache:
             t = " ".join(m["texte"].split("\n"))
             court = t if len(t) <= 900 else t[:t.rfind(" ", 0, 900)] + "… Il continue. Dis « résume ce mail » si tu veux l'essentiel."
             return (f"De {m['de']}. {m['sujet'].rstrip('.')}. " if m["de"] else "") + (court or "Il ne contient pas de texte, seulement des images.")
+        if quoi == "dernier_message":
+            qui, texte = c.dernier_recu()
+            self.memoire.parle_de("messages", f"Conversation avec {qui}", texte, "Messages")
+            return f"{qui} : {texte}"
         if quoi == "conversation":
             return f"Voilà la conversation avec {c.ouvre_conversation(a[0])}."
         if quoi == "conversations":
@@ -1557,10 +1561,7 @@ class Pistache:
             self.memoire.rafraichit()
             self.memoire.retiens(phrase, trouve[0])
             return self.dire(trouve[0])
-        mail = None
-        if not trouve and re.search(r"\b(?:dernier|plus recent) message\b", norm(phrase)):
-            mail = coeur.message_dans_mail(phrase, str(self.mac.appli().bundleIdentifier()))
-        ordres = [(None, mail)] if mail else coeur.comprends(phrase, self.mac.noms_applis()) if not trouve else None
+        ordres = coeur.comprends(phrase, self.mac.noms_applis()) if not trouve else None
         origine = coeur.reprise(phrase, self.memoire)
         if origine and not ordres:  # elle insiste : si sa première demande était un ordre direct, on le refait
             avant = coeur.comprends(origine, self.mac.noms_applis())
