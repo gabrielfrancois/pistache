@@ -186,11 +186,12 @@ except PermissionError:
 except OSError:
     print('incertain')" 2>/dev/null || echo indisponible)"
 # Arrête et retire toute version précédente.
-pkill -x Pistache 2>/dev/null || true
+# Depuis le bouton de mise à jour, Pistache est un ancêtre de pkill.
+pkill -a -x Pistache 2>/dev/null || true
 pkill -f "Pistache/assistant.py" 2>/dev/null || true
 pkill -f "Pistache/moteur" 2>/dev/null || true
 sleep 2
-pkill -9 -x Pistache 2>/dev/null || true
+pkill -9 -a -x Pistache 2>/dev/null || true
 pkill -9 -f "Pistache/assistant.py" 2>/dev/null || true
 rm -rf "$HOME/Applications/Pistache.app" "$BASE/env" "$BASE"/*.py "$BASE/__pycache__"
 rm -f "$HOME/Library/LaunchAgents/local.pistache.plist"

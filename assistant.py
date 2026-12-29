@@ -43,7 +43,7 @@ from tableau import Souci
 from verrou import EnvoiRefuse
 
 DONNEES = os.environ.get("PISTACHE_DONNEES") or os.path.expanduser("~/Library/Application Support/Pistache")
-VERSION = "4.2"
+VERSION = "4.2.1"
 CONF = {"nom": "Pistache", "voix": False, "pointeur": True, "silence": 0.6, "corrections": {}, "memoire_gb": None, "version": 6}
 REPONSE = 10  # secondes laissées pour parler après « Pistache » tout seul
 
