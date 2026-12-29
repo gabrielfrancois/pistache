@@ -126,6 +126,9 @@ class Delegue(NSObject):
     def reglages_(self, x):
         self.ui.montre_reglages()
 
+    def actualiser_(self, x):
+        self.ui.actualiser()
+
     def garderReglages_(self, x):
         self.ui.garde_reglages()
 
@@ -655,6 +658,7 @@ class Interface:
 
     def isole(self, oui, version=""):
         """Écrit sous le titre de la fenêtre si l'IA est coupée d'Internet par macOS."""
+        self.version = version
         AppHelper.callAfter(self.fen.setSubtitle_, f"Version {version} · " + ("100 % sur ce Mac" if oui else "hors ligne, sans verrou macOS"))
 
     def progres(self, texte):
@@ -727,14 +731,46 @@ class Interface:
         except (OSError, AttributeError):
             return False
 
+    def actualiser(self):
+        import actualisation
+        if not self.maj.isEnabled():
+            return
+        installer = bool(self.disponible)
+        if installer:
+            self.ecrit_souvenirs(reunit(self.souvenirs_vus, str(self.texte_souvenirs.string()), self.lit_souvenirs()))
+        self.maj.setEnabled_(False)
+        self.etat_maj.setStringValue_("Installation…" if installer else "Vérification…")
+
+        def fini(resultat):
+            self.maj.setEnabled_(True)
+            self.disponible = resultat if resultat and resultat != "ok" else None
+            self.maj.setTitle_("Installer la version " + resultat if self.disponible else "Vérifier les mises à jour")
+            self.etat_maj.setStringValue_("Pistache redémarrera" if self.disponible else
+                                          "Pistache est à jour" if resultat else "Échec. Réessaie plus tard.")
+
+        def travail():
+            try:
+                env = {k: os.environ[k] for k in ("HOME", "USER", "TMPDIR") if k in os.environ}
+                env.update(PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin", LANG="fr_FR.UTF-8")
+                with subprocess.Popen(actualisation.commande("installer" if installer else "verifier"),
+                                      env=env, cwd="/", start_new_session=True, stdin=subprocess.DEVNULL,
+                                      stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
+                    resultat = proc.communicate()[0].decode().strip() if proc.stdout else ""
+                    if proc.returncode:
+                        resultat = ""
+            except Exception:
+                resultat = ""
+            AppHelper.callAfter(fini, resultat)
+        threading.Thread(target=travail, daemon=True).start()
+
     def montre_reglages(self):
         """Une seule fenêtre : trois cases, et ce dont elle se souvient, à lire ou à corriger."""
         if getattr(self, "fen_reglages", None) is None:
-            l, h = 500, 560
+            l, h = 520, 610
             f = NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(NSMakeRect(0, 0, l, h), 1 | 2 | 8, NSBackingStoreBuffered, False)
             f.setTitle_("Réglages de Pistache")
             f.setReleasedWhenClosed_(False)
-            f.setMinSize_((440, 480))
+            f.setMinSize_((510, 540))
             v, self.cases = f.contentView(), {}
             for i, (nom, titre, action) in enumerate((("voix", "Me répondre à voix haute", "voix:"), ("connexion", "S'ouvrir au démarrage du Mac", "connexion:"),
                                                       ("pointeur", "Afficher le pointeur de Pistache", "pointeur:"))):
@@ -747,6 +783,14 @@ class Interface:
                 c.setAutoresizingMask_(2 | 8)
                 self.cases[nom] = c
                 v.addSubview_(c)
+
+            self.maj = self._bouton(NSMakeRect(18, h-152, 248, 36), "Vérifier les mises à jour", "actualiser:", 4 | 8, "arrow.clockwise")
+            self.etat_maj = self._champ(NSMakeRect(276, h-146, l-292, 24), 13)
+            self.etat_maj.setAutoresizingMask_(2 | 8)
+            self.etat_maj.setStringValue_("Version " + getattr(self, "version", ""))
+            v.addSubview_(self.maj)
+            v.addSubview_(self.etat_maj)
+            self.disponible = None
 
             def zone(titre, y, haut, modifiable, bords):
                 t = self._champ(NSMakeRect(20, y + haut + 4, l - 40, 20), 13, graisse=0.3)

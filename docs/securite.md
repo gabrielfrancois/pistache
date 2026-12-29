@@ -50,3 +50,7 @@ Cette commande trouve adresses, chemins et numéros. Les noms de personnes, eux,
 Le pointeur de Pistache est un panneau AppKit qui ignore les clics. Il indique une cible sans octroyer de droits. Les clics gauches par coordonnées sont refusés si macOS ne trouve pas la cible, dans le Finder, dans les messageries reconnues et sur les pages de rédaction détectées. Les actions d’accessibilité restent contrôlées par `verrou.py`. La détection repose sur les informations fournies par les applications, qui peuvent être incomplètes.
 
 « Clique sur le lien du mail pour vérifier si j’ai signé » utilise le message affiché dans Mail. `Courrier.verifie_signature` cherche un unique lien HTTPS de consultation et limite l’action à une activation par accessibilité. Le navigateur doit afficher l’adresse attendue. La réponse cite les mentions de signature de la page ou de sa lecture optique locale. Elle ne constitue pas une preuve d’identité. Le programme ne peut pas garantir les effets d’une ouverture sur le serveur distant.
+
+### Mise à jour à la demande
+
+Seul le bouton des réglages lance le programme séparé actualisation.py avec deux modes fixes. Le moteur reste isolé. Le programme lit les références publiques dans install.sh sur GitHub, télécharge une archive identifiée par son commit et compare son SHA-256 avant extraction. Il vérifie aussi la version avant de lancer l’installation. Il ne transmet ni conversation ni réglages. La confiance repose sur GitHub et la sécurité du dépôt. L’empreinte du même dépôt ne constitue pas une signature indépendante.

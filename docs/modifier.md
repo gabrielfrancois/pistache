@@ -91,7 +91,7 @@ Puis recopie dans `bibliotheque.txt` seulement les paquets absents de `requireme
 
 ## Publier
 
-`git push` sur `main` suffit : `install.sh` télécharge cette branche. Le numéro de version est dans `assistant.py` (`VERSION`) et en tête de `LISEZ-MOI.md`. Après le commit et avant de pousser, relis `git diff origin/main HEAD` : dans les tests et les exemples, seulement des noms inventés.
+Publier d’abord le commit de la version sur main. Télécharger l’archive codeload de son identifiant complet et calculer son SHA-256. Dans un second commit, renseigner PUBLICATION, COMMIT et SHA256_ATTENDU dans install.sh. Le bouton de mise à jour et l’installation en ligne utilisent cette même publication. Le numéro de version est dans `assistant.py` (`VERSION`) et en tête de `LISEZ-MOI.md`. Après le commit et avant de pousser, relis `git diff origin/main HEAD` : dans les tests et les exemples, seulement des noms inventés.
 
 ### Écrire dans une discussion
 
@@ -109,6 +109,6 @@ Dans un terminal reconnu, « demande-lui de… » produit une proposition interr
 
 Pour une recherche du dernier mail reçu, `_mail_voulu` extrait le nom avant le routage vers la recherche générale. `nom_expediteur` retire aussi « que j’ai reçu » à l’entrée de `Courrier.ouvre_mail`. Si l’expéditeur est explicitement demandé, un mot présent seulement dans l’objet ne suffit pas à sélectionner le message.
 
-« Dernier message » ouvre Messages, même si Mail est devant. « Dernier mail » ou « dernier message dans Mail » ouvre Mail. Dans Messages, Pistache compare l’aperçu au texte de la dernière bulle et cherche une bulle reçue. Si la dernière bulle vient de l’utilisateur, elle peut ouvrir jusqu’à cinq conversations et comparer les horaires visibles. Cette lecture peut marquer les conversations comme lues. Les pièces jointes sans texte et les fils qui ne montrent pas leurs dates restent des limites.
+« Dernier message » ouvre Messages, même si Mail est devant. « Dernier mail » ou « dernier message dans Mail » ouvre Mail. Dans Messages, Pistache compare l’aperçu au texte de la dernière bulle et cherche une bulle reçue. Si la dernière bulle vient de l’utilisateur, elle peut ouvrir jusqu’à huit conversations et comparer les horaires visibles. Cette lecture peut marquer les conversations comme lues. Une pièce jointe est repérée par son heure et indiquée sans l’ouvrir. Le classement reste approximatif si les dates sont incomplètes. Le pointeur indique la bulle demandée. Une sélection multiple est corrigée avant toute rédaction.
 
 Quand les deux extrémités de la liste de Mail portent une heure le même jour, Pistache compare les heures pour reconnaître un tri inversé.

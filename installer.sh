@@ -62,7 +62,7 @@ if [ ! -x "$MOTEUR" ] && [ ! -x /opt/homebrew/bin/omlx ] && [ ! -x /opt/homebrew
 fi
 
 mkdir -p "$BASE/modeles"
-CODE="assistant.py interface.py oreille.py mac.py coeur.py tableau.py moteur.py reseau.py voyages.py trousseau.py gares.tsv courrier.py mots.py lexique.tsv savoir.py web.py savoir-faire.txt verrou.py gestes.py vue.py fichiers.py menage.py"
+CODE="actualisation.py assistant.py interface.py oreille.py mac.py coeur.py tableau.py moteur.py reseau.py voyages.py trousseau.py gares.tsv courrier.py mots.py lexique.tsv savoir.py web.py savoir-faire.txt verrou.py gestes.py vue.py fichiers.py menage.py"
 # Tout ce qui est scellé dans l'application. Tant que ça ne change pas, on n'y touche pas : macOS garde les autorisations.
 EMPREINTE="$(cat requirements.txt lanceur.c Info.plist icone.icns demarre.py | shasum -a 256 | cut -d' ' -f1)"
 REFAIRE=1

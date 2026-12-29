@@ -293,3 +293,50 @@ def explore(mac, mots, suivi=lambda t: None, place=2800, plafond=45):
     notes.sort(key=lambda x: -x[0])
     mac.site(notes[0][1])  # la page la plus utile reste affichée
     return "\n".join(n[2] for n in notes[:4])
+
+
+def passage(mac, demande, veille):
+    """Cherche dans le document entier et cite uniquement les lignes réellement lues."""
+    url = mac._page()[0]
+    fen = mac._fenetre()
+    def ici():
+        return mac._navigateur_devant() and mac._fenetre() == fen and mac._page()[0] == url
+    if not url or not ici():
+        return "Je ne vois pas la page à parcourir."
+    mots_vides = set("les des une cette cet sur dans par pour avec quelle quelles quels quel combien quand trouve trouvee trouvees est sont dit indique indiques mentionne affiche passage section partie concernant propos parle sujet moi page".split())
+    def termes(t):
+        return {x for x in norm(t).split() if (len(x) > 2 or x.isdigit()) and x not in mots_vides}
+    cles = termes(demande)
+    if not cles:
+        return "Quel passage veux-tu retrouver ?"
+    lignes = mac.lire(limite=8, maxi=30000)
+    veille()
+    candidats = []
+    for i, ligne in enumerate(lignes):
+        if ligne.startswith("Texte qu'elle a sélectionné"):
+            continue
+        commun = termes(ligne) & cles
+        if not commun:
+            continue
+        voisins = " ".join(lignes[i:i+3])
+        couverture = len(cles & termes(voisins))
+        if couverture >= max(1, (len(cles)*2+2)//3):
+            candidats.append((couverture, len(commun), int(bool(re.search(r"\d", ligne))), -i))
+    if not ici():
+        return "La page a changé pendant la recherche."
+    if not candidats:
+        return "Je n’ai pas trouvé ce passage dans le texte accessible de la page."
+    i = -max(candidats)[-1]
+    ligne = lignes[i]
+    veille()
+    if not ici():
+        return "La page a changé pendant la recherche."
+    mac.montre_texte(ligne[:160])
+    extrait = ligne
+    if len(ligne) < 70 and i+1 < len(lignes):
+        extrait += "\n" + lignes[i+1]
+    if len(extrait) > 700:
+        pos = max((extrait.lower().find(m) for m in cles), default=0)
+        debut = max(0, pos-200)
+        extrait = ("…" if debut else "") + extrait[debut:debut+660] + "…"
+    return extrait

@@ -491,6 +491,14 @@ def comprends(phrase, applis=()):
     p = re.sub(r"^clique avec (?:ton|le) (?:curseur|pointeur)\b", "clique", p, flags=re.I)
     if not norm(p) or objectif_lien(p):
         return None
+    n_page = norm(p)
+    page = re.fullmatch(r"(?:cherche|trouve|repere|montre|lis)(?: moi)? (?:dans|sur) (?:la|cette) page (.+)", n_page) or \
+           re.fullmatch(r"(?:cherche|trouve|repere|montre|lis)(?: moi)? (.+?) (?:dans|sur) (?:la|cette) page", n_page) or \
+           re.fullmatch(r"((?:quel|quelle|quels|quelles|combien|quand|ou|a quelle|a quel) .+?) (?:dans|sur) (?:la|cette) page", n_page)
+    if page and not re.search(r"\b(?:et puis|puis|clique|ouvre|remplis|envoie|supprime)\b", page[1]):
+        return [(None, ("passage", page[1]))]
+    if re.fullmatch(r"(?:fais )?(?:defiler|defile|descends?|scrolle?)(?: la page)? (?:pour (?:que je puisse )?lire|a mon rythme|en douceur|lentement|doucement|progressivement|tout doucement)", n_page):
+        return [(None, ("defile_doucement",))]
     message = dernier_message(norm(p))
     if message:
         return [(None, message)]
@@ -695,18 +703,36 @@ def nom_expediteur(mots):
 
 
 def dernier_message(n):
-    """Le dernier message reçu est dans Messages, sauf mention explicite de Mail."""
-    if not re.search(r"\b(?:dernier|plus recent) (?:message|sms|texto|imessage)\b", n):
+    """Les messages vont dans Messages, sauf demande explicite de Mail."""
+    if not re.search(r"\b(?:derniers?|plus recents?) (?:messages?|sms|textos?|imessages?|mails?|courriels?)\b", n):
         return None
     lieu = r"(?:dans|sur) (?:mail|mes mails|ma boite (?:mail|de reception))"
-    if re.search(rf"^{lieu} | {lieu}$", n) and "message" in n.split():
-        return _mail_voulu(re.sub(rf"^{lieu} | {lieu}$", "", n).replace("message", "mail", 1))
+    if re.search(rf"^{lieu} | {lieu}$", n):
+        n = re.sub(rf"^{lieu} | {lieu}$", "", n).replace("message", "mail", 1)
     n = re.sub(r"^(?:dans|sur) messages | (?:dans|sur) messages$", "", n)
-    m = re.fullmatch(r"(?:(?:affiche|ouvre|montre|lis|relis|donne|cherche|trouve|retrouve|regarde|dis|quel est|c est quoi)(?: moi)? )?(?:(?:mon|le) )?(?:dernier|plus recent) (?:message|sms|texto|imessage)(?: (?:recu|que j ai recu|que je viens de recevoir))?(?: (?:de la part de|de|du|d) (.+))?", n)
-    if not m or re.search(r"\b(?:et|puis|envoye|supprime|efface)\b", m[1] or ""):
+    debut = r"(?:(?:affiche|ouvre|montre|lis|relis|donne|cherche|trouve|retrouve|regarde|dis|quel est|quels sont|c est quoi|je veux voir|fais voir)(?: moi)? )?"
+    fin = r"(?: (?:recus?|que j ai recus?|que je viens de recevoir))?(?: (?:de la part de|de|du|d) (.+))?"
+    m = re.fullmatch(debut + r"(?:(?:mes|les) )?(?:(deux|trois|quatre|cinq|[2-5]) )?(?:derniers|plus recents) (messages|sms|textos|imessages|mails|courriels)" + fin, n)
+    if m:
+        nb = {"deux":2, "trois":3, "quatre":4, "cinq":5}.get(m[1], int(m[1]) if m[1] and m[1].isdigit() else 3)
+        rang = 0
+    else:
+        m = re.fullmatch(debut + r"(?:(?:mon|le|l|tout|le tout) )?(avant dernier|dernier|plus recent) (message|sms|texto|imessage|mail|courriel)" + fin, n)
+        if not m:
+            return None
+        nb = rang = 2 if m[1] == "avant dernier" else 1
+    if re.search(r"\b(?:et|puis|envoye|supprime|efface|reponds|resume)\b", m[3] or ""):
         return None
-    qui = nom_expediteur(m[1] or "")
-    return ("messages", qui, 1) if qui else ("dernier_message",)
+    qui = nom_expediteur(m[3] or "")
+    if m[2].startswith(("mail", "courriel")):
+        if rang:
+            return _mail_voulu(n)
+        if not m[1] and not qui and not n.endswith(("recus","recevoir")):
+            return None
+        return ("recents_mail", qui, nb)
+    if rang == 1:
+        return ("messages", qui, 1) if qui else ("dernier_message",)
+    return ("recents_messages", qui, nb, rang)
 
 
 def _mail_voulu(n):

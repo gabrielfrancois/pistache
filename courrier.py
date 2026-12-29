@@ -713,84 +713,162 @@ class Courrier:
             raise Souci("Je ne vois aucune conversation dans Messages.")
         return r
 
-    def ouvre_conversation(self, qui):
-        l = meilleur(self.conversations(60), qui, lambda c: (c["qui"],))
+    def _contact(self, qui):
+        liste = self.conversations(100)
+        l = [x for x in liste if norm(x["qui"]) == norm(qui)] or meilleur(liste, qui, lambda c: (c["qui"],))
         exacts = [c for c in l if norm(c["qui"]) == norm(qui)] or [c for c in l if not re.search(r",| et ", c["qui"])] or l
         if not exacts:
             raise Souci(f"Je ne trouve pas de conversation avec {qui} dans Messages.")
         if len(exacts) > 1:
             raise Souci("J'en vois plusieurs : " + ", ".join(c["qui"] for c in exacts[:4]) + ". Dis-moi laquelle, en entier.")
-        c = exacts[0]
-        self.dernier = (c["qui"], time.time())
-        if not c["choisie"]:  # appuyer sur une conversation déjà ouverte la referme
-            AS.AXUIElementPerformAction(c["ref"], "AXPress")
-        if not self.mac._attend(lambda: norm(self._nom_ouvert()) == norm(c["qui"]), 3, 0.15):
-            raise Souci(f"Je n'ai pas réussi à ouvrir la conversation avec {c['qui']}.")
-        titre = lambda: " ".join(norm(t) for t in (self.attr(self.fenetre, "AXTitle"), self.attr(self._un(self.fenetre, "ConversationTitle"), "AXDescription")) if t)
-        self.mac._attend(lambda: norm(c["qui"]) in titre(), 1.5, 0.05)  # le contenu suit la sélection de peu : sans ça, on lirait la conversation d'avant
-        time.sleep(0.25)
-        return c["qui"]
+        return exacts[0]
+
+    def ouvre_conversation(self, qui):
+        return self._selection(self._contact(qui))
 
     def _nom_ouvert(self):
         """La conversation choisie dans la liste. C'est elle qui recevrait le texte : on ne se fie à rien d'autre."""
-        return next((c["qui"] for c in self.conversations(60) if c["choisie"]), "")
+        selection = [c["qui"] for c in self.conversations(100) if c["choisie"]]
+        return selection[0] if len(selection) == 1 else ""
+
+    def _selection(self, c):
+        """Vise la ligne elle-même, même quand deux contacts portent le même nom."""
+        ref = c["ref"]
+        def ouverte():
+            return (self.attr(ref, "AXSelected") and
+                    self._un(self.fenetre, "TranscriptCollectionView", limite=.3) is not None)
+        if not self.attr(ref, "AXSelected"):
+            AS.AXUIElementPerformAction(ref, "AXScrollToVisible")
+            AS.AXUIElementPerformAction(ref, "AXPress")
+        if not self.mac._attend(ouverte, .5, .08):
+            # Messages peut garder deux lignes sélectionnées et masquer le fil.
+            # Une seconde pression n’est utile que si cette sélection multiple est vérifiée.
+            selection = [x["ref"] for x in self.conversations(100) if x["choisie"]]
+            if len(selection) > 1 and ref in selection:
+                AS.AXUIElementPerformAction(ref, "AXPress")
+            if not self.mac._attend(ouverte, 1.5, .08):
+                raise Souci("Messages n’a pas affiché la discussion demandée.")
+        if [x["ref"] for x in self.conversations(100) if x["choisie"]] != [ref]:
+            raise Souci("Je ne peux pas isoler la conversation demandée.")
+        self.dernier = (c["qui"], time.time())
+        return c["qui"]
+
+    def _bulles(self, nom, maxi):
+        """Une ligne horodatée représente un message, y compris les liens et pièces jointes."""
+        zone = self._un(self.fenetre, "TranscriptCollectionView")
+        cadre = self.mac._cadre(zone) if zone is not None else None
+        if not cadre:
+            return []
+        lignes, pile = [], [zone]
+        for _ in range(600):
+            if not pile:
+                break
+            e = pile.pop()
+            enfants = self.attr(e, "AXChildren") or []
+            if not enfants:
+                continue
+            d = str(self.attr(e, "AXDescription") or "")
+            heure = heure_message(d) if "," in d and re.search(r"\d{1,2}:\d\d\s*$", d) else None
+            if not heure or self.attr(e, "AXRole") != "AXGroup":
+                pile.extend(enfants)
+                continue
+            rects = [r for f in enfants if (r := self.mac._cadre(f)) and r[2] > 0]
+            if not rects:
+                continue
+            bord = max(r[0]+r[2] for r in rects)
+            texte = self._un(e, "CKBalloonTextView", maxi=30)
+            t = str(self.attr(texte, "AXValue") or "").strip() if texte is not None else ""
+            if not t and len(enfants) == 1 and self.attr(enfants[0], "AXRole") == "AXGroup" and d.count(",") >= 2:
+                t = d.split(",", 1)[1].rsplit(",", 1)[0].strip()
+            minutes = heure[1]
+            libelle = f"Pièce jointe ou contenu non textuel à {minutes//60} h {minutes%60:02d}"
+            lignes.append({"qui": "toi" if bord > cadre[0]+cadre[2]-60 else nom,
+                           "texte": t[:600] or libelle,
+                           "heure": heure, "ref": e, "media": not t, "y": min(r[1] for r in rects)})
+            if len(lignes) >= maxi:
+                break
+        return sorted(lignes, key=lambda x: x["y"])
+
+    def _lit_fil(self, c, maxi=30):
+        change = not self.attr(c["ref"], "AXSelected")
+        nom = self._selection(c)
+        if change:
+            time.sleep(.25)
+        extrait = norm(c["dernier"].rsplit(",", 1)[0])
+        def lit():
+            bulles = self._bulles(nom, maxi)
+            if not bulles or not self.attr(c["ref"], "AXSelected"):
+                return None
+            dernier = norm(bulles[-1]["texte"])
+            if bulles[-1]["media"] or (extrait and dernier and (dernier in extrait or extrait in dernier)):
+                return bulles
+        bulles = lit()
+        if not bulles:
+            if self.mac._fenetre() != self.fenetre or not self.attr(c["ref"], "AXSelected"):
+                raise Souci("La conversation a changé.")
+            self.mac.defiler("bas", 12)
+            bulles = lit()
+        if not bulles:
+            raise Souci("Je ne peux pas vérifier la dernière bulle de cette conversation.")
+        return bulles
 
     def lit_messages(self, qui="", maxi=10):
-        """Les derniers messages d'une conversation, avec qui parle."""
         if qui:
-            nom = self.ouvre_conversation(qui)
+            c = self._contact(qui)
         else:
-            self.fenetre, _ = self._ouvre("Messages", "ConversationList")
-            nom = self._nom_ouvert()
-        zone = self._un(self.fenetre, "TranscriptCollectionView")
-        cadre, r = self.mac._cadre(zone), []
-        for b in self._tous(zone, "CKBalloonTextView")[-maxi:]:
-            c, t = self.mac._cadre(b), " ".join(self._textes(b, 20))
-            if t and c and cadre:
-                description = str(self.attr(self.attr(b, "AXParent"), "AXDescription") or "")
-                r.append({"qui": "toi" if c[0] + c[2] > cadre[0] + cadre[2] - 60 else nom, "texte": t[:600],
-                          "heure": heure_message(description)})
-        return nom, r
+            selection = [x for x in self.conversations(100) if x["choisie"]]
+            if len(selection) != 1:
+                raise Souci("Je ne vois pas quelle conversation est ouverte.")
+            c = selection[0]
+        return c["qui"], self._lit_fil(c, maxi)
+
+    def recus_messages(self, nombre=1, qui="", rang=0):
+        """Fusionne les messages entrants, puis replace à l’écran le résultat demandé."""
+        fils = [self._contact(qui)] if qui else self.conversations(30)
+        candidats = []
+        for i, c in enumerate(fils[:8]):
+            date = heure_message(c["dernier"])
+            if len(candidats) >= nombre and date:
+                limite = (date[0], date[1] if date[0] == 0 else 1439)
+                if limite < candidats[nombre-1][0]:
+                    break
+            bulles = self._lit_fil(c)
+            jour_fil = date[0] if date else -i
+            if len(candidats) >= nombre and date and (jour_fil, bulles[-1]["heure"][1]) < candidats[nombre-1][0]:
+                break  # l’heure du dernier élément affine la date de la liste (« hier »)
+            minute = 1440
+            for j, b in enumerate(reversed(bulles)):
+                h = b["heure"][1]
+                if h > minute:
+                    jour_fil -= 1
+                minute = h
+                if b["qui"] != "toi":
+                    candidats.append(((jour_fil, h), i, j, c, b))
+            candidats.sort(key=lambda t: (t[0], -t[1], -t[2]), reverse=True)
+            if qui or (len(candidats) >= nombre and candidats[nombre-1][2] == 0):
+                break
+        if not candidats or rang > len(candidats):
+            raise Souci("Je n’ai pas trouvé assez de messages reçus pour afficher celui-là.")
+        _, _, j, c, b = candidats[max(0, rang-1)]
+        if not self.attr(c["ref"], "AXSelected"):
+            nouvelles = self._lit_fil(c)
+            if len(nouvelles) <= j or any(nouvelles[-1-j][k] != b[k] for k in ("texte","qui","heure")):
+                raise Souci("La conversation a changé pendant la recherche.")
+            b = nouvelles[-1-j]
+        AS.AXUIElementPerformAction(b["ref"], "AXScrollToVisible")
+        if not self.attr(c["ref"], "AXSelected"):
+            raise Souci("La conversation a changé.")
+        # Indiquer la bulle exacte, sans cliquer sur un lien ou une pièce jointe.
+        enfants = self.attr(b["ref"], "AXChildren") or []
+        if enfants:
+            cible = max(enfants, key=lambda e: (self.mac._cadre(e) or (0, 0, 0, 0))[2])
+            self.mac.indique_element(cible)
+        return [(x["qui"], x["texte"]) for _, _, _, _, x in candidats[max(0, rang-1):nombre]]
 
     def dernier_recu(self):
-        """Le dernier texte entrant visible. L’aperçu doit correspondre au fil ouvert."""
-        lignes = self.conversations(30)
-        dates = [heure_message(c["dernier"]) for c in lignes]
-        if all(d is not None for d in dates):
-            lignes.sort(key=lambda c: heure_message(c["dernier"]), reverse=True)
-        meilleur_recu = None
-        for c in lignes[:5]:
-            date = heure_message(c["dernier"])
-            if meilleur_recu and date and date < meilleur_recu[0]:
-                break
-            nom, bulles = self.lit_messages(c["qui"], maxi=30)
-            if not bulles or norm(nom) != norm(c["qui"]):
-                raise Souci("J’ai ouvert Messages, mais je ne peux pas vérifier la dernière bulle.")
-            extrait = norm(c["dernier"].rsplit(",", 1)[0])
-            dernier = norm(bulles[-1]["texte"])
-            if not extrait or not dernier or not (dernier in extrait or extrait in dernier):
-                raise Souci("La conversation est ouverte, mais la dernière bulle ne correspond pas à l’aperçu.")
-            recu = next((b for b in reversed(bulles) if b["qui"] != "toi"), None)
-            if not recu:
-                continue
-            if recu is bulles[-1]:
-                if not meilleur_recu or not date or date > meilleur_recu[0]:
-                    return nom, recu["texte"]
-                break
-            # Une réponse envoyée peut avoir fait remonter ce fil devant un autre.
-            heure = recu.get("heure")
-            if date and heure and heure[1] <= date[1]:
-                instant = (date[0], heure[1])
-                if not meilleur_recu or instant > meilleur_recu[0]:
-                    meilleur_recu = instant, nom, recu["texte"]
-        if meilleur_recu:
-            _, nom, texte = meilleur_recu
-            if norm(self._nom_ouvert()) != norm(nom):
-                self.ouvre_conversation(nom)
-            return nom, texte
-        raise Souci("Je ne peux pas identifier avec certitude le dernier message reçu dans Messages.")
+        return self.recus_messages()[0]
 
-    def ecrit_message(self, qui, texte):
+    def ecrit_message(self, qui, texte, attendu=None):
         """Pose le texte dans le champ de la bonne conversation. La touche Entrée enverrait : elle n'est jamais utilisée."""
         texte = " ".join(texte.split())
         if qui:
@@ -798,6 +876,8 @@ class Courrier:
         else:
             self.fenetre, _ = self._ouvre("Messages", "ConversationList")
             nom = self._nom_ouvert()
+        if attendu and nom != attendu:
+            raise Souci("La conversation a changé. Je n’ai rien écrit.")
         champ = self._un(self.fenetre, "messageBodyField")
         if champ is None or not nom:
             raise Souci("Je ne vois pas où écrire dans cette conversation.")
@@ -805,6 +885,8 @@ class Courrier:
         if avant and self.prepare != ("message", norm(avant)):
             raise Souci(f"Il y a déjà un texte commencé pour {nom} : je n'y touche pas.")
         AS.AXUIElementSetAttributeValue(champ, "AXFocused", True)
+        if self._nom_ouvert() != nom or self._un(self.fenetre, "messageBodyField") != champ or str(self.attr(champ, "AXValue") or "").strip() != avant:
+            raise Souci("La conversation ou le brouillon a changé. Je n’ai rien écrit.")
         AS.AXUIElementSetAttributeValue(champ, "AXValue", texte)
         if not self.mac._attend(lambda: norm(self.attr(champ, "AXValue")) == norm(texte), 1.5, 0.1):
             raise Souci("Le texte ne s'est pas écrit dans Messages.")

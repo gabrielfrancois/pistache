@@ -1170,14 +1170,24 @@ class Mac:
             return "pas de fenêtre à faire défiler"
         centre, fin, tours = (p[0] + t[0] / 2, p[1] + t[1] * 0.6), time.time() + secondes, 0
         Q.CGWarpMouseCursorPosition(centre)
+        app = self.appli()
+        fraction = 0.0
         while time.time() < fin and not allure["fin"]:
+            if tours % 8 == 0 and (not self._cible_si_devant(app) or self._fenetre() != f):
+                break
             if not allure["x"]:
+                tours += 1
                 time.sleep(0.02)
                 veille()
                 continue
-            ev = Q.CGEventCreateScrollWheelEvent(None, Q.kCGScrollEventUnitPixel, 1, round(-3 * allure["x"]) or (-1 if allure["x"] > 0 else 1))
-            Q.CGEventSetLocation(ev, centre)
-            Q.CGEventPost(Q.kCGHIDEventTap, ev)
+            # Environ une ligne par seconde, avec un reste pour les très faibles vitesses.
+            fraction -= .72 * allure["x"]
+            pas = int(fraction)
+            fraction -= pas
+            if pas:
+                ev = Q.CGEventCreateScrollWheelEvent(None, Q.kCGScrollEventUnitPixel, 1, pas)
+                Q.CGEventSetLocation(ev, centre)
+                Q.CGEventPost(Q.kCGHIDEventTap, ev)
             time.sleep(0.03)
             tours += 1
             if tours % 8 == 0:
@@ -1185,6 +1195,19 @@ class Mac:
         return ""
 
     def retour(self):
+        if self.appli().bundleIdentifier() == "com.apple.Safari":
+            # ⌘← déplace le curseur quand un champ vient d’être rempli.
+            barre = attr(self._racine()[1], "AXMenuBar")
+            for item in attr(barre, "AXChildren") or []:
+                if norm(attr(item, "AXTitle")) not in ("historique", "history"):
+                    continue
+                for menu in attr(item, "AXChildren") or []:
+                    for action in (attr(menu, "AXChildren") or [])[:6]:
+                        if norm(attr(action, "AXTitle")) in ("precedent", "page precedente", "retour", "back"):
+                            if not attr(action, "AXEnabled"):
+                                return "échec : aucune page précédente."
+                            AS.AXUIElementPerformAction(action, "AXPress")
+                            return "fait"
         c = trouve(self.regarder()["elements"], "Retour", {"bouton", "menu"}, 0.95) or \
             trouve(self.regarder()["elements"], "Précédent", {"bouton", "menu"}, 0.95) or \
             trouve(self.regarder()["elements"], "Back", {"bouton", "menu"}, 0.95)

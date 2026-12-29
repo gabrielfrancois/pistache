@@ -1,4 +1,4 @@
-# Pistache 4.1, le guide complet
+# Pistache 4.2, le guide complet
 
 Assistante vocale locale pour Mac Apple Silicon (macOS 15 ou plus récent). On lui parle normalement : elle répond, clique, écrit, coche et pilote les applications.
 
@@ -261,3 +261,13 @@ Licences : oMLX, Gemma 4 et Cohere Transcribe 2 sous Apache 2.0, Whisper sous MI
 
 - « Pistache, écris dans le chat de Codex : Bonjour » place « Bonjour » dans le champ de discussion.
 - Dans Mail, affiche le message reçu puis dis « Pistache, écris un mail de réponse pour dire que je suis disponible mardi ». Relis le brouillon avant de l’envoyer toi-même.
+
+### Retrouver un message et lire une page
+
+- « Pistache, montre-moi l’avant-dernier message reçu » ouvre Messages. « Montre-moi les trois derniers mails » utilise Mail.
+- « Pistache, fais défiler la page lentement ». Dis ensuite « plus vite », « moins vite », « remonte » ou « stop ».
+- « Pistache, trouve les horaires du guichet dans cette page » cherche dans le texte accessible et montre le passage.
+
+### Mettre à jour
+
+Dans Réglages, clique sur **Vérifier les mises à jour**. Si une version plus récente est publiée sur GitHub, le bouton propose de l’installer. Termine ta dictée avant de lancer l’installation. Pistache redémarre et oublie la conversation en cours. Les paramètres et les modèles sont conservés.

@@ -43,7 +43,7 @@ from tableau import Souci
 from verrou import EnvoiRefuse
 
 DONNEES = os.environ.get("PISTACHE_DONNEES") or os.path.expanduser("~/Library/Application Support/Pistache")
-VERSION = "4.1"
+VERSION = "4.2"
 CONF = {"nom": "Pistache", "voix": False, "pointeur": True, "silence": 0.6, "corrections": {}, "memoire_gb": None, "version": 6}
 REPONSE = 10  # secondes laissées pour parler après « Pistache » tout seul
 
@@ -409,7 +409,7 @@ class Pistache:
         elif devant == "com.apple.MobileSMS":
             qui, l = c.lit_messages("")
             source = f"Conversation avec {qui} :\n" + "\n".join(f"{'Elle (la personne que tu aides)' if x['qui'] == 'toi' else x['qui']} : {x['texte']}" for x in l)
-            pose = lambda t: c.ecrit_message("", t)
+            pose = lambda t: c.ecrit_message("", t, attendu=qui)
         if not source:
             lignes = m.lire()
             source = f"{titre}\n" + ("\n".join(lignes)[-3000:] if chat else coeur.extrait(lignes, consigne, 3000))
@@ -769,6 +769,12 @@ class Pistache:
         if quoi == "verrouiller":
             m.verrouiller()
             return ""
+        if quoi == "passage":
+            if not m._navigateur_devant():
+                return "Affiche la page dans ton navigateur."
+            self.memoire.sensible = True
+            self.ecran.progres("Je cherche dans la page")
+            return web.passage(m, a[0], self.veille)
         if quoi == "lecture_page":
             if not m._navigateur_devant():
                 return None
@@ -979,7 +985,7 @@ class Pistache:
             return self.aller(a[0], True)
         if quoi == "minuteur":
             return self.minuteur(a[0])
-        if quoi in ("dernier_message", "envoyes", "mails", "mail", "mail_ouvert", "conversations", "messages", "conversation", "boite", "jette_mail", "dis_lui", "adresse_de"):
+        if quoi in ("recents_messages", "recents_mail", "dernier_message", "envoyes", "mails", "mail", "mail_ouvert", "conversations", "messages", "conversation", "boite", "jette_mail", "dis_lui", "adresse_de"):
             try:
                 par_nom = quoi == "mail" and bool(a[0]) and bool(re.search(r"\b(?:mail|courriel|message) (?:que j ai recu |recu |que je viens de recevoir )?(?:de|d|du|par)\b", norm(phrase)))
                 return self.courrier(quoi, *a, par_nom=par_nom)
@@ -1458,10 +1464,18 @@ class Pistache:
             t = " ".join(m["texte"].split("\n"))
             court = t if len(t) <= 900 else t[:t.rfind(" ", 0, 900)] + "… Il continue. Dis « résume ce mail » si tu veux l'essentiel."
             return (f"De {m['de']}. {m['sujet'].rstrip('.')}. " if m["de"] else "") + (court or "Il ne contient pas de texte, seulement des images.")
-        if quoi == "dernier_message":
-            qui, texte = c.dernier_recu()
-            self.memoire.parle_de("messages", f"Conversation avec {qui}", texte, "Messages")
-            return f"{qui} : {texte}"
+        if quoi == "recents_mail":
+            qui, nb = a
+            mails = c.recus(110 if qui else nb)
+            if qui:
+                mails = [x for x in mails if courrier.ressemble(qui, x["de"]) >= .95][:nb]
+            return "\n".join(f"{x['de']}, {x['quand']} : {x['sujet']}" for x in mails) or "Aucun mail correspondant."
+        if quoi in ("dernier_message", "recents_messages") or (quoi == "messages" and len(a) > 1):
+            qui, nb, rang = a if quoi == "recents_messages" else (a[0] if a else "", 1, 1)
+            recus = c.recus_messages(nb, qui, rang)
+            texte = "\n".join(f"{nom} : {t}" for nom, t in recus)
+            self.memoire.parle_de("messages", f"Conversation avec {recus[0][0]}", texte, "Messages")
+            return texte
         if quoi == "conversation":
             return f"Voilà la conversation avec {c.ouvre_conversation(a[0])}."
         if quoi == "conversations":

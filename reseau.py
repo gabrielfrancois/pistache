@@ -70,6 +70,9 @@ def _commande_autorisee(args):
     if not isinstance(argv, (list, tuple)) or not argv:
         return False
     nom = os.path.basename(exe)
+    if nom == "python3.12":
+        from actualisation import PYTHON, commande
+        return exe == PYTHON and list(argv) in (commande("verifier"), commande("installer"))
     if nom == "sh":  # uniquement le gardien de moteur.py : sh -c <gardien> moteur-pistache sandbox-exec -p <profil> omlx …
         return (len(argv) >= 8 and argv[1] == "-c" and argv[2] == GARDIEN and argv[3] == "moteur-pistache"
                 and isinstance(argv[4], str) and os.path.basename(argv[4]) == "sandbox-exec" and argv[5] == "-p"

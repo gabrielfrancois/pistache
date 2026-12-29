@@ -2780,11 +2780,18 @@ def test_message_recu_dans_messages():
 
 def test_recu_apres_reponse(monkeypatch):
     A = importe(monkeypatch)
-    co = A.courrier.Courrier(MagicMock(), None)
-    co.conversations = lambda n: [{"qui":"Zoé", "dernier":"Oui, 11:15"}, {"qui":"Alix", "dernier":"Salut, 11:05"}]
-    bulles = {"Zoé":[dict(qui="Zoé", texte="Tu viens ?", heure=(0, 660)), dict(qui="toi", texte="Oui")],
-              "Alix":[dict(qui="Alix", texte="Salut")]}
-    co.lit_messages = lambda nom, maxi: (nom, bulles[nom])
+    co = A.courrier.Courrier(MagicMock(), lambda e,k: True if k == "AXSelected" else [])
+    co.conversations = lambda n: [{"qui":"Zoé", "dernier":"Oui, 11:15", "ref":1}, {"qui":"Alix", "dernier":"Salut, 11:05", "ref":2}]
+    bulles = {"Zoé":[dict(qui="Zoé", texte="Tu viens ?", heure=(0, 660)), dict(qui="toi", texte="Oui", heure=(0,675))],
+              "Alix":[dict(qui="Alix", texte="Salut", heure=(0,665))]}
+    for fil in bulles.values():
+        for b in fil:
+            b.update(ref=1,media=False)
+    co._selection = lambda c: c["qui"]
+    co._bulles = lambda nom, maxi: bulles[nom]
+    co.fenetre = 1
+    assert co.recus_messages(2) == [("Alix", "Salut"), ("Zoé", "Tu viens ?")]
+    assert co.recus_messages(2, rang=2) == [("Zoé", "Tu viens ?")]
     assert co.dernier_recu() == ("Alix", "Salut")
     bulles["Zoé"][0]["heure"] = (0, 670)
     co._nom_ouvert = lambda: "Zoé"
@@ -2803,3 +2810,106 @@ def test_mail_meme_jour_en_ordre_inverse(monkeypatch):
     assert co._rangees("table") == heures[::-1]
     heures.reverse()
     assert co._rangees("table") == heures
+
+def test_ordres_recents():
+    for phrase, action in (
+        ("montre les deux derniers messages reçus", ("recents_messages", "", 2, 0)),
+        ("montre mes derniers SMS", ("recents_messages", "", 3, 0)),
+        ("affiche l'avant-dernier message reçu", ("recents_messages", "", 2, 2)),
+        ("montre-moi l'avant-dernier message de Camille", ("recents_messages", "camille", 2, 2)),
+        ("lis-moi les trois derniers mails", ("recents_mail", "", 3)),
+        ("affiche mon avant-dernier mail", ("mail", "", 2, True)),
+    ):
+        assert c.comprends(phrase) == [(None, action)]
+
+
+def test_bulle_sans_texte_et_sortante(monkeypatch):
+    A = importe(monkeypatch)
+    m = MagicMock()
+    co = A.courrier.Courrier(m, lambda e,k:e.get(k))
+    m._cadre = lambda e: e["cadre"]
+    gauche = dict(AXRole="AXButton", cadre=(110, 150, 100, 50))
+    droite = dict(AXRole="AXLink", cadre=(650, 200, 140, 50))
+    zone = dict(AXIdentifier="TranscriptCollectionView", cadre=(0, 0, 800, 600),
+                AXChildren=[dict(AXRole="AXGroup", AXDescription="Camille, Fichier, 10:11", AXChildren=[gauche]),
+                            dict(AXRole="AXGroup", AXDescription="Moi, Lien, 10:12", AXChildren=[droite])])
+    co.fenetre = zone
+    b = co._bulles("Camille", 10)
+    assert [x["qui"] for x in b] == ["Camille", "toi"]
+    assert b[0]["media"] and "10 h 11" in b[0]["texte"]
+    m.cliquer.assert_not_called()
+
+
+def test_brouillon_messages_conversation_changee(monkeypatch):
+    A = importe(monkeypatch)
+    co = A.courrier.Courrier(MagicMock(), lambda e,k: "")
+    co._ouvre = lambda *a: (1, 2)
+    co._nom_ouvert = lambda: "Autre"
+    with pytest.raises(A.courrier.Souci, match="changé"):
+        co.ecrit_message("", "D'accord", attendu="Camille")
+
+def test_selection_multiple_messages(monkeypatch):
+    A = importe(monkeypatch)
+    mac = MagicMock()
+    mac._attend = lambda f,*a: f()
+    selection = [1, 2]
+    co = A.courrier.Courrier(mac, lambda e,k: e in selection)
+    co.fenetre = 3
+    co.conversations = lambda n: [dict(ref=i, qui=str(i), choisie=i in selection) for i in [1,2]]
+    co._un = lambda *a, **k: 4 if len(selection)==1 else None
+    def presse(ref, action):
+        assert action == "AXPress"
+        selection[:] = [ref]
+    action = MagicMock(side_effect=presse)
+    monkeypatch.setattr(A.courrier.AS,"AXUIElementPerformAction",action)
+    assert co._nom_ouvert() == ""
+    assert co._selection(dict(ref=2, qui="2"))=="2"
+    assert selection == [2]
+    assert co._selection(dict(ref=2, qui="2"))=="2"
+    action.assert_called_once_with(2, "AXPress")
+
+def test_actualisation_verifie_archive(tmp_path, monkeypatch):
+    import actualisation as a, io, tarfile, hashlib, reseau
+    commit = "d"*40
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as t:
+        for fichier, contenu in (("assistant.py", b'VERSION = "9.0"'), ("installer.sh", b"exit 0")):
+            f = tarfile.TarInfo("pistache-"+commit+"/"+fichier)
+            f.size = len(contenu)
+            t.addfile(f, io.BytesIO(contenu))
+    data = buf.getvalue()
+    sha = hashlib.sha256(data).hexdigest()
+    manifeste = f'PUBLICATION="9.0"\nCOMMIT="{commit}"\nSHA256_ATTENDU="{sha}"'
+    annonce = a.publication(manifeste)
+    assert a.extrait(data, tmp_path, annonce).name == "pistache-"+commit
+    with pytest.raises(ValueError):
+        a.extrait(data+b"x", tmp_path, annonce)
+    with pytest.raises(ValueError):
+        a.publication(manifeste.replace(commit,"../autre"))
+    with pytest.raises(ValueError):
+        a.extrait(data, tmp_path, ("8.0",commit,sha))
+    monkeypatch.setattr(a,"charge",lambda url,n: manifeste.encode() if url==a.MANIFESTE else data)
+    assert a.actualise("verifier")=="9.0"
+    monkeypatch.setattr(a,"version",lambda p:"10.0")
+    assert a.actualise("verifier")=="ok"
+    for mode in ("installer","verifier"):
+        cmd = a.commande(mode)
+        assert reseau._commande_autorisee((cmd[0],cmd))
+        assert not reseau._commande_autorisee((cmd[0],cmd+["libre"]))
+        assert not reseau._commande_autorisee((cmd[0],[cmd[0],"-c","pass"]))
+
+def test_recherche_page_longue():
+    import web
+    m = MagicMock()
+    m._page.return_value=("https://exemple.invalid/guide",True)
+    m.lire.return_value=["Circuit de visite"]*900 + ["Le guichet des visiteurs ouvre à 14 h 35 le samedi."]
+    p="Trouve les horaires du guichet des visiteurs dans cette page"
+    cmd=c.comprends(p)[0][1]
+    assert cmd[0]=="passage"
+    assert "14 h 35" in web.passage(m,cmd[1],lambda:None)
+    m.montre_texte.assert_called_once_with(m.lire.return_value[-1])
+    assert "pas trouvé" in web.passage(m,"tarif parking",lambda:None)
+
+def test_lecture_lente():
+    for phrase in ("Fais défiler la page lentement","Défile pour que je puisse lire","Descends doucement"):
+        assert c.comprends(phrase)==[(None,("defile_doucement",))]
