@@ -6,7 +6,7 @@ import re
 import time
 from urllib.parse import quote, urlparse
 
-from coeur import _PRIX, _SECRET, a_chercher, grave, nettoie, colle_milliers, norm, phonetique, prix_lisible, score
+from coeur import FAMILLES, _PRIX, _SECRET, a_chercher, est_ordre, grave, nettoie, colle_milliers, norm, phonetique, prix_lisible, score
 
 IMAGES = "https://www.google.com/search?udm=2&q="
 _PETITS = set("le la les l un une des du de d en a au aux et ou pour avec sans pas trop chez sur dans moins plus cher chers chere cheres prix petit petite bon marche".split())
@@ -72,19 +72,43 @@ def va_sur(mac, nom):
     return mac.regarder()["titre"] or e["nom"]
 
 
-CONSIGNE_RECHERCHE = """Transforme la demande en JSON, sans commentaire. Choisis le but AVANT les mots.
-prix = produit avec souhait de prix, de budget, d'économie ou de comparaison, même implicite.
-page = contenu public à consulter. autre = personne, privé, action ou demande ambiguë.
-Extrais les mots essentiels de la demande. Corrige l'orthographe, garde les caractéristiques, retire les jugements de qualité ou de coût. Ne propose ni synonymes ni adresse.
+CONSIGNE_RECHERCHE = """Décompose la demande en JSON, sans commentaire, avec ces champs dans cet ordre.
+but : prix pour un produit à comparer ou à acheter avec un budget, page pour un contenu public à consulter, autre pour une personne, du privé, une action ou une demande ambiguë.
+criteres : préférences subjectives, jugement de qualité et budget. Cette partie reste locale.
+mots : un seul sujet concret avec ses caractéristiques objectives et références. Utilise uniquement les mots de la demande, corrige leur orthographe. Si la personne se reprend, garde la formulation finale. Ne répète ni le sujet ni les critères dans mots.
+site : nom du site imposé ou chaîne vide. N'invente pas d'adresse.
 Exemples :
-une valise légère à petit prix → {"but":"prix","mots":"valise légère","site":""}
-trouve un bon tutoriel de dessin → {"but":"page","mots":"tutoriel dessin","site":""}
-sur le site de Lunoria cherche la rubrique garanties → {"but":"page","mots":"garanties","site":"Lunoria"}
-un vélo pas cher → {"but":"prix","mots":"vélo","site":""}
+une valise légère à petit prix → {"but":"prix","criteres":"à petit prix","mots":"valise légère","site":""}
+trouve un excellent tutoriel de dessin → {"but":"page","criteres":"excellent","mots":"tutoriel dessin","site":""}
+sur le site de Lunoria cherche la rubrique garanties → {"but":"page","criteres":"","mots":"garanties","site":"Lunoria"}
+des skis, des skis de fond fiables sous 150 euros → {"but":"prix","criteres":"fiables sous 150 euros","mots":"skis de fond","site":""}
 mon dossier → {"but":"autre"}"""
 
 
-def sujet_public(phrase, ordres=None):
+def budget(phrase):
+    """Plafond en euros et borne stricte. Ne pas confondre une référence et un prix."""
+    m = re.search(r"\b(moins de|sous|jusqu['’]à|au maximum|maximum de|budget de)\s+(\d+(?:[,.]\d{1,2})?)\s*(?:€|euros?\b)", phrase, re.I)
+    if m:
+        return float(m[2].replace(",", ".")), norm(m[1]) in ("moins de", "sous")
+
+
+def demande_recherche(phrase, ordres):
+    """Une recherche explicite et une recherche dans un navigateur nommé suivent le même parcours."""
+    sujet, navigateur, explicite = phrase, None, False
+    if ordres and ordres[-1][1][0] in ("recherche", "chercher_ou"):
+        app, cmd = ordres[-1]
+        if len(ordres) == 2 and ordres[0][1][0] == "ouvrir" and ordres[0][1][1] == app:
+            ordres = ordres[-1:]
+        if len(ordres) == 1 and (not app or app in FAMILLES["navigateur"]):
+            explicite = bool(app or cmd[0] == "recherche")
+            if app or (explicite and not a_chercher(phrase)):
+                sujet, navigateur = cmd[1], app
+                ordres = None
+    if sujet_public(sujet, ordres, explicite):
+        return sujet, navigateur
+
+
+def sujet_public(phrase, ordres=None, explicite=False):
     """Limiter le planificateur aux recherches simples. Les fichiers, messages et tâches gardent leur parcours."""
     p = nettoie(phrase).strip(" .!?")
     n = norm(p)
@@ -95,8 +119,13 @@ def sujet_public(phrase, ordres=None):
         return False
     if re.search(r"\b(?:sur|dans) le site (?:de|d|du)\b", n):
         return bool(re.match(r"(?:va|sur|dans|cherche|trouve|recherche)\b", n) and re.search(r"\b(?:cherche|trouve|recherche)\b", n))
-    if re.search(r"\b(?:chez|dans|sur (?:le site|internet|google|le web)|un peu|une autre|un autre)\b", n):
+    if re.search(r"\b(?:chez|dans|sur le site|un peu|une autre|un autre)\b", n):
         return False
+    if explicite:
+        return True
+    if budget(p) and a_chercher("trouve un " + p):
+        return bool(re.match(r"^(?:cherche|trouve|recherche)\b", n) or
+                    (not est_ordre(phrase) and not re.match(r"^(?:a|lui|leur|que|si)\b", n)))
     return bool(a_chercher(p) or (re.match(r"^(?:une?|des) ", n) and a_chercher("trouve " + p)))
 
 
@@ -161,12 +190,16 @@ def sur_site(mac, site, mots, veille, suivi):
     return "Je n’ai pas trouvé la rubrique demandée sur ce site."
 
 
-def recherche_guidee(mac, plan, veille, suivi):
+def recherche_guidee(mac, plan, veille, suivi, limite=None):
     but, mots, site = plan
     if site:
         return sur_site(mac, site, mots, veille, suivi)
-    if but == "prix":
+    if but == "prix" or limite:
         offres, vues = compare(mac, mots, suivi=suivi, visites=2, plafond=4, veille=veille, delai=1.8)
+        if limite:
+            plafond, strict = limite
+            offres = [o for o in offres if o[2].endswith("€") or "euro" in o[2].lower()]
+            offres = [o for o in offres if o[0] < plafond or (not strict and o[0] == plafond)]
         for valeur, nom, prix, boutique, url in offres[:3]:
             veille()
             if mac._page()[0] != url:
@@ -177,6 +210,8 @@ def recherche_guidee(mac, plan, veille, suivi):
             if any(v == valeur and n == nom and complet for v, n, _, complet in _prix_affiches(mac, mots)):
                 mac.montre_texte(nom)
                 return conclusion([(valeur, nom, prix, boutique, url)], vues)
+        if limite:
+            return "Je n’ai pas pu vérifier d’offre respectant ton budget."
         return "Je n’ai pas pu vérifier de prix pour ce produit."
     suivi("Je cherche " + mots)
     mac.recherche(mots)

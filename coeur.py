@@ -1,6 +1,6 @@
 """Cœur de Pistache : comprendre la phrase, choisir l'élément, décider quand demander.
 Aucune dépendance à macOS, pour pouvoir être testé partout."""
-from urllib.parse import quote, unquote
+from urllib.parse import unquote
 import difflib
 import json
 import os
@@ -1981,8 +1981,7 @@ def depart(demande):
             return base + "mac/mac-studio"  # c'est le Mac qui en accepte le plus
         if re.search(r"\b(ordinateurs?|macs?|ordi)\b", n):
             return base + "mac"
-    mots = a_chercher(demande)
-    return "https://www.google.com/search?q=" + quote(mots) if mots else None
+    return None  # Une recherche passe par la préparation de la requête, jamais par une URL brute.
 
 
 _PAS_WEB = re.compile(r"\b(ici|page|ce site|ecran|dossiers?|fichiers?|documents?|tableaux?|excel|mails?|messages?|sms|contacts?|patiente?s?|rendez vous|notes?|agenda|calendrier|idees?|synonymes?|rimes?|mots?|phrases?|titres?|exemples?|trains?|billets?|(plus|moins) (cher|chere|chers|cheres)|puis|ensuite|ouvre|affiche|clique)\b")

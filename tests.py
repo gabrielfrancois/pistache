@@ -3025,3 +3025,56 @@ def test_recherche_ecarte_les_faux_positifs():
     m.lire.side_effect = [["Guide jardinage","Autres sujets"],["Guide du compostage"]]
     assert "jardin.invalid" in web.trouve_page(m,"guide compostage",lambda:None,lambda t:None)
     assert m.site.call_args.args[0].endswith("compostage")
+
+
+def test_navigateur_utilise_la_proposition_du_modele(monkeypatch):
+    import web
+    A = importe(monkeypatch)
+    p = A.Pistache.__new__(A.Pistache)
+    p.memoire = c.Memoire()
+    p.ecran, p.mac, p.dire = MagicMock(), MagicMock(), MagicMock()
+    p.mac.noms_applis.return_value = ["Safari"]
+    p.mac.appli.return_value.localizedName.return_value = "Safari"
+    p.ia, p.veille = MagicMock(), MagicMock()
+    p.voyage = (0, [], None)
+    monkeypatch.setattr(web, "trouve_page", lambda *args: "Consulté")
+    for phrase in ("Cherche sur Internet une bonne recette de ratatouille",
+                   "Va sur Safari et cherche une bonne recette de ratatouille",
+                   "Trouve une bonne recette de ratatouille dans Safari",
+                   "Trouve-moi une bonne recette de ratatouille"):
+        p.ia.return_value = '{"but":"page","criteres":"bonne","mots":"recette ratatouille"}'
+        p._traiter(phrase)
+        p.mac.recherche.assert_called_once_with("recette ratatouille")
+        p.mac.recherche.reset_mock()
+        assert c.depart(phrase) is None
+    # Si le modèle conserve un adjectif, aucun filtre lexical ne réécrit sa proposition.
+    p.ia.return_value = '{"but":"page","mots":"bonne recette de ratatouille"}'
+    p._traiter("Cherche sur Internet une bonne recette de ratatouille")
+    p.mac.recherche.assert_called_once_with("bonne recette de ratatouille")
+
+
+def test_budget_distinct_des_mots(monkeypatch):
+    import web
+    phrase = "Bonne imprimante 3D, meilleure imprimante 3D à moins de 400 €"
+    assert web.demande_recherche(phrase, c.comprends(phrase)) == (phrase, None)
+    assert web.budget(phrase) == (400, True)
+    assert web.budget("un appareil jusqu’à 79,95 euros") == (79.95, False)
+    assert web.budget("un appareil 400 W") is None
+    for p in ("Réponds à Camille que ce sera moins de 400 euros",
+              "Lis le dernier message reçu", "Trouve un mail à moins de 400 euros"):
+        assert not web.demande_recherche(p, c.comprends(p))
+    m = MagicMock()
+    url = "https://lunoria.invalid/offre"
+    nom = "Imprimante 3D Azur"
+    offres = [(v,nom,str(v)+devise,"lunoria.invalid",url) for v,devise in [(50,"$"),(400,"€"),(401,"€")]]
+    monkeypatch.setattr(web, "compare", lambda *a, **kw: (offres, ["lunoria.invalid"]))
+    m._page.return_value = (url, True)
+    m.page_absente.return_value = False
+    monkeypatch.setattr(web,"_prix_affiches",lambda *a: [(400,nom,"400€",True)])
+    plan = web.plan_recherche(phrase, '{"but":"prix","mots":"imprimante 3D"}')
+    assert plan == ("prix","imprimante 3D","")
+    def cherche(limite):
+        return web.recherche_guidee(m,plan,lambda:None,lambda t:None,limite)
+    assert "budget" in cherche(web.budget(phrase))
+    m.site.assert_not_called()
+    assert "400€" in cherche((400,False))
