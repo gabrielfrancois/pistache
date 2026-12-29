@@ -2913,3 +2913,48 @@ def test_recherche_page_longue():
 def test_lecture_lente():
     for phrase in ("Fais défiler la page lentement","Défile pour que je puisse lire","Descends doucement"):
         assert c.comprends(phrase)==[(None,("defile_doucement",))]
+
+
+def test_lecture_messages_avant_ecran_et_web(monkeypatch):
+    A = importe(monkeypatch)
+    p = A.Pistache.__new__(A.Pistache)
+    p.memoire = c.Memoire()
+    p.ecran, p.mac, p.dire = MagicMock(), MagicMock(), MagicMock()
+    p.ia, p.veille = MagicMock(return_value="DERNIER"), MagicMock()
+    p.mac.courrier.recus_messages.return_value = [("Alix", "À demain")]
+    p.memoire.retiens("Lis ce chat", "Conversation fictive")
+    p._traiter("Tu peux me lire le dernier message que j’ai reçu ?")
+    p.ia.assert_not_called()
+    p.mac.courrier.recus_messages.assert_called_once_with(1, "", 1)
+    for phrase in ("Je te parle du dernier SMS que j’ai reçu", "Va dans Messages et ouvre le dernier message",
+                   "dernier message SMS reçu", "C’est le message que je viens de recevoir qui m’intéresse"):
+        p._traiter(phrase)
+        p.ia.assert_called_with(c.LECTURE_MESSAGES, phrase, p.veille, maxi=12)
+        p.dire.assert_called_with("Alix : À demain")
+    assert p.mac.courrier.recus_messages.call_count == 5
+    p.ia.return_value = '{"action":"chercher","texte":"dernier SMS"}'
+    p._traiter("Je parle du dernier SMS reçu")
+    assert p.mac.courrier.recus_messages.call_count == 5
+    p.mac.regarder.assert_not_called()
+    p.mac.site.assert_not_called()
+    p.mac.ouvrir.assert_not_called()
+    assert c.lecture_privee("Dans Mail affiche le dernier message reçu") is None
+    assert c.lecture_privee("Écris le dernier message") is None
+    p.ia.side_effect = TimeoutError()
+    p._traiter("Parmi mes SMS, quel est le plus récent ?")
+    p.mac.site.assert_not_called()
+    p.mac.regarder.assert_not_called()
+    assert p.mac.courrier.recus_messages.call_count == 5
+
+
+def test_messages_fenetre_detachee(monkeypatch):
+    A = importe(monkeypatch)
+    mac = MagicMock()
+    co = A.courrier.Courrier(mac, lambda e,k: [])
+    co._ouvre = lambda *a: (1, 2)
+    co._leve = MagicMock()
+    mac._fenetre.return_value = 3
+    mac._attend = lambda f,*a: f()
+    with pytest.raises(A.courrier.Souci, match="fenêtre principale"):
+        co.conversations()
+    co._leve.assert_called_once_with(1)

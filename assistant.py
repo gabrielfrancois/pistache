@@ -43,7 +43,7 @@ from tableau import Souci
 from verrou import EnvoiRefuse
 
 DONNEES = os.environ.get("PISTACHE_DONNEES") or os.path.expanduser("~/Library/Application Support/Pistache")
-VERSION = "4.2.1"
+VERSION = "4.2.2"
 CONF = {"nom": "Pistache", "voix": False, "pointeur": True, "silence": 0.6, "corrections": {}, "memoire_gb": None, "version": 6}
 REPONSE = 10  # secondes laissées pour parler après « Pistache » tout seul
 
@@ -1539,6 +1539,21 @@ class Pistache:
             suite = coeur.comprends(phrase)
             if suite != [(None, ("ici",))] and not (suite == [(None, ("lien_courant",))] and "ce lien" in norm(phrase)):
                 self.mac.repere = None
+        local = coeur.lecture_privee(phrase)
+        if local:
+            self.memoire.sensible = True
+            if local[0] == "interprete_messages":
+                try:
+                    choix = self.ia(coeur.LECTURE_MESSAGES, phrase, self.veille, maxi=12)
+                except (RuntimeError, TimeoutError):
+                    choix = ""
+                local = coeur.choix_message(phrase, choix)
+            if not local:
+                rep = "Je n’ai pas identifié le message. Dis « ouvre mon dernier SMS » ou précise le contact."
+            else:
+                rep = self.executer(local, phrase)
+            self.memoire.retiens(phrase, rep)
+            return self.dire(rep)
         if coeur.verification_signature(phrase):
             self.ecran.progres("Je vérifie le lien du mail")
             self.memoire.sensible = True

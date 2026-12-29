@@ -700,6 +700,11 @@ class Courrier:
     # ------------------------------------------------------------ messages
     def conversations(self, maxi=10):
         self.fenetre, liste = self._ouvre("Messages", "ConversationList")
+        # Une discussion détachée peut masquer la liste même lorsque Messages est devant.
+        if self.mac._fenetre() != self.fenetre:
+            self._leve(self.fenetre)
+            if not self.mac._attend(lambda: self.mac._fenetre() == self.fenetre, 1):
+                raise Souci("Je ne peux pas afficher la fenêtre principale de Messages.")
         r = []
         for c in (self.attr(liste, "AXChildren") or [])[:maxi]:
             while self.attr(c, "AXChildren"):

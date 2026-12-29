@@ -106,3 +106,7 @@ Sept champs fixes et des lignes libres, dans un fichier texte lisible : `Prénom
 - Pendant qu'une réponse s'écrit, seule la dernière bulle est redessinée.
 
 Tout ce qui change d'une demande à l'autre doit donc rester **après** la conversation, jamais avant.
+
+### Lecture des SMS récents
+
+Pistache traite ces demandes avant les recherches et les questions sur la fenêtre active. Pour les formulations libres, Gemma reçoit uniquement la demande et peut désigner le dernier message, l’avant-dernier ou aucun des deux. En cas de doute, la demande s’arrête sans recherche Web. La lecture utilise la fenêtre principale de Messages, même si une discussion est ouverte séparément. Ouvrir un fil peut le marquer comme lu.
