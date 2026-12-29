@@ -52,7 +52,7 @@ Elle ne réagit que si on lui parle. Quatre exceptions : la réponse à sa quest
 | `verrou.py` | Le seul fichier qui agit sur macOS. Refuse les envois, les suppressions et les commandes |
 | `interface.py` | Fenêtre, bulles, carte de réponse, réglages, fiche, icône de la barre des menus |
 | `courrier.py` | Mail et Messages |
-| `web.py` | Trouver un site, le fouiller, comparer des prix, sans IA |
+| `web.py` | Préparer la recherche avec Gemma, vérifier les pages et comparer les prix par le code |
 | `voyages.py`, `gares.tsv` | Trains |
 | `tableau.py` | Excel, Google Sheets |
 | `mots.py`, `lexique.tsv` | Mots par son, rimes, paires minimales |
@@ -110,3 +110,10 @@ Tout ce qui change d'une demande à l'autre doit donc rester **après** la conve
 ### Lecture des SMS récents
 
 Pistache traite ces demandes avant les recherches et les questions sur la fenêtre active. Pour les formulations libres, Gemma reçoit uniquement la demande et peut désigner le dernier message, l’avant-dernier ou aucun des deux. En cas de doute, la demande s’arrête sans recherche Web. La lecture utilise la fenêtre principale de Messages, même si une discussion est ouverte séparément. Ouvrir un fil peut le marquer comme lu.
+
+
+### Recherches Web simples
+
+Pour une recherche publique, Gemma reçoit uniquement la demande. Elle propose un sujet, un objectif et éventuellement le nom du site demandé. Le programme contrôle ces termes, puis ouvre dans le navigateur des liens réellement trouvés. Sur un site nommé, il cherche la rubrique dans les liens du même domaine. Les commandes de courrier, de fichiers et de rédaction conservent leurs propres parcours.
+
+Pour un achat économique, la recherche guidée vise deux boutiques avec des prix lisibles, dans la limite de quatre pages de résultats marchands. Pistache trie les montants relevés et vérifie à nouveau le nom et le prix sur la page retenue. La comparaison porte uniquement sur les offres qu’elle a pu lire. Une page inaccessible ou une offre qui disparaît peut empêcher de conclure.

@@ -43,7 +43,7 @@ from tableau import Souci
 from verrou import EnvoiRefuse
 
 DONNEES = os.environ.get("PISTACHE_DONNEES") or os.path.expanduser("~/Library/Application Support/Pistache")
-VERSION = "4.2.2"
+VERSION = "4.3"
 CONF = {"nom": "Pistache", "voix": False, "pointeur": True, "silence": 0.6, "corrections": {}, "memoire_gb": None, "version": 6}
 REPONSE = 10  # secondes laissées pour parler après « Pistache » tout seul
 
@@ -1591,6 +1591,18 @@ class Pistache:
             self.memoire.retiens(phrase, trouve[0])
             return self.dire(trouve[0])
         ordres = coeur.comprends(phrase, self.mac.noms_applis()) if not trouve else None
+        if not trouve and web.sujet_public(phrase, ordres):
+            try:
+                reponse = self.ia(web.CONSIGNE_RECHERCHE, phrase, self.veille, maxi=100)
+                plan = web.plan_recherche(phrase, reponse)
+            except (RuntimeError, TimeoutError):
+                plan = None
+            if not plan:
+                return self.dire("Je n’ai pas identifié ce que tu veux chercher sur Internet.")
+            self.cherche_ = plan[1]
+            rep = web.recherche_guidee(self.mac, plan, self.veille, self.ecran.progres)
+            self.memoire.retiens(phrase, rep)
+            return self.dire(rep)
         origine = coeur.reprise(phrase, self.memoire)
         if origine and not ordres:  # elle insiste : si sa première demande était un ordre direct, on le refait
             avant = coeur.comprends(origine, self.mac.noms_applis())

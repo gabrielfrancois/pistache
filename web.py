@@ -1,11 +1,12 @@
 """Ce qu'elle sait faire sur Internet, d'un bout à l'autre : ouvrir le vrai site de quelqu'un, montrer des images, visiter plusieurs boutiques et comparer.
 L'IA choisit quoi faire. Ici, le programme le fait en entier, sans s'arrêter sur la page de Google."""
 import difflib
+import json
 import re
 import time
 from urllib.parse import quote, urlparse
 
-from coeur import _PRIX, colle_milliers, norm, phonetique, prix_lisible, score
+from coeur import _PRIX, _SECRET, a_chercher, grave, nettoie, colle_milliers, norm, phonetique, prix_lisible, score
 
 IMAGES = "https://www.google.com/search?udm=2&q="
 _PETITS = set("le la les l un une des du de d en a au aux et ou pour avec sans pas trop chez sur dans moins plus cher chers chere cheres prix petit petite bon marche".split())
@@ -71,6 +72,117 @@ def va_sur(mac, nom):
     return mac.regarder()["titre"] or e["nom"]
 
 
+CONSIGNE_RECHERCHE = """Transforme la demande en JSON, sans commentaire. Choisis le but AVANT les mots.
+prix = produit avec souhait de prix, de budget, d'économie ou de comparaison, même implicite.
+page = contenu public à consulter. autre = personne, privé, action ou demande ambiguë.
+Extrais les mots essentiels de la demande. Corrige l'orthographe, garde les caractéristiques, retire les jugements de qualité ou de coût. Ne propose ni synonymes ni adresse.
+Exemples :
+une valise légère à petit prix → {"but":"prix","mots":"valise légère","site":""}
+trouve un bon tutoriel de dessin → {"but":"page","mots":"tutoriel dessin","site":""}
+sur le site de Lunoria cherche la rubrique garanties → {"but":"page","mots":"garanties","site":"Lunoria"}
+un vélo pas cher → {"but":"prix","mots":"vélo","site":""}
+mon dossier → {"but":"autre"}"""
+
+
+def sujet_public(phrase, ordres=None):
+    """Limiter le planificateur aux recherches simples. Les fichiers, messages et tâches gardent leur parcours."""
+    p = nettoie(phrase).strip(" .!?")
+    n = norm(p)
+    if ordres and any(app or cmd[0] not in ("chercher_ou", "recherche", "site", "site_de") for app, cmd in ordres):
+        return False
+    if (len(p) > 160 or _SECRET.search(n) or "@" in p or re.search(r"\d(?:[ .-]?\d){7}", p) or
+            re.search(r"\b(?:mes|mon|ma|nos|moi meme|sms|textos?|imessages?|courriels?|contacts?|conversations?|patiente?s?|adresses?|dossiers?|documents?|fichiers?|mails?|messages?|photos?|images?|ici|cet ecran|cette page|puis|ensuite)\b", n)):
+        return False
+    if re.search(r"\b(?:sur|dans) le site (?:de|d|du)\b", n):
+        return bool(re.match(r"(?:va|sur|dans|cherche|trouve|recherche)\b", n) and re.search(r"\b(?:cherche|trouve|recherche)\b", n))
+    if re.search(r"\b(?:chez|dans|sur (?:le site|internet|google|le web)|un peu|une autre|un autre)\b", n):
+        return False
+    return bool(a_chercher(p) or (re.match(r"^(?:une?|des) ", n) and a_chercher("trouve " + p)))
+
+
+def plan_recherche(phrase, reponse):
+    """Ne laisser sortir que des termes de la demande, jamais une URL proposée par le modèle."""
+    try:
+        plan, _ = json.JSONDecoder().raw_decode(reponse[reponse.index("{"):])
+    except ValueError:
+        return None
+    if not isinstance(plan, dict) or plan.get("but") not in ("page", "prix"):
+        return None
+    mots, site = plan.get("mots"), plan.get("site") or ""
+    if not isinstance(mots, str) or not isinstance(site, str):
+        return None
+    mots, site = mots.strip(), site.strip()
+    if not _cles(mots) or not re.fullmatch(r"[\w ’'-]{2,100}", mots) or "_" in mots:
+        return None
+    dits = norm(phrase).split()
+    if bool(site) != bool(re.search(r"\b(?:sur|dans) le site (?:de|d|du)\b", norm(phrase))):
+        return None
+    if site and (not re.fullmatch(r"[\w -]{2,40}", site) or not re.search(
+            r"\ble site (?:de|d|du) " + re.escape(norm(site)) + r"\b", norm(phrase))):
+        return None
+    for mot in norm(mots).split():
+        if mot in dits or mot in _PETITS:
+            continue
+        if not (mot.isalpha() and len(mot) >= 5 and any(d.isalpha() and pres(mot, d) >= .87 for d in dits)):
+            return None
+    return plan["but"], mots, site
+
+
+def sur_site(mac, site, mots, veille, suivi):
+    """Partir de la page officielle puis suivre un lien de navigation du même domaine."""
+    suivi("Je cherche le site de " + site)
+    if not va_sur(mac, site):
+        return "Je n’ai pas identifié ce site."
+    url, chargee = mac._page()
+    domaine = hote(url)
+    if not chargee or not url.startswith("https://") or pres(domaine.split(".")[0], site) < .8:
+        return "Je ne peux pas confirmer que c’est le bon site."
+    cles = [k for k in _cles(mots) if k not in {"rubrique", "page", "section", "onglet"}]
+    liens = []
+    for titre, lien in mac.liens():
+        if not lien.startswith("https://") or hote(lien) != domaine or lien.split("#")[0] == url.split("#")[0]:
+            continue
+        if not titre or grave(titre+" "+lien, "") or urlparse(lien).username:
+            continue
+        if re.search(r"\b(?:acheter|ajouter|commander|payer|supprimer|deconnexion|panier|checkout|logout|delete|subscribe)\b", norm(titre+" "+lien)):
+            continue
+        points = sum(k in norm(titre) for k in cles)
+        if points:
+            liens.append((points, titre, lien))
+    for _, titre, lien in sorted(liens, key=lambda x: -x[0])[:2]:
+        veille()
+        suivi("Je consulte " + titre[:60])
+        mac.site(lien)
+        arrivee, ok = mac._page()
+        if ok and hote(arrivee) == domaine and not mac.page_absente():
+            texte = norm(" ".join(mac.lire()))
+            if arrivee.split("#")[0] != url.split("#")[0] and texte and all(k in texte for k in cles):
+                return f"J’ai ouvert « {titre} » sur {domaine}."
+    return "Je n’ai pas trouvé la rubrique demandée sur ce site."
+
+
+def recherche_guidee(mac, plan, veille, suivi):
+    but, mots, site = plan
+    if site:
+        return sur_site(mac, site, mots, veille, suivi)
+    if but == "prix":
+        offres, vues = compare(mac, mots, suivi=suivi, visites=2, plafond=4, veille=veille, delai=1.8)
+        for valeur, nom, prix, boutique, url in offres[:3]:
+            veille()
+            if mac._page()[0] != url:
+                mac.site(url)
+            destination, chargee = mac._page()
+            if not chargee or hote(destination) != boutique or mac.page_absente():
+                continue
+            if any(v == valeur and n == nom and complet for v, n, _, complet in _prix_affiches(mac, mots)):
+                mac.montre_texte(nom)
+                return conclusion([(valeur, nom, prix, boutique, url)], vues)
+        return "Je n’ai pas pu vérifier de prix pour ce produit."
+    suivi("Je cherche " + mots)
+    mac.recherche(mots)
+    return trouve_page(mac, mots, veille, suivi)
+
+
 def trouve_page(mac, mots, veille, suivi):
     """Sélectionne un résultat pertinent puis vérifie la destination et son contenu."""
     recette = bool(re.search(r"\brecettes?\b", norm(mots)))
@@ -95,7 +207,7 @@ def trouve_page(mac, mots, veille, suivi):
             continue
         lignes = mac.lire()
         texte = norm(" ".join(lignes))
-        if not texte or cles and not any(m in texte for m in cles):
+        if not texte or sum(m in texte for m in cles) < (2 * len(cles) + 2) // 3:
             continue
         if recette:
             ingredients = next((l for l in lignes if re.match(r"^ingredients?\b", norm(l))), None)
@@ -120,6 +232,14 @@ def articles(lignes, produit, titre=""):
     cles, r = _cles(produit), {}
     if not cles:
         return []
+    # La page contient souvent l’orthographe corrigée par le moteur de recherche.
+    vocabulaire = set(norm(" ".join(lignes)).split())
+    for i, mot in enumerate(cles):
+        if len(mot) >= 6 and mot.isalpha() and mot not in vocabulaire:
+            proches = {x for x in vocabulaire if x.startswith(mot[:3]) and abs(len(x)-len(mot)) <= 1
+                       and phonetique(x) == phonetique(mot) and difflib.SequenceMatcher(None, mot, x).ratio() >= .9}
+            if proches:
+                cles[i] = min(proches, key=lambda x: (len(x), x))
     lignes = [prix_lisible(l) for l in lignes]
     for i, l in enumerate(lignes):
         m = _PRIX.search(l) if len(l) < 160 else None
@@ -149,7 +269,7 @@ def articles(lignes, produit, titre=""):
             if nom and nom not in r:
                 r[nom] = (float(colle_milliers(m[1]).replace(",", ".")), nom, m[0].strip(), len(cles) == 1)
         vrais = [x for x in r.values() if not accessoire.search(norm(x[1]))]
-    return sorted(vrais or r.values(), key=lambda x: x[0])
+    return sorted(vrais, key=lambda x: x[0])
 
 
 def _prix_affiches(mac, produit, delai=3):
@@ -167,7 +287,7 @@ def _prix_affiches(mac, produit, delai=3):
         time.sleep(0.35)
 
 
-def compare(mac, produit, chez=(), suivi=lambda t: None, visites=4):
+def compare(mac, produit, chez=(), suivi=lambda t: None, visites=4, plafond=7, veille=lambda: None, delai=3):
     """Visite les boutiques une par une et relève les prix. Renvoie ([(prix, nom, « prix affiché », boutique, adresse)] du moins cher au plus cher, boutiques vues)."""
     trouves, vues, essais = [], [], 0
     demandes = [f"{produit} {x}" for x in chez] if chez else [f"{produit} prix"]
@@ -182,18 +302,23 @@ def compare(mac, produit, chez=(), suivi=lambda t: None, visites=4):
     fait = set()
     for url, _ in pages:
         h = hote(url)
-        if h in fait or len(vues) >= max(visites, len(chez)) or essais >= 7:
+        if not h or not url.startswith("https://") or urlparse(url).username:
+            continue
+        if h in fait or len(vues) >= max(visites, len(chez)) or essais >= plafond:
             continue
         if not chez:
             fait.add(h)
         essais += 1
+        veille()
         suivi(f"Je regarde sur {h}")
         mac.site(url)
-        a = _prix_affiches(mac, produit)
+        if hote(mac._page()[0]) != h or mac.page_absente():
+            continue
+        a = _prix_affiches(mac, produit, delai=delai)
         if a:
             vues.append(h)
             fait.add(h)
-            trouves += [(v, nom, p, h, url, tout) for v, nom, p, tout in a[:12]]
+            trouves += [(v, nom, p, h, url, tout) for v, nom, p, tout in a]
     if any(x[5] for x in trouves):  # « en inox » : seulement ceux qui le sont
         trouves = [x for x in trouves if x[5]]
     return sorted((x[:5] for x in trouves), key=lambda x: x[0]), vues

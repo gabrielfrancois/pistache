@@ -2958,3 +2958,70 @@ def test_messages_fenetre_detachee(monkeypatch):
     with pytest.raises(A.courrier.Souci, match="fenêtre principale"):
         co.conversations()
     co._leve.assert_called_once_with(1)
+
+
+def test_sujet_public_et_termes_controles():
+    import web
+    for p in ("une bonne recette de ratatouille", "un egouttoire pas trop chère",
+              "trouve un guide de compostage", "cherche une lampe peu coûteuse"):
+        assert web.sujet_public(p, c.comprends(p))
+    for p in ("trouve un mail de Camille", "lis le dernier message reçu", "un SMS reçu",
+              "cherche une personne dans mes contacts", "trouve un fichier", "un mot de passe",
+              "écris une recette", "un peu moins vite", "cherche un train"):
+        assert not web.sujet_public(p, c.comprends(p))
+    p = "un egouttoire pas trop chère"
+    assert web.plan_recherche(p, '{"but":"prix","mots":"égouttoir"}') == ("prix","égouttoir","")
+    for mots in ("https://autre.invalid", "égouttoir 55", "égouttoir Camille", "secret"):
+        assert web.plan_recherche(p, json.dumps(dict(but="prix",mots=mots))) is None
+    assert web.plan_recherche(p, '{"but":"prix","mots":"égouttoir","site":"autre"}') is None
+    assert web.plan_recherche(p, "texte libre") is None
+
+
+def test_recherche_rubrique_sans_adresse_inventee(monkeypatch):
+    import web
+    m = MagicMock()
+    p = "Va sur le site de Lunoria et cherche la rubrique garanties"
+    plan = web.plan_recherche(p, '{"but":"page","mots":"garanties","site":"Lunoria"}')
+    assert plan == ("page","garanties","Lunoria")
+    monkeypatch.setattr(web,"va_sur",lambda m,site: "Accueil")
+    racine = "https://lunoria.invalid/"
+    m._page.side_effect = [(racine,True),(racine+"aide",True)]
+    m.liens.return_value = [("Garanties","https://ailleurs.invalid/"), ("Garanties",racine+"checkout"),
+                             ("Garanties",racine+"aide")]
+    m.page_absente.return_value = False
+    m.lire.return_value = ["Nos garanties et leurs conditions"]
+    assert "Garanties" in web.recherche_guidee(m,plan,lambda:None,lambda t:None)
+    m.site.assert_called_once_with(racine+"aide")
+
+
+def test_prix_reverifie_apres_retour(monkeypatch):
+    import web
+    m = MagicMock()
+    url = "https://lunoria.invalid/catalogue"
+    offre = (12., "Lampe de bureau", "12 €", "lunoria.invalid", url)
+    monkeypatch.setattr(web, "compare", lambda *a,**kw: ([offre], ["lunoria.invalid"]))
+    m._page.return_value = (url,True)
+    m.page_absente.return_value = False
+    def resultat():
+        return web.recherche_guidee(m, ("prix","lampe de bureau",""), lambda:None, lambda t:None)
+    for valeur, nom in ((23., offre[1]), (12., "Autre lampe de bureau")):
+        monkeypatch.setattr(web, "_prix_affiches", lambda *a: [(valeur,nom,"",True)])
+        assert "12" not in resultat()
+    monkeypatch.setattr(web, "_prix_affiches", lambda *a: [(*offre[:3],True)])
+    assert "12 €" in resultat()
+    m.montre_texte.assert_called_once_with(offre[1])
+
+
+def test_recherche_ecarte_les_faux_positifs():
+    import web
+    assert not web.articles(["Housse pour cafetière", "12,90 €"], "cafetière")
+    assert not web.sujet_public("cherche un numéro 0123456789")
+    assert not web.sujet_public("trouve un guide", [("Notes",("recherche","guide"))])
+    m = MagicMock()
+    m.resultats.return_value = [{"nom":"Guide compostage et jardinage"},{"nom":"Guide compostage"}]
+    m.adresse_de.side_effect = lambda e:"https://jardin.invalid/"+e["nom"].split()[-1]
+    m._page.side_effect = lambda:(m.site.call_args.args[0],True)
+    m.page_absente.return_value = False
+    m.lire.side_effect = [["Guide jardinage","Autres sujets"],["Guide du compostage"]]
+    assert "jardin.invalid" in web.trouve_page(m,"guide compostage",lambda:None,lambda t:None)
+    assert m.site.call_args.args[0].endswith("compostage")
